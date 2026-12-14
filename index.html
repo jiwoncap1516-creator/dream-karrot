@@ -477,6 +477,18 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .foot{text-align:center;font-size:10.5px;color:var(--dim);padding:6px 0 2px}
 
+  /* ── 매장 비밀번호 (공용 저장소) ── */
+  .gate{position:fixed;inset:0;z-index:92;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:26px}
+  .gate-in{width:100%;max-width:330px;text-align:center}
+  .gate-logo{font-size:46px;line-height:1}
+  .gate h2{margin:8px 0 4px;font-size:19px;letter-spacing:-.3px}
+  .gate p{margin:0 0 14px;color:var(--sub);font-size:13px;line-height:1.5}
+  .gate-pin{width:100%;text-align:center;letter-spacing:.42em;text-indent:.42em;font-size:27px;font-weight:800;
+    padding:13px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--text)}
+  .gate-go{margin-top:12px;width:100%;padding:14px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px}
+  .gate-go[disabled]{opacity:.55}
+  .gate-hint{margin-top:14px !important;font-size:11.5px !important;color:var(--dim) !important}
+
   /* ── 언어 전환 (한국어 · ไทย · EN) ── */
   .langbar{flex:none;display:flex;align-items:center;gap:1px;background:var(--soft);
     border:1px solid var(--line);border-radius:999px;padding:2px;margin-left:2px}
@@ -550,7 +562,7 @@
   </div>
 
   <section id="list" class="list" aria-live="polite"></section>
-  <p class="foot">폰 안에만 저장 · 사진은 밖으로 나가지 않아요</p>
+  <p class="foot">매장 직원과 실시간 공유 · 사진은 축소본만 올라가요</p>
 </main>
 
 <!-- ══════════════ 2번 탭 · ⚡ 번개장터 ══════════════ -->
@@ -781,12 +793,19 @@
     <div class="mnote" id="usageNote">저장 공간 확인 중…</div>
 
     <div style="height:10px"></div>
+    <button type="button" class="mbtn" id="btnPin">
+      <span class="mi">🔒</span>
+      <span class="mt">매장 비밀번호 바꾸기<small>직원 폰에 알려 줄 4자리</small></span>
+    </button>
+    <div class="mnote" id="syncNote">공용 저장소 연결 확인 중…</div>
+
+    <div style="height:10px"></div>
     <button type="button" class="mbtn danger" id="btnWipe">
       <span class="mi">🗑️</span>
       <span class="mt">상품 전체 삭제<small>되돌릴 수 없어요 (백업 먼저)</small></span>
     </button>
     <p class="mnote" style="text-align:center;margin-top:12px">
-      드림 당근·번장 관리 · 폰 안에서만 동작<br>사진과 상품 정보는 서버로 보내지 않아요
+      드림 당근·번장 관리 · 매장 공용 저장소<br>상품 정보와 축소 사진이 매장 기기끼리 실시간으로 공유돼요
     </p>
   </div>
 </div>
@@ -810,6 +829,19 @@
   <div class="zacts" id="zoomActs"></div>
 </div>
 
+<!-- ══════════════ 매장 비밀번호 (공용 저장소) ══════════════ -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-in">
+    <div class="gate-logo">🥕</div>
+    <h2>드림 당근·번장</h2>
+    <p id="gateMsg">매장 비밀번호를 눌러 주세요</p>
+    <input id="gatePin" class="gate-pin" type="tel" inputmode="numeric" autocomplete="off" maxlength="6"
+           aria-label="매장 비밀번호" placeholder="••••" />
+    <button type="button" class="gate-go" id="gateGo">열기</button>
+    <p class="gate-hint">한 번 넣으면 이 폰은 기억해요 · 매장 직원과 실시간으로 같이 써요</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px;text-align:center">이 앱은 자바스크립트가 필요해요. 크롬에서 열어 주세요.</p></noscript>
 
@@ -821,6 +853,79 @@
   var LS_LANG = 'dkpw_lang_v1';
   var DICT = {"th": {"드림 당근·번장 관리": "ดรีม แครอท·บันจัง","드림 당근·번장 관리 · 폰 안에서만 동작": "ดรีม แครอท·บันจัง · ทำงานในเครื่องเท่านั้น","🥕 당근": "🥕 คารอท","상품관리": "จัดการสินค้า","찍으면 1초 분할 · 번장은 같은 품번으로": "ถ่ายแล้วแยกใน 1 วินาที · บันจังใช้รหัสเดียวกัน","더보기 · 설정": "เพิ่มเติม · ตั้งค่า","더보기": "เพิ่มเติม","사진 찍어 올리기": "ถ่ายรูปแล้วอัปโหลด","📸 사진 찍어 올리기": "📸 ถ่ายรูปแล้วอัปโหลด","찍고 → 1초 분할 → 당근·번장 동시 등록": "ถ่าย → แยก 1 วินาที → ลงคารอท·บันจังพร้อมกัน","찍고 → 1초 분할 → 저장": "ถ่าย → แยก 1 วินาที → บันทึก","현황": "ภาพรวม","전체": "ทั้งหมด","당근·번장": "คารอท·บันจัง","미포장": "ยังไม่แพ็ค","정리 대기": "รอเคลียร์รายการ","판매중": "กำลังขาย","당근만": "เฉพาะคารอท","번장만": "เฉพาะบันจัง","포장완료": "แพ็คแล้ว","내리기 대기": "รอปิดประกาศ","거래완료": "ปิดการขาย","판매완료": "ขายแล้ว","미등록": "ยังไม่ลง","⚡ 정리 대기": "⚡ รอเคลียร์รายการ","⚡ 번장 내리기 복사": "⚡ คัดลอกรหัสปิดบันจัง","🥕 당근 내리기 복사": "🥕 คัดลอกรหัสปิดคารอท","폰 안에만 저장 · 사진은 밖으로 나가지 않아요": "เก็บในเครื่องเท่านั้น · รูปไม่ออกไปไหน","번장 공유": "แชร์ไปบันจัง","등록중": "ลงประกาศอยู่","⚡ 번장 내리기 대기 0건 · 품번 복사": "⚡ รอปิดบันจัง 0 รายการ · คัดลอกรหัส","번장 판매글은 품번·실측·해시태그까지 자동으로": "ประกาศบันจังมีรหัส ขนาด และแฮชแท็กให้อัตโนมัติ","당근": "คารอท","번개장터": "บันจัง","⚡ 번개장터": "⚡ บันจัง","번장": "บันจัง","탭": "แท็บ","뒤로": "ย้อนกลับ","촬영·분할·등록": "ถ่าย·แยก·ลงประกาศ","🥕 당근 <em>상품관리</em>": "🥕 คารอท <em>สินค้า</em>","⚡ 번개장터 <em>공유</em>": "⚡ บันจัง <em>แชร์</em>","당근과 같은 품번 · 판매글 복사": "รหัสเดียวกับคารอท · คัดลอกประกาศ","1. 사진": "1. รูป","0장": "0 รูป","카메라로 찍기": "ถ่ายด้วยกล้อง","누르면 바로 카메라": "กดแล้วเปิดกล้องเลย","앨범에서 여러 장": "เลือกหลายรูปจากอัลบั้ม","한 번에 2~6장": "ครั้งละ 2~6 รูป","정면 1장만 있어도 5컷이 나와요. 뒷면·디테일을 더 찍으면 컷이 늘어나요. (최대 8컷)": "รูปด้านหน้าแค่ 1 รูปก็ได้ 5 ภาพ ถ่ายด้านหลัง·รายละเอียดเพิ่มได้อีก (สูงสุด 8 ภาพ)","사진 모두 지우기": "ลบรูปทั้งหมด","2. 상품 정보": "2. ข้อมูลสินค้า","번장은 같은 품번": "บันจังใช้รหัสเดียวกัน","품번": "รหัสสินค้า","수거품번": "รหัสเก็บของ","예: 263동/12.13월": "เช่น 263동/12.13월","상품명": "ชื่อสินค้า","선택": "ไม่บังคับ","가격": "ราคา","가격 원": "ราคา (วอน)","원": "วอน","실측": "ขนาดจริง","cm로 적으면 inch 자동": "ใส่ cm แล้วเป็นนิ้วให้อัตโนมัติ","가슴단면": "รอบอก(แบน)","가슴단면 cm": "รอบอก cm","총장": "ความยาว","총장 cm": "ความยาว cm","🏷️ 마지막 컷에 품번": "🏷️ ใส่รหัสในภาพสุดท้าย","마지막 사진 우측 하단에 품번이 찍혀 나가요": "รหัสจะถูกพิมพ์ที่มุมขวาล่างของรูปสุดท้าย","📦 수거품번도 함께": "📦 ใส่รหัสเก็บด้วย","품번 아래에 수거품번(263동/12.13월)도 찍어요": "พิมพ์รหัสเก็บ (263동/12.13월) ใต้รหัสสินค้า","멘트": "ข้อความขาย","선택 · 한 번 적으면 계속 유지": "ไม่บังคับ · พิมพ์ครั้งเดียวใช้ต่อได้","등록할 곳": "ช่องทางที่ลง","저장하면 두 곳에 같은 품번으로": "บันทึกแล้วลงทั้งสองที่ด้วยรหัสเดียวกัน","3. 분할": "3. แยกรูป","분할 화질": "ความละเอียดภาพ","720 · 빠름": "720 · เร็ว","1080 · 고화질": "1080 · ชัด","⚡ 1초 자동 분할": "⚡ แยกอัตโนมัติใน 1 วินาที","사진을 올리면 바로 분할돼요.": "อัปโหลดรูปแล้วจะแยกให้ทันที","4. 저장 · 등록": "4. บันทึก · ลงประกาศ","한 번에 ZIP 저장": "บันทึกเป็น ZIP ทั้งหมด","모든 컷을 파일 하나로": "ทุกภาพในไฟล์เดียว","사진 한 장씩 저장": "บันทึกรูปทีละรูป","누를 때마다 1 → 2 → 3…": "กดแล้วได้ 1 → 2 → 3…","당근 판매글 복사": "คัดลอกประกาศคารอท","품번 · 실측 cm/inch · 가격": "รหัส · ขนาด cm/inch · ราคา","번장 판매글 복사": "คัดลอกประกาศบันจัง","품번 · 해시태그까지": "รหัส · แฮชแท็ก","당근 판매글": "ประกาศคารอท","눌러서 고쳐도 돼요": "แตะแก้ไขได้","사진을 올리고 분할하면 판매글이 여기 만들어져요": "เพิ่มรูปและแยกแล้วประกาศจะขึ้นที่นี่","💾 저장하고 상품관리로": "💾 บันทึกแล้วไปหน้าสินค้า","💾 수정 저장하고 상품관리로": "💾 บันทึกการแก้ไข แล้วไปหน้าสินค้า","취소": "ยกเลิก","닫기": "ปิด","✏️ 상품 수정": "✏️ แก้ไขสินค้า","품번·실측 고치고 다시 저장": "แก้รหัส·ขนาดแล้วบันทึกใหม่","사진을 새로 넣으면 다시 분할돼요.": "เพิ่มรูปใหม่แล้วจะแยกให้อีกครั้ง","홈 화면에 앱으로 설치": "ติดตั้งเป็นแอปบนหน้าจอหลัก","바탕화면 아이콘으로 바로 열기": "เปิดจากไอคอนบนหน้าจอได้เลย","JSON 백업 (사진 포함)": "สำรอง JSON (รวมรูป)","폰을 바꾸거나 지우기 전에 저장": "บันทึกก่อนเปลี่ยนเครื่องหรือล้างข้อมูล","JSON 불러오기": "นำเข้า JSON","백업 파일로 되돌리기 (지금 데이터 교체)": "ย้อนกลับจากไฟล์สำรอง (แทนข้อมูลปัจจุบัน)","저장 공간 확인 중…": "กำลังตรวจพื้นที่…","상품 전체 삭제": "ลบสินค้าทั้งหมด","되돌릴 수 없어요 (백업 먼저)": "กู้คืนไม่ได้ (สำรองก่อน)","사진과 상품 정보는 서버로 보내지 않아요": "รูปและข้อมูลสินค้าไม่ถูกส่งไปเซิร์ฟเวอร์","복사": "คัดลอก","복사할 글": "ข้อความที่จะคัดลอก","한 번 더 복사": "คัดลอกอีกครั้ง","사진 크게 보기": "ดูรูปขนาดใหญ่","이 앱은 자바스크립트가 필요해요. 크롬에서 열어 주세요.": "แอปนี้ต้องใช้ JavaScript กรุณาเปิดใน Chrome","🔍 품번 · 상품명 · 수거품번": "🔍 รหัส · ชื่อสินค้า · รหัสเก็บ","검색": "ค้นหา","수거동": "อาคารเก็บของ","상태 필터": "กรองตามสถานะ","번장 현황": "ภาพรวมบันจัง","예: 리바이스 501 데님": "เช่น Levi's 501 เดนิม","빈티지 특성상 미세 사용감 있을 수 있습니다": "สินค้าวินเทจอาจมีรอยใช้เล็กน้อย","<b>아직 등록한 상품이 없어요</b><span>위 <i>📸 사진 찍어 올리기</i>를 눌러<br>찍고 → 분할 → 저장하면 당근·번장에<br>같은 품번으로 같이 올라가요.</span>": "<b>ยังไม่มีสินค้าที่ลงไว้</b><span>กด <i>📸 ถ่ายรูปแล้วอัปโหลด</i> ด้านบน<br>ถ่าย → แยก → บันทึก แล้วจะขึ้นทั้งคารอท·บันจัง<br>ด้วยรหัสเดียวกัน</span>","<b>조건에 맞는 상품이 없어요</b><span>검색어나 필터를 바꿔 보세요.</span>": "<b>ไม่มีสินค้าที่ตรงเงื่อนไข</b><span>ลองเปลี่ยนคำค้นหรือตัวกรอง</span>","<b>조건에 맞는 상품이 없어요</b><span>필터를 바꿔 보세요.</span>": "<b>ไม่มีสินค้าที่ตรงเงื่อนไข</b><span>ลองเปลี่ยนตัวกรอง</span>","<b>아직 번장에 공유된 상품이 없어요</b><span>당근에서 사진을 찍어 저장하면<br>같은 품번으로 여기에도 올라가요.</span>": "<b>ยังไม่มีสินค้าที่แชร์ไปบันจัง</b><span>ถ่ายรูปและบันทึกในคารอท<br>แล้วจะขึ้นที่นี่ด้วยรหัสเดียวกัน</span>","⚡ 번장": "⚡ บันจัง","📋 번장 판매글 복사": "📋 คัดลอกประกาศบันจัง","{no} 번장 판매글 복사됨 ✓": "คัดลอกประกาศบันจัง {no} แล้ว ✓","{no} 사진": "รูป {no}","가격 없음": "ไม่มีราคา","품번 없음": "ไม่มีรหัส","상품명 없음": "ไม่มีชื่อสินค้า","당근 등록 켜기/끄기": "เปิด/ปิดประกาศคารอท","번개장터 등록 켜기/끄기": "เปิด/ปิดประกาศบันจัง","수정": "แก้ไข","삭제": "ลบ","✅ 포장완료": "✅ แพ็คแล้ว","⬜ 미포장": "⬜ ยังไม่แพ็ค","포장완료 · 오늘 날짜로 기록했어요": "แพ็คแล้ว · ลงวันที่วันนี้","미포장으로 되돌렸어요": "เปลี่ยนกลับเป็นยังไม่แพ็ค","포장날짜": "วันที่แพ็ค","포장·수거 사진": "รูปแพ็ค·เก็บของ","포장·수거 사진 크게 보기": "ดูรูปแพ็ค·เก็บขนาดใหญ่","포장·수거 사진 추가": "เพิ่มรูปแพ็ค·เก็บ","내림 완료 · 거래완료로 처리했어요": "ปิดประกาศแล้ว · ทำเป็นขายแล้ว","🥕 당근 판매됨": "🥕 คารอทขายแล้ว","🥕 당근 판매완료": "🥕 ขายแล้ว (คารอท)","⚡ 번장 판매됨": "⚡ บันจังขายแล้ว","⚡ 번장 판매완료": "⚡ ขายแล้ว (บันจัง)","📸 사진·분할": "📸 รูป·แยก","↩️ 되돌리기": "↩️ ย้อนกลับ","판매중으로 되돌렸어요": "เปลี่ยนกลับเป็นกำลังขาย","📋 판매글 복사": "📋 คัดลอกประกาศ","🥕 당근 등록 켬": "🥕 เปิดประกาศคารอทแล้ว","⚡ 번장 등록 켬": "⚡ เปิดประกาศบันจังแล้ว","🥕 당근 등록 끔": "🥕 ปิดประกาศคารอทแล้ว","⚡ 번장 등록 끔": "⚡ ปิดประกาศบันจังแล้ว","삭제했어요": "ลบแล้ว","수거 전체": "ทุกอาคาร","🥕 당근 판매중": "🥕 คารอทกำลังขาย","🥕 당근 미등록": "🥕 ยังไม่ลงคารอท","⚡ 번장 등록중": "⚡ บันจังลงแล้ว","⚡ 번장 미등록": "⚡ ยังไม่ลงบันจัง","⚡ 내리기 전": "⚡ ยังไม่ปิด","✓ 번장 등록됨": "✓ ลงบันจังแล้ว","등록 완료로 표시": "ทำเครื่องหมายว่าลงแล้ว","⚡ 번장 등록중으로 표시했어요": "ทำเครื่องหมายว่าลงบันจังแล้ว","⚡ 번장 등록 해제했어요": "ยกเลิกการลงบันจังแล้ว","✓ 번장 내림 완료": "✓ ปิดบันจังแล้ว","번장 내림 완료 · 거래완료로 처리했어요": "ปิดบันจังแล้ว · ทำเป็นขายแล้ว","저장 공간이 가득 찼어요 — 오래된 상품을 지워 주세요": "พื้นที่เก็บเต็ม — ลบสินค้าเก่าออก","이미지를 열 수 없어요": "เปิดรูปไม่ได้","크기를 알 수 없어요": "ไม่ทราบขนาด","복사할 내용이 없어요": "ไม่มีข้อความให้คัดลอก","복사됐어요 ✓": "คัดลอกเรียบร้อย ✓","복사됨 ✓": "คัดลอกแล้ว ✓","↻ 사진 교체": "↻ เปลี่ยนรูป","🗑 지우기": "🗑 ลบ","포장 사진을 지웠어요": "ลบรูปแพ็คแล้ว","사진 저장 중…": "กำลังบันทึกรูป…","이 사진은 열 수 없어요 (HEIC 제외)": "เปิดรูปนี้ไม่ได้ (ไม่รองรับ HEIC)","이 사진은 열 수 없어요": "เปิดรูปนี้ไม่ได้","포장·수거 사진 저장됨 ✓": "บันทึกรูปแพ็ค·เก็บแล้ว ✓","사진 저장에 실패했어요": "บันทึกรูปไม่สำเร็จ","사진 파일이 아니에요": "ไม่ใช่ไฟล์รูปภาพ","사진 불러오는 중…": "กำลังโหลดรูป…","먼저 사진을 찍거나 올려 주세요.": "ถ่ายหรือเพิ่มรูปก่อน","사진을 먼저 올려 주세요": "เพิ่มรูปก่อน","⚡ 분할 중…": "⚡ กำลังแยก…","분할 중…": "กำลังแยก…","분할할 사진이 없어요.": "ไม่มีรูปให้แยก","분할에 실패했어요. 사진을 다시 올려 주세요.": "แยกไม่สำเร็จ เพิ่มรูปอีกครั้ง","이 사진 저장": "บันทึกรูปนี้","저장이 막혔어요": "บันทึกไม่ผ่าน","먼저 ⚡ 분할을 눌러 주세요": "กด ⚡ แยก ก่อน","먼저 분할을 해 주세요.": "แยกก่อน","ZIP 저장이 막혔어요. 한 장씩 저장을 써 주세요": "บันทึก ZIP ไม่ผ่าน ใช้บันทึกทีละรูป","ZIP 저장 실패 — 한 장씩 저장을 써 주세요.": "บันทึก ZIP ล้มเหลว — ใช้บันทึกทีละรูป","품번을 적어 주세요": "ใส่รหัสสินค้า","저장 중…": "กำลังบันทึก…","백업 만드는 중…": "กำลังสำรองข้อมูล…","백업에 실패했어요": "สำรองข้อมูลไม่สำเร็จ","백업 파일을 읽을 수 없어요": "อ่านไฟล์สำรองไม่ได้","백업 파일 형식이 아니에요": "ไฟล์สำรองไม่ถูกต้อง","복원에 실패했어요": "กู้คืนไม่สำเร็จ","상품을 모두 지웠어요": "ลบสินค้าทั้งหมดแล้ว","사진을 모두 지웠어요.": "ลบรูปทั้งหมดแล้ว","화질을 바꿨어요 — 다시 분할할게요.": "เปลี่ยนความละเอียดแล้ว — จะแยกใหม่","번장 내리기 대기 품번 복사됨 ✓ 피클에 붙여넣기": "คัดลอกรหัสปิดบันจังแล้ว ✓ วางใน Pickle","당근 내리기 대기 품번 복사됨 ✓": "คัดลอกรหัสปิดคารอทแล้ว ✓","크롬 ⋮ → 앱 설치를 눌러 주세요": "ที่ Chrome กด ⋮ → ติดตั้งแอป","설치 중… 홈 화면을 확인해 주세요": "กำลังติดตั้ง… ดูที่หน้าจอหลัก","설치를 취소했어요": "ยกเลิกการติดตั้งแล้ว","당근 판매글 복사됨 ✓": "คัดลอกประกาศคารอทแล้ว ✓","번장 판매글 복사됨 ✓ (품번·해시태그 포함)": "คัดลอกประกาศบันจังแล้ว ✓ (มีรหัส·แฮชแท็ก)","길게 눌러 직접 복사해 주세요": "กดค้างเพื่อคัดลอกเอง","이미 <b>앱으로 설치</b>되어 있어요. 바탕화면 아이콘으로 바로 열려요.": "ติดตั้งเป็น<b>แอป</b>แล้ว เปิดจากไอคอนบนหน้าจอได้เลย","상단": "ช่วงบน","하단": "ช่วงล่าง","뒷면": "ด้านหลัง","디테일": "รายละเอียด","{ch} 내리기 대기": "รอปิดประกาศ{ch}","{no} 사진 크게 보기": "ดูรูป {no} ขนาดใหญ่","✓ {ch} 내림 완료": "✓ ปิดประกาศ{ch}แล้ว","{no} 판매글 복사됨 ✓": "คัดลอกประกาศ {no} แล้ว ✓","{ch} 판매완료 ✓ {other} 내리기 대기로 바꿨어요": "{ch}ขายแล้ว ✓ เปลี่ยน{other}เป็นรอปิดประกาศ","{ch} 판매완료 ✓ 거래완료로 처리했어요": "{ch}ขายแล้ว ✓ ทำเป็นขายแล้ว","{no} 을(를) 지울까요?": "ลบ {no} ใช่ไหม?","번장 {n}건": "บันจัง {n} รายการ","당근 {n}건": "คารอท {n} รายการ"," 내리면 끝나요": " ปิดให้ครบแล้วจบ","⚡ 번장 내리기 대기 {n}건 · 품번 복사": "⚡ รอปิดบันจัง {n} รายการ · คัดลอกรหัส","사진은 최대 {n}장까지예요": "ใส่รูปได้สูงสุด {n} รูป","최대 {n}장까지 담겨요": "ใส่ได้สูงสุด {n} รูป","사진 {n}": "รูป {n}","사진 {n} 지우기": "ลบรูป {n}","{n}장": "{n} รูป","1장으로 전체·상단·하단·디테일 2컷 = 5컷이 나와요. 마지막 컷에 품번이 찍혀요.": "1 รูปได้ ทั้งหมด·บน·ล่าง·รายละเอียด 2 = 5 ภาพ พร้อมรหัสในภาพสุดท้าย","{n}장으로 {c}컷 · 마지막 컷에 품번이 찍혀요.": "{n} รูปได้ {c} ภาพ · มีรหัสในภาพสุดท้าย","✓ {sec}초 만에 {n}컷 완성 · 마지막 컷에 {stamp} 찍힘": "✓ เสร็จ {n} ภาพใน {sec} วินาที · ภาพสุดท้ายมี {stamp}","🏷 {stamp} 찍힘": "🏷 พิมพ์ {stamp} แล้ว","한 번에 ZIP 저장 ({n}컷)": "บันทึก ZIP ({n} ภาพ)","사진 한 장씩 저장 ({a}/{b})": "บันทึกรูปทีละรูป ({a}/{b})","{n}컷": "{n} ภาพ","{n}번째 사진 저장 → 다운로드 폴더": "บันทึกรูปที่ {n} → โฟลเดอร์ดาวน์โหลด","📥 {n}컷을 모두 저장했어요.": "📥 บันทึกครบ {n} ภาพแล้ว","📥 {a}/{b} 저장 · {c}장 남았어요.": "📥 บันทึก {a}/{b} · เหลือ {c} รูป","{n}컷 ZIP 저장 ({mb}MB) → 다운로드": "บันทึก ZIP {n} ภาพ ({mb}MB) → ดาวน์โหลด","📦 {n}컷을 ZIP 하나로 저장했어요.": "📦 บันทึก {n} ภาพเป็น ZIP เดียวแล้ว","{no} 품번이 이미 있어요. 그래도 저장할까요?": "มีรหัส {no} อยู่แล้ว ยังจะบันทึกไหม?","저장 완료 ✓ {no}": "บันทึกแล้ว ✓ {no}"," · {ch}에 올라갔어요": " · ลง{ch}แล้ว"," · 등록할 곳을 켜 주세요": " · เปิดช่องทางที่จะลงก่อน","백업 저장됨 ({n}개, 사진 {p}장) → 다운로드": "สำรองแล้ว ({n} รายการ, {p} รูป) → ดาวน์โหลด","백업 {n}개 상품으로 복원할까요?\n지금 저장된 {m}개는 지워져요.": "กู้คืนจากไฟล์สำรอง {n} รายการไหม?\nข้อมูล {m} รายการที่บันทึกอยู่จะถูกลบ","복원 완료 · {n}개 상품": "กู้คืนแล้ว · {n} รายการ","상품 <b>{n}개</b> · 사진 <b>{p}장</b> · 약 <b>{mb}MB</b> 사용 중": "ใช้อยู่ <b>{n} รายการ</b> · <b>{p} รูป</b> · ประมาณ <b>{mb}MB</b>","상품 <b>{n}개</b> · 사진 <b>{p}장</b>": "<b>{n} รายการ</b> · <b>{p} รูป</b>","상품 {n}개를 모두 지울까요?\n되돌릴 수 없어요.": "ลบสินค้าทั้ง {n} รายการไหม?\nกู้คืนไม่ได้","품번 {no}": "รหัส {no}","당근 판매완료 ✓": "คารอทขายแล้ว ✓","번장 판매완료 ✓": "บันจังขายแล้ว ✓","빈티지 의류": "เสื้อผ้าวินเทจ"},"en": {"드림 당근·번장 관리": "Dream Karrot · Bunjang","드림 당근·번장 관리 · 폰 안에서만 동작": "Dream Karrot · Bunjang · runs on this phone only","🥕 당근": "🥕 Karrot","상품관리": "Items","찍으면 1초 분할 · 번장은 같은 품번으로": "Snap, split in 1s · same No. on Bunjang","더보기 · 설정": "More · Settings","더보기": "More","사진 찍어 올리기": "Snap & upload","📸 사진 찍어 올리기": "📸 Snap & upload","찍고 → 1초 분할 → 당근·번장 동시 등록": "Shoot → split in 1s → list on Karrot & Bunjang","찍고 → 1초 분할 → 저장": "Shoot → split in 1s → save","현황": "Overview","전체": "All","당근·번장": "Karrot·Bunjang","미포장": "Unpacked","정리 대기": "To clear","판매중": "On sale","당근만": "Karrot only","번장만": "Bunjang only","포장완료": "Packed","내리기 대기": "To delist","거래완료": "Deal done","판매완료": "Sold","미등록": "Not listed","⚡ 정리 대기": "⚡ To clear","⚡ 번장 내리기 복사": "⚡ Copy Bunjang delist Nos.","🥕 당근 내리기 복사": "🥕 Copy Karrot delist Nos.","폰 안에만 저장 · 사진은 밖으로 나가지 않아요": "Stored only on this phone · photos never leave it","번장 공유": "On Bunjang","등록중": "Listed","⚡ 번장 내리기 대기 0건 · 품번 복사": "⚡ 0 Bunjang items to delist · copy Nos.","번장 판매글은 품번·실측·해시태그까지 자동으로": "Bunjang posts include the No., measurements and hashtags","당근": "Karrot","번개장터": "Bunjang","⚡ 번개장터": "⚡ Bunjang","번장": "Bunjang","탭": "Tabs","뒤로": "Back","촬영·분할·등록": "Shoot · split · list","🥕 당근 <em>상품관리</em>": "🥕 Karrot <em>Items</em>","⚡ 번개장터 <em>공유</em>": "⚡ Bunjang <em>Share</em>","당근과 같은 품번 · 판매글 복사": "Same No. as Karrot · copy post","1. 사진": "1. Photos","0장": "0 photos","카메라로 찍기": "Take a photo","누르면 바로 카메라": "Opens the camera","앨범에서 여러 장": "Several from album","한 번에 2~6장": "2–6 at once","정면 1장만 있어도 5컷이 나와요. 뒷면·디테일을 더 찍으면 컷이 늘어나요. (최대 8컷)": "One front shot gives 5 cuts. Add back and detail shots for more. (max 8)","사진 모두 지우기": "Delete all photos","2. 상품 정보": "2. Item details","번장은 같은 품번": "Same No. on Bunjang","품번": "Item No.","수거품번": "Pickup No.","예: 263동/12.13월": "e.g. 263동/12.13월","상품명": "Item name","선택": "Optional","가격": "Price","가격 원": "Price in KRW","원": "KRW","실측": "Measurements","cm로 적으면 inch 자동": "Type cm, inches filled in","가슴단면": "Chest (flat)","가슴단면 cm": "Chest cm","총장": "Length","총장 cm": "Length cm","🏷️ 마지막 컷에 품번": "🏷️ Item No. on last cut","마지막 사진 우측 하단에 품번이 찍혀 나가요": "The No. is stamped at the bottom right of the last photo","📦 수거품번도 함께": "📦 Include pickup No.","품번 아래에 수거품번(263동/12.13월)도 찍어요": "Stamp the pickup No. (263동/12.13월) under the item No.","멘트": "Note","선택 · 한 번 적으면 계속 유지": "Optional · kept for next items","등록할 곳": "List on","저장하면 두 곳에 같은 품번으로": "Saves to both with the same No.","3. 분할": "3. Split","분할 화질": "Cut quality","720 · 빠름": "720 · Fast","1080 · 고화질": "1080 · HD","⚡ 1초 자동 분할": "⚡ Auto-split in 1s","사진을 올리면 바로 분할돼요.": "Photos split as soon as you add them.","4. 저장 · 등록": "4. Save · list","한 번에 ZIP 저장": "Save all as ZIP","모든 컷을 파일 하나로": "All cuts in one file","사진 한 장씩 저장": "Save one at a time","누를 때마다 1 → 2 → 3…": "Each tap: 1 → 2 → 3…","당근 판매글 복사": "Copy Karrot post","품번 · 실측 cm/inch · 가격": "No. · cm/inch · price","번장 판매글 복사": "Copy Bunjang post","품번 · 해시태그까지": "No. · hashtags","당근 판매글": "Karrot post","눌러서 고쳐도 돼요": "Tap to edit","사진을 올리고 분할하면 판매글이 여기 만들어져요": "Your post appears here once photos are split","💾 저장하고 상품관리로": "💾 Save & go to items","💾 수정 저장하고 상품관리로": "💾 Save changes & go to items","취소": "Cancel","닫기": "Close","✏️ 상품 수정": "✏️ Edit item","품번·실측 고치고 다시 저장": "Fix No. & sizes, then save again","사진을 새로 넣으면 다시 분할돼요.": "New photos are split again.","홈 화면에 앱으로 설치": "Install as an app","바탕화면 아이콘으로 바로 열기": "Open straight from the icon","JSON 백업 (사진 포함)": "JSON backup (with photos)","폰을 바꾸거나 지우기 전에 저장": "Save before changing or wiping the phone","JSON 불러오기": "Restore JSON","백업 파일로 되돌리기 (지금 데이터 교체)": "Restore from a backup file (replaces current data)","저장 공간 확인 중…": "Checking storage…","상품 전체 삭제": "Delete all items","되돌릴 수 없어요 (백업 먼저)": "Cannot be undone (back up first)","사진과 상품 정보는 서버로 보내지 않아요": "Photos and item data are not sent to a server","복사": "Copy","복사할 글": "Text to copy","한 번 더 복사": "Copy again","사진 크게 보기": "View photo","이 앱은 자바스크립트가 필요해요. 크롬에서 열어 주세요.": "This app needs JavaScript. Please open it in Chrome.","🔍 품번 · 상품명 · 수거품번": "🔍 Item No. · name · pickup No.","검색": "Search","수거동": "Pickup building","상태 필터": "Filter by status","번장 현황": "Bunjang overview","예: 리바이스 501 데님": "e.g. Levi's 501 denim","빈티지 특성상 미세 사용감 있을 수 있습니다": "Vintage item may show minor signs of wear","<b>아직 등록한 상품이 없어요</b><span>위 <i>📸 사진 찍어 올리기</i>를 눌러<br>찍고 → 분할 → 저장하면 당근·번장에<br>같은 품번으로 같이 올라가요.</span>": "<b>No items yet</b><span>Tap <i>📸 Snap & upload</i> above.<br>Shoot → split → save and it lists on<br>Karrot & Bunjang with the same No.</span>","<b>조건에 맞는 상품이 없어요</b><span>검색어나 필터를 바꿔 보세요.</span>": "<b>No items match</b><span>Try another search or filter.</span>","<b>조건에 맞는 상품이 없어요</b><span>필터를 바꿔 보세요.</span>": "<b>No items match</b><span>Try another filter.</span>","<b>아직 번장에 공유된 상품이 없어요</b><span>당근에서 사진을 찍어 저장하면<br>같은 품번으로 여기에도 올라가요.</span>": "<b>Nothing shared to Bunjang yet</b><span>Save photos on Karrot and it appears here<br>with the same item No.</span>","⚡ 번장": "⚡ Bunjang","📋 번장 판매글 복사": "📋 Copy Bunjang post","{no} 번장 판매글 복사됨 ✓": "{no} Bunjang post copied ✓","{no} 사진": "Photo {no}","가격 없음": "No price","품번 없음": "No item No.","상품명 없음": "No name","당근 등록 켜기/끄기": "Toggle Karrot listing","번개장터 등록 켜기/끄기": "Toggle Bunjang listing","수정": "Edit","삭제": "Delete","✅ 포장완료": "✅ Packed","⬜ 미포장": "⬜ Unpacked","포장완료 · 오늘 날짜로 기록했어요": "Packed · dated today","미포장으로 되돌렸어요": "Set back to unpacked","포장날짜": "Packed date","포장·수거 사진": "Pack/pickup photo","포장·수거 사진 크게 보기": "View pack photo","포장·수거 사진 추가": "Add pack photo","내림 완료 · 거래완료로 처리했어요": "Delisted · marked sold","🥕 당근 판매됨": "🥕 Sold on Karrot","🥕 당근 판매완료": "🥕 Mark sold (Karrot)","⚡ 번장 판매됨": "⚡ Sold on Bunjang","⚡ 번장 판매완료": "⚡ Mark sold (Bunjang)","📸 사진·분할": "📸 Photos","↩️ 되돌리기": "↩️ Undo","판매중으로 되돌렸어요": "Set back to on sale","📋 판매글 복사": "📋 Copy post","🥕 당근 등록 켬": "🥕 Karrot listing on","⚡ 번장 등록 켬": "⚡ Bunjang listing on","🥕 당근 등록 끔": "🥕 Karrot listing off","⚡ 번장 등록 끔": "⚡ Bunjang listing off","삭제했어요": "Deleted","수거 전체": "All pickups","🥕 당근 판매중": "🥕 On sale (Karrot)","🥕 당근 미등록": "🥕 Not on Karrot","⚡ 번장 등록중": "⚡ Listed on Bunjang","⚡ 번장 미등록": "⚡ Not on Bunjang","⚡ 내리기 전": "⚡ Not delisted","✓ 번장 등록됨": "✓ Listed on Bunjang","등록 완료로 표시": "Mark as listed","⚡ 번장 등록중으로 표시했어요": "Marked as listed on Bunjang","⚡ 번장 등록 해제했어요": "Bunjang listing removed","✓ 번장 내림 완료": "✓ Bunjang delisted","번장 내림 완료 · 거래완료로 처리했어요": "Bunjang delisted · marked sold","저장 공간이 가득 찼어요 — 오래된 상품을 지워 주세요": "Storage full — delete older items","이미지를 열 수 없어요": "Cannot open the image","크기를 알 수 없어요": "Unknown size","복사할 내용이 없어요": "Nothing to copy","복사됐어요 ✓": "Copied to clipboard ✓","복사됨 ✓": "Copied ✓","↻ 사진 교체": "↻ Replace","🗑 지우기": "🗑 Remove","포장 사진을 지웠어요": "Pack photo deleted","사진 저장 중…": "Saving photo…","이 사진은 열 수 없어요 (HEIC 제외)": "Cannot open this photo (HEIC not supported)","이 사진은 열 수 없어요": "Cannot open this photo","포장·수거 사진 저장됨 ✓": "Pack photo saved ✓","사진 저장에 실패했어요": "Failed to save photo","사진 파일이 아니에요": "Not an image file","사진 불러오는 중…": "Loading photos…","먼저 사진을 찍거나 올려 주세요.": "Take or add photos first.","사진을 먼저 올려 주세요": "Add photos first","⚡ 분할 중…": "⚡ Splitting…","분할 중…": "Splitting…","분할할 사진이 없어요.": "No photos to split.","분할에 실패했어요. 사진을 다시 올려 주세요.": "Split failed. Add the photos again.","이 사진 저장": "Save this one","저장이 막혔어요": "Save was blocked","먼저 ⚡ 분할을 눌러 주세요": "Press ⚡ Split first","먼저 분할을 해 주세요.": "Split first.","ZIP 저장이 막혔어요. 한 장씩 저장을 써 주세요": "ZIP blocked. Use save one by one","ZIP 저장 실패 — 한 장씩 저장을 써 주세요.": "ZIP failed — save one by one.","품번을 적어 주세요": "Enter the item No.","저장 중…": "Saving…","백업 만드는 중…": "Creating backup…","백업에 실패했어요": "Backup failed","백업 파일을 읽을 수 없어요": "Cannot read the backup file","백업 파일 형식이 아니에요": "Not a valid backup file","복원에 실패했어요": "Restore failed","상품을 모두 지웠어요": "All items deleted","사진을 모두 지웠어요.": "All photos deleted.","화질을 바꿨어요 — 다시 분할할게요.": "Quality changed — splitting again.","번장 내리기 대기 품번 복사됨 ✓ 피클에 붙여넣기": "Bunjang delist Nos. copied ✓ paste into Pickle","당근 내리기 대기 품번 복사됨 ✓": "Karrot delist Nos. copied ✓","크롬 ⋮ → 앱 설치를 눌러 주세요": "In Chrome, tap ⋮ → Install app","설치 중… 홈 화면을 확인해 주세요": "Installing… check your home screen","설치를 취소했어요": "Install cancelled","당근 판매글 복사됨 ✓": "Karrot post copied ✓","번장 판매글 복사됨 ✓ (품번·해시태그 포함)": "Bunjang post copied ✓ (with No. & hashtags)","길게 눌러 직접 복사해 주세요": "Long-press to copy manually","이미 <b>앱으로 설치</b>되어 있어요. 바탕화면 아이콘으로 바로 열려요.": "Already installed as an <b>app</b>. Open it from the icon.","상단": "Upper","하단": "Lower","뒷면": "Back side","디테일": "Detail","{ch} 내리기 대기": "{ch} to delist","{no} 사진 크게 보기": "View {no} photo","✓ {ch} 내림 완료": "✓ {ch} delisted","{no} 판매글 복사됨 ✓": "{no} post copied ✓","{ch} 판매완료 ✓ {other} 내리기 대기로 바꿨어요": "{ch} sold ✓ {other} moved to delist","{ch} 판매완료 ✓ 거래완료로 처리했어요": "{ch} sold ✓ marked as sold","{no} 을(를) 지울까요?": "Delete {no}?","번장 {n}건": "Bunjang {n}","당근 {n}건": "Karrot {n}"," 내리면 끝나요": " left to delist","⚡ 번장 내리기 대기 {n}건 · 품번 복사": "⚡ {n} Bunjang to delist · copy Nos.","사진은 최대 {n}장까지예요": "Up to {n} photos","최대 {n}장까지 담겨요": "Only {n} photos fit","사진 {n}": "Photo {n}","사진 {n} 지우기": "Delete photo {n}","{n}장": "{n} photos","1장으로 전체·상단·하단·디테일 2컷 = 5컷이 나와요. 마지막 컷에 품번이 찍혀요.": "One photo gives full, upper, lower + 2 detail cuts = 5. The No. is stamped on the last cut.","{n}장으로 {c}컷 · 마지막 컷에 품번이 찍혀요.": "{n} photos → {c} cuts · No. stamped on the last","✓ {sec}초 만에 {n}컷 완성 · 마지막 컷에 {stamp} 찍힘": "✓ {n} cuts in {sec}s · {stamp} on the last","🏷 {stamp} 찍힘": "🏷 {stamp} stamped","한 번에 ZIP 저장 ({n}컷)": "Save ZIP ({n} cuts)","사진 한 장씩 저장 ({a}/{b})": "Save one by one ({a}/{b})","{n}컷": "{n} cuts","{n}번째 사진 저장 → 다운로드 폴더": "Photo {n} saved → Downloads","📥 {n}컷을 모두 저장했어요.": "📥 Saved all {n} cuts.","📥 {a}/{b} 저장 · {c}장 남았어요.": "📥 {a}/{b} saved · {c} left","{n}컷 ZIP 저장 ({mb}MB) → 다운로드": "Saved {n} cuts as ZIP ({mb}MB) → Downloads","📦 {n}컷을 ZIP 하나로 저장했어요.": "📦 Saved {n} cuts in one ZIP.","{no} 품번이 이미 있어요. 그래도 저장할까요?": "Item No. {no} already exists. Save anyway?","저장 완료 ✓ {no}": "Saved ✓ {no}"," · {ch}에 올라갔어요": " · listed on {ch}"," · 등록할 곳을 켜 주세요": " · turn on where to list","백업 저장됨 ({n}개, 사진 {p}장) → 다운로드": "Backup saved ({n} items, {p} photos) → Downloads","백업 {n}개 상품으로 복원할까요?\n지금 저장된 {m}개는 지워져요.": "Restore {n} items from the backup?\nThe {m} items now saved will be deleted.","복원 완료 · {n}개 상품": "Restored · {n} items","상품 <b>{n}개</b> · 사진 <b>{p}장</b> · 약 <b>{mb}MB</b> 사용 중": "Using <b>{n} items</b> · <b>{p} photos</b> · about <b>{mb}MB</b>","상품 <b>{n}개</b> · 사진 <b>{p}장</b>": "<b>{n} items</b> · <b>{p} photos</b>","상품 {n}개를 모두 지울까요?\n되돌릴 수 없어요.": "Delete all {n} items?\nThis cannot be undone.","품번 {no}": "{no}","당근 판매완료 ✓": "Karrot sold ✓","번장 판매완료 ✓": "Bunjang sold ✓","빈티지 의류": "Vintage clothing"}};
   var DICT_HTML = {"th": {"h_install": "<b>ติดตั้งเป็นแอป:<\/b> ที่ Chrome มุมขวาบนกด <b>⋮<\/b> → <b>ติดตั้งแอป<\/b> (หรือ <b>เพิ่มไปที่หน้าจอหลัก<\/b>) แล้วจะมีไอคอนบนหน้าจอ", "h_installed": "ติดตั้งเป็น<b>แอป<\/b>แล้ว เปิดจากไอคอนบนหน้าจอได้เลย", "h_copyHelp": "คัดลอกอัตโนมัติไม่ได้ กดข้อความด้านล่างค้างไว้ <b>เลือกทั้งหมด → คัดลอก<\/b> แล้วนำไปวาง", "h_bjHint": "บันทึกจากคารอทแล้วจะขึ้นที่นี่ด้วย<b>รหัสเดียวกัน<\/b> คัดลอกประกาศสำหรับบันจังที่มีรหัสอยู่ในหัวข้อและเนื้อหาได้เลย"}, "en": {"h_install": "<b>Install as an app:<\/b> In Chrome, top right <b>⋮<\/b> → <b>Install app<\/b> (or <b>Add to Home screen<\/b>) and the icon appears.", "h_installed": "Already installed as an <b>app<\/b>. Open it from the icon.", "h_copyHelp": "Automatic copy was blocked. <b>Long-press the text below, select all → copy<\/b>, then paste.", "h_bjHint": "Saving on Karrot lists it here too with <b>the same item No.<\/b> Copy a ready Bunjang post with the No. in the title and body."}};
+  /* ── 매장 공용 저장소(실시간 공유)·비밀번호 문구 ── */
+  var DICT_EXT = {
+    th: {
+      "매장 비밀번호": "รหัสผ่านร้าน",
+      "매장 비밀번호를 눌러 주세요": "ใส่รหัสผ่านร้าน",
+      "열기": "เปิด",
+      "한 번 넣으면 이 폰은 기억해요 · 매장 직원과 실시간으로 같이 써요": "ใส่ครั้งเดียวจำในเครื่องนี้ · ใช้ร่วมกับพนักงานได้ทันที",
+      "숫자 4자리를 눌러 주세요": "ใส่ตัวเลข 4 หลัก",
+      "확인 중…": "กำลังตรวจสอบ…",
+      "비밀번호가 맞지 않아요": "รหัสผ่านไม่ถูกต้อง",
+      "비밀번호가 바뀌었어요 · 새 비밀번호를 눌러 주세요": "รหัสเปลี่ยนแล้ว · ใส่รหัสใหม่",
+      "매장 공용 저장소에 연결됐어요": "เชื่อมต่อคลังร้านแล้ว",
+      "인터넷이 없어 이 폰에만 저장해요": "ไม่มีเน็ต · บันทึกในเครื่องนี้เท่านั้น",
+      "공용 저장소 연결됨 · 매장 기기와 실시간 공유": "เชื่อมต่อคลังร้านแล้ว · แชร์กับเครื่องในร้านทันที",
+      "공용 저장소 연결 중…": "กำลังเชื่อมต่อคลังร้าน…",
+      "공용 저장소 연결 확인 중…": "กำลังตรวจคลังร้าน…",
+      "이 폰에만 저장 중": "บันทึกในเครื่องนี้เท่านั้น",
+      "오프라인 · 연결을 기다리는 중": "ออฟไลน์ · รอการเชื่อมต่อ",
+      "새 상품이 올라왔어요 · {no}": "มีสินค้าใหม่ขึ้นมา · {no}",
+      "다른 폰에서 지운 상품을 정리했어요": "ลบรายการที่เครื่องอื่นลบแล้ว",
+      "매장 직원과 실시간 공유 · 사진은 축소본만 올라가요": "แชร์กับพนักงานทันที · รูปที่อัปคือรูปย่อ",
+      "드림 당근·번장 관리 · 매장 공용 저장소": "ดรีม แครอท·บันจัง · คลังของร้าน",
+      "상품 정보와 축소 사진이 매장 기기끼리 실시간으로 공유돼요": "ข้อมูลสินค้าและรูปย่อแชร์ระหว่างเครื่องในร้านทันที",
+      "매장 비밀번호 바꾸기": "เปลี่ยนรหัสผ่านร้าน",
+      "직원 폰에 알려 줄 4자리": "4 หลักที่บอกพนักงาน",
+      "지금 매장 비밀번호": "รหัสผ่านร้านตอนนี้",
+      "새 매장 비밀번호 (숫자 4~6자리)": "รหัสผ่านร้านใหม่ (ตัวเลข 4~6 หลัก)",
+      "지금 비밀번호가 맞지 않아요": "รหัสตอนนี้ไม่ถูกต้อง",
+      "숫자 4~6자리로 정해 주세요": "ตั้งเป็นตัวเลข 4~6 หลัก",
+      "매장 비밀번호를 바꿨어요 · 직원 폰에는 새 비밀번호를 알려 주세요": "เปลี่ยนรหัสผ่านร้านแล้ว · บอกรหัสใหม่กับพนักงานด้วย",
+      "공용 저장소에 연결된 뒤에 바꿀 수 있어요": "เปลี่ยนได้หลังเชื่อมต่อคลังร้านแล้ว",
+      "바꾸지 못했어요": "เปลี่ยนไม่สำเร็จ",
+      "공용 저장소에 올렸어요": "อัปขึ้นคลังร้านแล้ว"
+    },
+    en: {
+      "매장 비밀번호": "Shop PIN",
+      "매장 비밀번호를 눌러 주세요": "Enter the shop PIN",
+      "열기": "Open",
+      "한 번 넣으면 이 폰은 기억해요 · 매장 직원과 실시간으로 같이 써요": "Entered once and this phone remembers · shared live with the shop",
+      "숫자 4자리를 눌러 주세요": "Enter 4 digits",
+      "확인 중…": "Checking…",
+      "비밀번호가 맞지 않아요": "Wrong PIN",
+      "비밀번호가 바뀌었어요 · 새 비밀번호를 눌러 주세요": "PIN changed · enter the new one",
+      "매장 공용 저장소에 연결됐어요": "Connected to the shop store",
+      "인터넷이 없어 이 폰에만 저장해요": "No internet · saving on this phone only",
+      "공용 저장소 연결됨 · 매장 기기와 실시간 공유": "Shop store connected · live with shop devices",
+      "공용 저장소 연결 중…": "Connecting the shop store…",
+      "공용 저장소 연결 확인 중…": "Checking the shop store…",
+      "이 폰에만 저장 중": "Saving on this phone only",
+      "오프라인 · 연결을 기다리는 중": "Offline · waiting to connect",
+      "새 상품이 올라왔어요 · {no}": "New item added · {no}",
+      "다른 폰에서 지운 상품을 정리했어요": "Removed items deleted on another phone",
+      "매장 직원과 실시간 공유 · 사진은 축소본만 올라가요": "Live with shop staff · only small thumbnails are uploaded",
+      "드림 당근·번장 관리 · 매장 공용 저장소": "Dream Karrot · Bunjang · shop store",
+      "상품 정보와 축소 사진이 매장 기기끼리 실시간으로 공유돼요": "Item data and thumbnails are shared live between shop devices",
+      "매장 비밀번호 바꾸기": "Change shop PIN",
+      "직원 폰에 알려 줄 4자리": "4 digits to tell the staff",
+      "지금 매장 비밀번호": "Current shop PIN",
+      "새 매장 비밀번호 (숫자 4~6자리)": "New shop PIN (4–6 digits)",
+      "지금 비밀번호가 맞지 않아요": "The current PIN is wrong",
+      "숫자 4~6자리로 정해 주세요": "Use 4–6 digits",
+      "매장 비밀번호를 바꿨어요 · 직원 폰에는 새 비밀번호를 알려 주세요": "Shop PIN changed · tell the staff the new one",
+      "공용 저장소에 연결된 뒤에 바꿀 수 있어요": "You can change it once the shop store is connected",
+      "바꾸지 못했어요": "Could not change it",
+      "공용 저장소에 올렸어요": "Uploaded to the shop store"
+    }
+  };
+  (function () {
+    Object.keys(DICT_EXT).forEach(function (lg) {
+      if (!DICT[lg]) return;
+      Object.keys(DICT_EXT[lg]).forEach(function (k) { DICT[lg][k] = DICT_EXT[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -1005,6 +1110,358 @@
     return /^[0-9]+$/.test(s) ? 'No.' + s : s;
   }
   function newId() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ══════════════════ 공용 저장소 · 매장 실시간 공유 (Firebase Firestore) ══════════════════ */
+  var FB_VER = '11.10.0';
+  var FB_CONF = {
+    apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+    authDomain: 'dream-karrot-shop.firebaseapp.com',
+    projectId: 'dream-karrot-shop',
+    storageBucket: 'dream-karrot-shop.firebasestorage.app',
+    messagingSenderId: '388518468471',
+    appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+  };
+  var LS_PIN = 'dkpw_pin_v1';
+  var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'k', 'b', 'soldOn', 'pend',
+    'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb'];
+  var sync = {
+    mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
+    timer: null, pending: null, err: '', backfill: false
+  };
+
+  function readPin() { try { return localStorage.getItem(LS_PIN) || ''; } catch (e) { return ''; } }
+  function writePin(h) {
+    try { if (h) localStorage.setItem(LS_PIN, h); else localStorage.removeItem(LS_PIN); } catch (e) {}
+  }
+  function pinHash(pin) {
+    var s = 'dkpw:' + String(pin || '');
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        });
+      } catch (e) {}
+    }
+    var h1 = 0x811c9dc5, h2 = 0;
+    for (var i = 0; i < s.length; i++) { h1 = (h1 ^ s.charCodeAt(i)) * 16777619 >>> 0; h2 = (h2 * 31 + s.charCodeAt(i)) >>> 0; }
+    return Promise.resolve('f' + h1.toString(16) + h2.toString(16));
+  }
+
+  function itemsCol() { return sync.fs.collection(sync.db, 'shops', 'dream', 'items'); }
+  function itemDoc(id) { return sync.fs.doc(sync.db, 'shops', 'dream', 'items', id); }
+  function confDoc() { return sync.fs.doc(sync.db, 'shops', 'dream', 'config', 'main'); }
+  function metaDoc() { return sync.fs.doc(sync.db, 'shops', 'dream', 'meta', 'main'); }
+
+  function pickSync(it) {
+    var o = {};
+    SYNC_FIELDS.forEach(function (k) { o[k] = it[k] === undefined ? null : it[k]; });
+    return o;
+  }
+  function fromRemote(r) {
+    return {
+      id: r.id, no: r.no || '', collect: r.collect || '', name: r.name || '',
+      price: r.price || 0, chest: r.chest || '', len: r.len || '', note: r.note || '',
+      k: !!r.k, b: !!r.b, soldOn: r.soldOn || null, pend: r.pend || null, done: !!r.done,
+      packed: !!r.packed, packDate: r.packDate || '', cuts: r.cuts || 0,
+      createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
+      photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
+    };
+  }
+  /* 최신 updatedAt이 이기는 방식(같은 상품을 두 폰에서 만졌을 때) */
+  function mergeRemote(it, r) {
+    var rt = +r.updatedAt || 0, lt = +it.updatedAt || 0;
+    if (rt > lt) {
+      SYNC_FIELDS.forEach(function (k) { if (k in r) it[k] = r[k]; });
+      it.updatedAt = rt;
+    }
+    if (!it.thumb && r.thumb) it.thumb = r.thumb;
+    if (!it.packThumb && r.packThumb) it.packThumb = r.packThumb;
+    return rt > lt;
+  }
+
+  function paintSync() {
+    var el = $('syncNote');
+    if (!el) return;
+    var s;
+    if (sync.mode === 'live') s = T('공용 저장소 연결됨 · 매장 기기와 실시간 공유');
+    else if (sync.mode === 'connecting') s = T('공용 저장소 연결 중…');
+    else s = T('이 폰에만 저장 중');
+    if (el.textContent !== s) el.textContent = s;
+  }
+
+  function startSync() {
+    if (sync.mode === 'live') return Promise.resolve('live');
+    if (sync.pending) return sync.pending;
+    sync.mode = 'connecting';
+    paintSync();
+    var base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+    sync.pending = Promise.all([
+      import(base + 'firebase-app.js'),
+      import(base + 'firebase-auth.js'),
+      import(base + 'firebase-firestore.js')
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+      var app = (appMod.getApps && appMod.getApps().length) ? appMod.getApp() : appMod.initializeApp(FB_CONF);
+      sync.fs = fsMod;
+      sync.db = fsMod.getFirestore(app);
+      var auth = authMod.getAuth(app);
+      var p = auth.currentUser ? Promise.resolve(auth.currentUser)
+        : authMod.signInAnonymously(auth).then(function (c) { return c.user; });
+      return p.then(function (u) {
+        sync.uid = (u && u.uid) || '';
+        return checkPin();
+      });
+    }).then(function (pinOk) {
+      if (pinOk === false) {
+        sync.mode = 'local';
+        sync.pending = null;
+        paintSync();
+        return 'pin';
+      }
+      sync.mode = 'live';
+      sync.pending = null;
+      paintSync();
+      listenAll();
+      pushMeta();
+      setTimeout(backfillThumbs, 1200);
+      return 'live';
+    }).catch(function (e) {
+      sync.err = String((e && e.message) || e);
+      sync.mode = 'local';
+      sync.pending = null;
+      paintSync();
+      return 'offline';
+    });
+    return sync.pending;
+  }
+
+  function checkPin() {
+    var stored = readPin();
+    if (!stored) return Promise.resolve(false);
+    return sync.fs.getDoc(confDoc()).then(function (snap) {
+      if (!snap.exists()) return true;
+      var h = (snap.data() || {}).pinHash || '';
+      return !h || h === stored;
+    }, function () { return true; });   /* 읽기 실패(오프라인)면 이 폰에 기억된 값으로 진행 */
+  }
+
+  function listenAll() {
+    var f = sync.fs;
+    f.onSnapshot(itemsCol(), function (qs) {
+      var remote = {};
+      qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; remote[d.id] = o; });
+      sync.lastAt = Date.now();
+      applyRemoteItems(remote);
+      paintSync();
+    }, function (e) {
+      sync.err = 'listen:' + String((e && e.message) || e);
+      paintSync();
+    });
+    f.onSnapshot(metaDoc(), function (snap) {
+      if (!snap.exists()) return;
+      var m = snap.data() || {};
+      var changed = false;
+      if (m.nextNo && m.nextNo !== meta.nextNo) { meta.nextNo = m.nextNo; changed = true; }
+      if (typeof m.note === 'string' && m.note !== meta.note && m.uid !== sync.uid) { meta.note = m.note; changed = true; }
+      if (m.lastCollect && m.lastCollect !== meta.lastCollect) { meta.lastCollect = m.lastCollect; changed = true; }
+      if (changed) {
+        saveMetaRaw();
+        try { paintHeadNo(); } catch (e) {}
+      }
+    }, function () {});
+  }
+
+  function applyRemoteItems(remote) {
+    var byId = {};
+    items.forEach(function (it) { byId[it.id] = it; });
+    var next = [], added = [], gone = 0;
+    items.forEach(function (it) {
+      var r = remote[it.id];
+      if (!r) {
+        if (sync.sig[it.id] || sync.pushed[it.id]) {
+          delete sync.sig[it.id];
+          delete sync.pushed[it.id];
+          gone++;
+          return;
+        }
+        next.push(it);
+        return;
+      }
+      if (mergeRemote(it, r)) sync.sig[it.id] = JSON.stringify(pickSync(it));
+      next.push(it);
+    });
+    Object.keys(remote).forEach(function (id) {
+      if (byId[id]) return;
+      var it = fromRemote(remote[id]);
+      var mine = !!(remote[id].uid && remote[id].uid === sync.uid);
+      next.push(it);
+      sync.sig[id] = JSON.stringify(pickSync(it));
+      sync.pushed[id] = true;
+      if (!mine) added.push(it);
+    });
+    items = next;
+    saveItemsRaw();
+    render();
+    if (added.length) toast('새 상품이 올라왔어요 · {no}', { no: noLabel(added[0].no) || '' });
+    else if (gone) toast('다른 폰에서 지운 상품을 정리했어요');
+    schedulePush();
+  }
+
+  function schedulePush() {
+    if (sync.mode !== 'live' || !sync.fs) return;
+    if (sync.timer) return;
+    sync.timer = setTimeout(function () { sync.timer = null; pushChanges(); }, 350);
+  }
+
+  function pushChanges() {
+    if (sync.mode !== 'live' || !sync.fs) return;
+    var f = sync.fs, cur = {}, ops = [];
+    items.forEach(function (it) {
+      cur[it.id] = it;
+      var sig = JSON.stringify(pickSync(it));
+      if (sync.sig[it.id] === sig) return;
+      ops.push({ id: it.id, sig: sig, f: pickSync(it) });
+    });
+    var dels = Object.keys(sync.sig).filter(function (id) { return !cur[id]; });
+    ops.forEach(function (o) {
+      var payload = o.f;
+      payload.uid = sync.uid;
+      f.setDoc(itemDoc(o.id), payload, { merge: true }).then(function () {
+        sync.sig[o.id] = o.sig;
+        sync.pushed[o.id] = true;
+      }).catch(function (e) { sync.err = 'push:' + String((e && e.message) || e); paintSync(); });
+    });
+    dels.forEach(function (id) {
+      f.deleteDoc(itemDoc(id)).then(function () {
+        delete sync.sig[id];
+        delete sync.pushed[id];
+      }).catch(function () {});
+    });
+  }
+
+  function pushMeta() {
+    if (sync.mode !== 'live' || !sync.fs) return;
+    try {
+      sync.fs.setDoc(metaDoc(), {
+        nextNo: meta.nextNo || '', note: meta.note || '', lastCollect: meta.lastCollect || '',
+        recentCollects: meta.recentCollects || [], updatedAt: Date.now(), uid: sync.uid
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* 사진은 폰에 원본 그대로, 공용 저장소에는 작은 썸네일만 */
+  function thumbFromImg(img, maxSide, q) {
+    return shrinkToBlob(img, maxSide || 560, q || 0.6).then(function (b) {
+      if (!b) return '';
+      return blobToDataURL(b).catch(function () { return ''; });
+    }).catch(function () { return ''; });
+  }
+  function thumbFromBlob(blob, maxSide, q) {
+    if (!blob) return Promise.resolve('');
+    var u = URL.createObjectURL(blob);
+    return loadImage(u).then(function (img) { return thumbFromImg(img, maxSide, q); })
+      .catch(function () { return ''; })
+      .then(function (r) { URL.revokeObjectURL(u); return r; });
+  }
+  /* 이미 폰에 있는 상품 사진을 한 번만 썸네일로 올려 직원 폰에서도 보이게 */
+  function backfillThumbs() {
+    if (sync.backfill || sync.mode !== 'live') return;
+    sync.backfill = true;
+    var todo = items.filter(function (it) {
+      return (it.photoKey && !it.thumb) || (it.packKey && !it.packThumb);
+    }).slice(0, 60);
+    if (!todo.length) return;
+    var i = 0;
+    function step() {
+      if (i >= todo.length) { schedulePush(); return; }
+      var it = todo[i++];
+      var p = Promise.resolve();
+      if (it.photoKey && !it.thumb) {
+        p = p.then(function () { return idbGet(it.photoKey); }).then(function (b) {
+          return thumbFromBlob(b, 560, 0.6).then(function (d) { if (d) it.thumb = d; });
+        });
+      }
+      if (it.packKey && !it.packThumb) {
+        p = p.then(function () { return idbGet(it.packKey); }).then(function (b) {
+          return thumbFromBlob(b, 480, 0.6).then(function (d) { if (d) it.packThumb = d; });
+        });
+      }
+      p.then(function () { saveItemsRaw(); setTimeout(step, 120); }, function () { setTimeout(step, 120); });
+    }
+    setTimeout(step, 400);
+  }
+
+  /* ── 매장 비밀번호 ── */
+  function gateShow(msg) {
+    var g = $('gate');
+    if (!g) return;
+    g.hidden = false;
+    $('gateMsg').textContent = T(msg || '매장 비밀번호를 눌러 주세요');
+    $('gatePin').value = '';
+    try { $('gateGo').disabled = false; } catch (e) {}
+    document.body.classList.add('lock');
+    setTimeout(function () { try { $('gatePin').focus(); } catch (e) {} }, 260);
+  }
+  function gateHide() {
+    var g = $('gate');
+    if (g) g.hidden = true;
+    syncLock();
+  }
+  function unlockWithPin(pin) {
+    var prev = readPin();
+    $('gateGo').disabled = true;
+    $('gateMsg').textContent = T('확인 중…');
+    return pinHash(pin).then(function (h) {
+      writePin(h);
+      return startSync().then(function (st) {
+        $('gateGo').disabled = false;
+        if (st === 'live') {
+          gateHide();
+          paintSync();
+          toast('매장 공용 저장소에 연결됐어요');
+          return true;
+        }
+        if (st === 'pin') {
+          writePin(prev);
+          gateShow('비밀번호가 맞지 않아요');
+          return false;
+        }
+        gateHide();
+        paintSync();
+        toast('인터넷이 없어 이 폰에만 저장해요');
+        return false;
+      });
+    });
+  }
+  function bootSync() {
+    var stored = readPin();
+    if (!stored) { gateShow('매장 비밀번호를 눌러 주세요'); return; }
+    startSync().then(function (st) {
+      if (st === 'pin') {
+        writePin('');
+        gateShow('비밀번호가 바뀌었어요 · 새 비밀번호를 눌러 주세요');
+      }
+    });
+  }
+  function changePin() {
+    if (sync.mode !== 'live' || !sync.fs) { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
+    var cur = window.prompt(T('지금 매장 비밀번호'), '');
+    if (cur === null) return;
+    pinHash(cur).then(function (h) {
+      if (h !== readPin()) { toast('지금 비밀번호가 맞지 않아요'); return; }
+      var nx = window.prompt(T('새 매장 비밀번호 (숫자 4~6자리)'), '');
+      if (nx === null) return;
+      nx = String(nx).replace(/[^0-9]/g, '');
+      if (nx.length < 4 || nx.length > 6) { toast('숫자 4~6자리로 정해 주세요'); return; }
+      return pinHash(nx).then(function (nh) {
+        return sync.fs.setDoc(confDoc(), { pinHash: nh, updatedAt: Date.now(), by: sync.uid }, { merge: true }).then(function () {
+          writePin(nh);
+          toast('매장 비밀번호를 바꿨어요 · 직원 폰에는 새 비밀번호를 알려 주세요');
+        });
+      });
+    }).catch(function () { toast('바꾸지 못했어요'); });
+  }
+
   function syncLock() {
     var on = !!document.querySelector('.sheet.on') || !!document.querySelector('.zoom.on') || !$('studio').hidden;
     document.body.classList.toggle('lock', on);
@@ -1031,17 +1488,26 @@
     } catch (e) {}
     if (!Array.isArray(meta.recentCollects)) meta.recentCollects = [];
   }
-  function saveItems() {
+  function saveItemsRaw() {
     try {
       localStorage.setItem(LS.items, JSON.stringify(items));
       return true;
-    } catch (e) {
+    } catch (e) { return false; }
+  }
+  function saveItems() {
+    if (!saveItemsRaw()) {
       toast('저장 공간이 가득 찼어요 — 오래된 상품을 지워 주세요');
       return false;
     }
+    schedulePush();
+    return true;
+  }
+  function saveMetaRaw() {
+    try { localStorage.setItem(LS.meta, JSON.stringify(meta)); return true; } catch (e) { return false; }
   }
   function saveMeta() {
-    try { localStorage.setItem(LS.meta, JSON.stringify(meta)); } catch (e) {}
+    saveMetaRaw();
+    pushMeta();
   }
 
   /* ── IndexedDB 사진 ── */
@@ -1102,8 +1568,11 @@
       return u;
     });
   }
-  function setPhoto(img, key) {
-    photoURL(key).then(function (u) { if (u) img.src = u; });
+  function setPhoto(img, key, fallback) {
+    photoURL(key).then(function (u) {
+      if (u) img.src = u;
+      else if (fallback) img.src = fallback;
+    });
   }
 
   /* ── 이미지 유틸 ── */
@@ -1254,12 +1723,12 @@
     var thumb = h('button', 'thumb');
     thumb.type = 'button';
     thumb.setAttribute('aria-label', T('{no} 사진 크게 보기', { no: it.no || '' }));
-    if (it.photoKey) {
+    if (it.photoKey || it.thumb) {
       var im = h('img');
       im.alt = '';
-      setPhoto(im, it.photoKey);
+      setPhoto(im, it.photoKey, it.thumb);
       thumb.appendChild(im);
-      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, {}); });
+      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, { thumb: it.thumb }); });
     } else {
       thumb.textContent = '👕';
     }
@@ -1331,15 +1800,15 @@
       });
       prow.appendChild(dt);
     }
-    var ph = h('button', 'pthumb' + (it.packKey ? ' has' : ''));
+    var ph = h('button', 'pthumb' + ((it.packKey || it.packThumb) ? ' has' : ''));
     ph.type = 'button';
-    if (it.packKey) {
+    if (it.packKey || it.packThumb) {
       var pim = h('img');
       pim.alt = '포장·수거 사진';
-      setPhoto(pim, it.packKey);
+      setPhoto(pim, it.packKey, it.packThumb);
       ph.appendChild(pim);
       ph.setAttribute('aria-label', '포장·수거 사진 크게 보기');
-      ph.addEventListener('click', function () { zoomPhoto(it.packKey, { packOf: it }); });
+      ph.addEventListener('click', function () { zoomPhoto(it.packKey, { packOf: it, thumb: it.packThumb }); });
     } else {
       ph.textContent = '📷';
       ph.setAttribute('aria-label', '포장·수거 사진 추가');
@@ -1579,9 +2048,9 @@
     var thumb = h('button', 'thumb');
     thumb.type = 'button';
     thumb.setAttribute('aria-label', T('{no} 사진', { no: it.no || '' }));
-    if (it.photoKey) {
-      var im = h('img'); im.alt = ''; setPhoto(im, it.photoKey); thumb.appendChild(im);
-      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, {}); });
+    if (it.photoKey || it.thumb) {
+      var im = h('img'); im.alt = ''; setPhoto(im, it.photoKey, it.thumb); thumb.appendChild(im);
+      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, { thumb: it.thumb }); });
     } else thumb.textContent = '👕';
     thumb.appendChild(h('span', 'thumb-no', it.no || '-'));
 
@@ -1714,14 +2183,14 @@
 
   /* ══════════════════ 사진 크게 보기 ══════════════════ */
   function zoomPhoto(key, opts) {
-    if (!key) return;
     opts = opts || {};
+    if (!key && !opts.thumb) return;
     var box = $('zoomBox');
     var img = $('zoomImg');
     var acts = $('zoomActs');
     acts.textContent = '';
     img.removeAttribute('src');
-    photoURL(key).then(function (u) { if (u) img.src = u; });
+    photoURL(key).then(function (u) { if (u) img.src = u; else if (opts.thumb) img.src = opts.thumb; });
     if (opts.packOf) {
       var it = opts.packOf;
       var rep = h('button', null, '↻ 사진 교체');
@@ -1732,6 +2201,7 @@
       del.addEventListener('click', function () {
         if (it.packKey) idbDel(it.packKey);
         it.packKey = '';
+        it.packThumb = '';
         it.updatedAt = Date.now();
         saveItems(); render(); box.classList.remove('on'); syncLock();
         toast('포장 사진을 지웠어요');
@@ -1766,9 +2236,11 @@
     toast('사진 저장 중…');
     shrinkFile(file, 760, 0.75).then(function (blob) {
       if (!blob) { toast('이 사진은 열 수 없어요 (HEIC 제외)'); return; }
-      return idbPut(newId(), blob).then(function (id) {
+      return Promise.all([idbPut(newId(), blob), thumbFromBlob(blob, 480, 0.6)]).then(function (r) {
+        var id = r[0], th = r[1] || '';
         if (it.packKey) idbDel(it.packKey);
         it.packKey = id;
+        if (th) it.packThumb = th;
         it.updatedAt = Date.now();
         saveItems();
         render();
@@ -2332,13 +2804,14 @@
     };
 
     var target = editingId ? items.filter(function (x) { return x.id === editingId; })[0] : null;
-    var done = function (photoKey) {
+    var done = function (photoKey, thumb) {
       if (target) {
         Object.keys(fields).forEach(function (k2) {
           if ((k2 === 'k' || k2 === 'b') && (target.done || target.pend)) return;
           target[k2] = fields[k2];
         });
         if (photoKey !== undefined) target.photoKey = photoKey;
+        if (thumb !== undefined) target.thumb = thumb;
         target.cuts = cuts.length || target.cuts || 0;
         target.updatedAt = Date.now();
         if (!target.k && !target.b && !target.soldOn && !target.pend) target.done = false;
@@ -2347,7 +2820,7 @@
           id: newId(), no: fields.no, collect: fields.collect, name: fields.name,
           price: fields.price, chest: fields.chest, len: fields.len, note: fields.note,
           k: chK, b: chB, soldOn: null, pend: null, done: false,
-          packed: false, packDate: '', photoKey: photoKey || '', packKey: '',
+          packed: false, packDate: '', photoKey: photoKey || '', thumb: thumb || '', packKey: '', packThumb: '',
           cuts: cuts.length, createdAt: Date.now(), updatedAt: Date.now()
         });
       }
@@ -2380,13 +2853,16 @@
     if (editingId && photos.length === 1 && photos[0].src.indexOf('blob:') === 0) { finish(undefined); return; }
     if (photos[0].src.indexOf('blob:') === 0) { finish(undefined); return; }
     loadImage(photos[0].src)
-      .then(function (img) { return shrinkToBlob(img, 760, 0.76); })
-      .then(function (blob) {
+      .then(function (img) {
+        return Promise.all([shrinkToBlob(img, 760, 0.76), thumbFromImg(img, 560, 0.6)]);
+      })
+      .then(function (res) {
+        var blob = res[0], thumb = res[1] || '';
         if (!blob) return finish();
         return idbPut(newId(), blob).then(function (id) {
           var old = target && target.photoKey;
           if (old) { idbDel(old); urlCache.delete(old); }
-          done(id);
+          done(id, thumb);
         });
       })
       .catch(function () { finish(); });
@@ -2607,6 +3083,20 @@
       if (f) restoreFile(f);
     });
     $('btnWipe').addEventListener('click', wipeAll);
+
+    /* 매장 비밀번호 (공용 저장소) */
+    $('gateGo').addEventListener('click', function () {
+      var pin = String($('gatePin').value || '').replace(/[^0-9]/g, '');
+      if (pin.length < 4) { $('gateMsg').textContent = T('숫자 4자리를 눌러 주세요'); return; }
+      unlockWithPin(pin);
+    });
+    $('gatePin').addEventListener('input', function () {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    });
+    $('gatePin').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('gateGo').click(); }
+    });
+    $('btnPin').addEventListener('click', changePin);
     $('btnInstall').addEventListener('click', function () {
       if (!deferredPrompt) { toast('크롬 ⋮ → 앱 설치를 눌러 주세요'); return; }
       deferredPrompt.prompt();
@@ -2732,6 +3222,8 @@
   document.documentElement.setAttribute('lang', curLang);
   document.title = T('드림 당근·번장 관리');
   applyLang(document.body);
+  paintSync();
+  bootSync();
   if (window.MutationObserver) {
     new MutationObserver(function () { scheduleApply(); })
       .observe(document.body, { childList: true, subtree: true, characterData: true });
