@@ -631,6 +631,8 @@
   .mp-opt .sp{flex:1 1 auto}
   .mp-opt label{display:flex;align-items:center;gap:5px;font-weight:800}
   .mp-opt input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  .micpanel.done .mp-lvl,.micpanel.done .mp-live,.micpanel.done .mp-big,
+  .micpanel.done .mp-opt,.micpanel.done .mp-note{display:none}
   .mp-opt select{
     font-family:inherit;font-size:11.5px;font-weight:800;color:var(--sub);
     background:var(--input);border:1px solid var(--line);border-radius:8px;padding:4px 6px;
@@ -4584,6 +4586,7 @@
     if (el.textContent !== s) el.textContent = s;
     el.classList.toggle('on', !!s);
   }
+  function micPanelDone(on) { var el = $('micPanel'); if (el) el.classList.toggle('done', !!on); }
   function micPaintBig() {
     var b = $('mpStopBig');
     if (!b) return;
@@ -4771,6 +4774,7 @@
     mic.lastVoice = 0;
     mic.lvl = 0;
     micRawSet('');
+    micPanelDone(false);
     micPaintOpts();
     micPaintBig();
     micPanelOn(true);
@@ -4879,6 +4883,7 @@
         mic.busy = false;
         mic.rec = null;
         micPaintBig();
+        micPanelDone(true);          /* 채운 뒤에는 패널을 작게 — 칸을 가리지 않게 */
         micPanelOn(true);
         micState('✅ ' + T('{n}칸을 채웠어요 · 확인하고 고쳐 주세요', { n: n }));
         toast(wasNext ? '“다음” 접수 ✓ · 🎤 를 누르면 다음 상품을 받아 적어요'
