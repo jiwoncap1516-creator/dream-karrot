@@ -4179,6 +4179,7 @@
     }
 
     /* 1) 상품관리(이 폰 + 공용 저장소)에 저장 */
+    var savedNew = null, wentShare = false;
     function saveItem(photoKey, thumb) {
       if (target) {
         Object.keys(fields).forEach(function (k2) {
@@ -4191,8 +4192,9 @@
         target.updatedAt = Date.now();
         if (!target.k && !target.b && !target.soldOn && !target.pend) target.done = false;
       } else {
+        savedNew = newId();
         items.push({
-          id: newId(), no: fields.no, collect: fields.collect, name: fields.name,
+          id: savedNew, no: fields.no, collect: fields.collect, name: fields.name,
           price: fields.price, chest: fields.chest, len: fields.len, note: fields.note, desc: fields.desc,
           k: chK, b: chB, soldOn: null, pend: null, done: false,
           packed: false, packDate: '', photoKey: photoKey || '', thumb: thumb || '', packKey: '', packThumb: '',
@@ -4238,6 +4240,8 @@
 
       /* 2) 원본 + 분할컷을 공유함(2번 업로드 탭)에 함께 올리기 */
       if (sync.mode !== 'live' || share.mode !== 'live') {
+        /* 상품관리에는 저장됐으니, 다시 누르면 이 상품을 고치는 것으로 (중복 등록 방지) */
+        if (savedNew) { editingId = savedNew; btnText = T('💾 수정 저장'); $('stSave').textContent = btnText; }
         toast('인터넷이 없어 공유함에는 못 올렸어요 · 사진은 찍기 탭에 그대로 있어요');
         return null;
       }
@@ -4247,6 +4251,7 @@
       cuts.forEach(function (c) { list.push({ src: c.src, kind: 'cut' }); });
       if (!list.length) return null;
       return shareWrite(fields, list, function (txt) { btn.textContent = txt; }).then(function () {
+        wentShare = true;
         clearCapture(true);
         setTab('share');
         toast('업로드 탭에 올렸어요 ✓ {no}', { no: noLabel(no) });
@@ -4256,6 +4261,7 @@
     }).then(function () {
       restore();
       var chNames = [chK ? T('당근') : '', chB ? T('번장') : ''].filter(Boolean).join('·');
+      if (wentShare) return;
       if (isEdit) {
         toast(T('저장 완료 ✓ {no}', { no: noLabel(no) }) + (chNames ? T(' · {ch}에 올라갔어요', { ch: chNames }) : ''));
         setTab('karrot');
