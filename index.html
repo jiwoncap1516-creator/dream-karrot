@@ -974,7 +974,7 @@
     var d = String(v || '').replace(/[^0-9]/g, '');
     return d ? parseInt(d, 10) : 0;
   }
-  function fmtPrice(n) { return n ? n.toLocaleString('en-US') + T('원') : T('가격 없음'); }
+  function fmtPrice(n) { return n ? n.toLocaleString('en-US') + (curLang === 'ko' ? '원' : ' ' + T('원')) : T('가격 없음'); }
   function fmtCm(v) {
     var n = parseFloat(v);
     if (isNaN(n)) return String(v);
