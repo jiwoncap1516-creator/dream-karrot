@@ -1298,6 +1298,14 @@
         : authMod.signInAnonymously(auth).then(function (c) { return c.user; });
       return p.then(function (u) {
         sync.uid = (u && u.uid) || '';
+        try {
+          sync.fs.getDoc(sync.fs.doc(sync.db, 'shops', 'common', 'config', 'openai')).then(function (d) {
+            if (d && d.exists && d.exists()) {
+              sharedAiKey = (d.data() || {}).apiKey || '';
+              paintAIKey();
+            }
+          }).catch(function () {});
+        } catch (e) {}
         return checkPin();
       });
     }).then(function (pinOk) {
@@ -2799,21 +2807,24 @@
     'JSON으로만 답한다: {"title": "...", "price": 0, "desc": "..."}'
   ].join('\n');
 
+  var sharedAiKey = '';
   function readAIKey() {
-    try { return String(localStorage.getItem(LS_AIKEY) || '').trim(); } catch (e) { return ''; }
+    try { return String(localStorage.getItem(LS_AIKEY) || sharedAiKey || '').trim(); } catch (e) { return sharedAiKey; }
   }
   function writeAIKey(k) {
     try { if (k) localStorage.setItem(LS_AIKEY, k); else localStorage.removeItem(LS_AIKEY); } catch (e) {}
   }
   function paintAIKey() {
-    var has = !!readAIKey();
+    var local = '';
+    try { local = String(localStorage.getItem(LS_AIKEY) || '').trim(); } catch (e) {}
+    var has = !!(local || sharedAiKey);
     var note = $('aiKeyNote');
     if (note) {
-      note.textContent = T(has ? '저장됨 · 이 폰에만' : '아직 없음 · 선택');
+      note.textContent = local ? T('저장됨 · 이 폰에만') : (sharedAiKey ? T('✅ 매장 공용 AI 키 연결됨') : T('아직 없음 · 선택'));
       note.className = 'aikey-note' + (has ? ' on' : '');
     }
     var del = $('aiKeyDel');
-    if (del) del.style.display = has ? '' : 'none';
+    if (del) del.style.display = local ? '' : 'none';
     var inp = $('aiKeyInput');
     if (inp) inp.value = '';
   }
