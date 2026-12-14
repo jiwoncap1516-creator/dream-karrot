@@ -709,6 +709,55 @@
   .exports button.cj{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   .exports button.vs{border-color:var(--bunjang);color:var(--bunjang);background:rgba(202,138,4,.10)}
 
+  /* ── 📤 사진 공유 ── */
+  .sup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0}
+  .sup-head{display:flex;align-items:baseline;gap:8px;margin:0 0 9px;min-width:0}
+  .sup-head b{font-size:13px;font-weight:900;letter-spacing:-.2px}
+  .sup-head .cnt{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
+  .sprev{display:flex;gap:5px;overflow-x:auto;margin-top:8px;scrollbar-width:none;padding-bottom:2px}
+  .sprev::-webkit-scrollbar{display:none}
+  .sprev .pv{position:relative;flex:none;width:58px;height:72px;border-radius:9px;overflow:hidden;background:var(--soft)}
+  .sprev .pv img{width:100%;height:100%;object-fit:cover;display:block}
+  .sprev .pv .x{
+    position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;
+    background:rgba(0,0,0,.62);color:#fff;font-size:11px;line-height:20px;padding:0;font-weight:900;text-align:center;
+  }
+  .supno{display:grid;grid-template-columns:1.05fr .95fr;gap:7px;margin-top:9px}
+  .supno .field{margin:0}
+  .supgo{
+    width:100%;margin-top:9px;border-radius:13px;padding:14px 10px;font-size:15.5px;font-weight:900;
+    letter-spacing:-.3px;color:#fff;background:linear-gradient(180deg,#d97f36,#bd6628);
+    box-shadow:0 2px 10px rgba(194,109,45,.26);
+  }
+  .supgo:disabled{opacity:.55;box-shadow:none}
+  .scard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+  .scard.done{border-color:rgba(21,128,61,.34)}
+  .stop{display:flex;align-items:center;gap:6px;min-width:0}
+  .sno{font-size:13.5px;font-weight:900;letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+  .sbadge{flex:none;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbadge.wait{background:var(--amber-soft);color:var(--amber)}
+  .sbadge.ok{background:var(--green-soft);color:var(--green)}
+  .sstrip{display:flex;gap:5px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+  .sstrip::-webkit-scrollbar{display:none}
+  .sth{position:relative;flex:none;width:72px;height:90px;border-radius:9px;overflow:hidden;background:var(--soft);border:0;padding:0}
+  .sth img{width:100%;height:100%;object-fit:cover;display:block}
+  .sth .more{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.52);color:#fff;font-size:13px;font-weight:900;
+  }
+  .sinfo{margin-top:7px;font-size:11.5px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+  .sinfo b{color:var(--text);font-weight:800}
+  .sacts{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:6px;margin-top:8px}
+  .sacts button{
+    border:1.5px solid var(--line);background:var(--input);border-radius:10px;padding:10px 3px;
+    font-size:12px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;color:var(--sub);min-width:0;
+  }
+  .sacts .save{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .sacts .ok.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .sacts button:active{opacity:.85}
+  .sacts button:disabled{opacity:.5}
+
   /* 실측·가격은 큰 글씨로 바로 확인 */
   #stChest,#stLen,#stPrice{font-size:21px;font-weight:900;letter-spacing:-.4px}
 </style>
@@ -810,6 +859,64 @@
   <p class="foot">번장 판매글은 품번·실측·해시태그까지 자동으로</p>
 </main>
 
+<!-- ══════════════ 3번 탭 · 📤 사진 공유 (직원 사진 → 저장·관리) ══════════════ -->
+<main id="viewShare" class="wrap" hidden>
+  <section class="sup">
+    <div class="sup-head">
+      <b>📷 사진 올리기</b>
+      <span class="cnt" id="shUpCnt">0장</span>
+    </div>
+    <div class="shoot">
+      <label class="shot cam">
+        <span class="ico">📸</span>
+        <span class="lb">카메라로 찍기</span>
+        <span class="sub">누르면 바로 카메라</span>
+        <input type="file" id="shCam" accept="image/*" capture="environment" />
+      </label>
+      <label class="shot album">
+        <span class="ico">🖼️</span>
+        <span class="lb">앨범에서 여러 장</span>
+        <span class="sub">한 번에 여러 장</span>
+        <input type="file" id="shAlbum" accept="image/*" multiple />
+      </label>
+    </div>
+
+    <div class="sprev" id="shPrev" hidden></div>
+
+    <div class="supno">
+      <label class="field">
+        <span class="lb">품번</span>
+        <input id="shNo" class="input num" type="text" inputmode="text" autocomplete="off"
+               maxlength="12" placeholder="412" aria-label="품번" />
+      </label>
+      <label class="field">
+        <span class="lb">가격 <span class="opt">선택</span></span>
+        <input id="shPrice" class="input num" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="30000" aria-label="가격" />
+      </label>
+    </div>
+    <label class="field" style="margin-top:7px">
+      <span class="lb">한줄메모 <span class="opt">선택</span></span>
+      <input id="shNote" class="input" type="text" autocomplete="off" maxlength="60"
+             placeholder="예: 리바이스 501 데님" aria-label="한줄메모" />
+    </label>
+
+    <button type="button" class="supgo" id="shGo">⬆️ 공유함에 올리기</button>
+    <p class="hint">찍어서 올리면 사장님 폰에 바로 보여요 · 사진은 줄여서 올라가요</p>
+  </section>
+
+  <div class="segwrap">
+    <div class="seg" id="shFilter" role="tablist" aria-label="사진 공유 필터">
+      <button type="button" data-sf="wait" class="on">미등록만</button>
+      <button type="button" data-sf="all">전체</button>
+    </div>
+  </div>
+
+  <p class="hint" id="shCount" style="margin:0"></p>
+  <section id="shList" class="list" aria-live="polite"></section>
+  <p class="foot">직원이 올린 사진 → 누구나 저장해서 당근·번장에</p>
+</main>
+
 <!-- ══════════════ 하단 탭 ══════════════ -->
 <nav class="tabs" aria-label="탭">
   <button type="button" data-tab="karrot" class="on" aria-selected="true">
@@ -819,6 +926,10 @@
   <button type="button" data-tab="bunjang" class="bj" aria-selected="false">
     <span class="ti" aria-hidden="true">⚡</span><span>번개장터</span>
     <i class="tbadge" id="badgeB" hidden>0</i>
+  </button>
+  <button type="button" data-tab="share" class="sh" aria-selected="false">
+    <span class="ti" aria-hidden="true">📤</span><span>사진 공유</span>
+    <i class="tbadge" id="badgeS" hidden>0</i>
   </button>
 </nav>
 
@@ -1610,6 +1721,109 @@
       Object.keys(DICT_MIC[lg]).forEach(function (k) { DICT[lg][k] = DICT_MIC[lg][k]; });
     });
   })();
+  /* ── 📤 사진 공유 문구 ── */
+  var DICT_SHARE = {
+    th: {
+      "사진 공유": "แชร์รูป",
+      "📤 사진 <em>공유</em>": "📤 แชร์<em>รูป</em>",
+      "직원이 올린 사진 · 누구나 저장해서 당근·번장에": "รูปที่พนักงานอัป · ใครก็เซฟไปลงคารอท·บันจังได้",
+      "직원이 올린 사진 → 누구나 저장해서 당근·번장에": "รูปจากพนักงาน → ใครก็เซฟไปลงคารอท·บันจัง",
+      "📷 사진 올리기": "📷 อัปโหลดรูป",
+      "한 번에 여러 장": "หลายรูปพร้อมกัน",
+      "한줄메모": "โน้ตสั้น ๆ",
+      "⬆️ 공유함에 올리기": "⬆️ อัปขึ้นกล่องแชร์",
+      "찍어서 올리면 사장님 폰에 바로 보여요 · 사진은 줄여서 올라가요": "ถ่ายแล้วอัป ขึ้นในเครื่องเจ้านายทันที · รูปถูกย่อก่อนอัป",
+      "사진 공유 필터": "ตัวกรองแชร์รูป",
+      "미등록만": "เฉพาะที่ยังไม่ลง",
+      "⏳ 대기": "⏳ รอลง",
+      "✅ 당근·번장 올림완료": "✅ ลงคารอท·บันจังแล้ว",
+      "⬇️ 사진 저장": "⬇️ เซฟรูป",
+      "📋 문구 복사": "📋 คัดลอกข้อความ",
+      "⬜ 완료": "⬜ เสร็จ",
+      "✅ 완료": "✅ เสร็จแล้ว",
+      "📲 공유": "📲 แชร์",
+      "오늘": "วันนี้",
+      "어제": "เมื่อวาน",
+      "{n}장 저장 → 다운로드 폴더": "เซฟ {n} รูป → โฟลเดอร์ดาวน์โหลด",
+      "사진 불러오는 중…": "กำลังโหลดรูป…",
+      "사진을 불러오지 못했어요 · 인터넷을 확인해 주세요": "โหลดรูปไม่สำเร็จ · ตรวจอินเทอร์เน็ต",
+      "{no} 은 공유함에 이미 있어요": "มี {no} อยู่ในกล่องแชร์แล้ว",
+      "{n}장은 열 수 없어서 뻤어요": "เปิดไม่ได้ {n} รูป จึงตัดออก",
+      "사진이 없어요": "ไม่มีรูป",
+      "사진 준비 중…": "กำลังเตรียมรูป…",
+      "올리는 중 {a}/{b}": "กำลังอัป {a}/{b}",
+      "공유함에 올렸어요 ✓ {n}장": "อัปขึ้นกล่องแชร์แล้ว ✓ {n} รูป",
+      "올리지 못했어요 · 인터넷을 확인해 주세요": "อัปไม่สำเร็จ · ตรวจอินเทอร์เน็ต",
+      "인터넷이 없어 지금은 올릴 수 없어요": "ไม่มีเน็ต · ตอนนี้อัปไม่ได้",
+      "{no} 문구 복사됨 ✓": "คัดลอกข้อความ {no} แล้ว ✓",
+      "직원이 사진을 올렸어요 · {no}": "พนักงานอัปโหลดรูป · {no}",
+      "삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요": "ลบไม่สำเร็จ · ลองใหม่ภายหลัง",
+      "✅ 당근·번장 올림완료로 표시했어요": "ทำเครื่องหมายว่าลงคารอท·บันจังแล้ว",
+      "⬜ 대기로 되돌렸어요": "เปลี่ยนกลับเป็นรอลง",
+      "🔄 다시 연결": "🔄 เชื่อมต่อใหม่",
+      "공유 창을 열었어요": "เปิดหน้าต่างแชร์แล้ว",
+      "이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요": "เครื่องนี้เปิดหน้าต่างแชร์ไม่ได้ · กดเซฟรูป",
+      "공유 창이 안 열렸어요 · 한 번 더 눌러 주세요": "หน้าต่างแชร์ไม่เปิด · กดอีกครั้ง",
+      "대기 {a}건 · 전체 {b}건": "รอลง {a} · ทั้งหมด {b}",
+      "{no} 사진 {i} 크게 보기": "ดูรูป {no} รูปที่ {i} ขนาดใหญ่",
+      "<b>아직 공유된 사진이 없어요</b><span>위에서 사진을 찍어 올리면<br>사장님 폰에도 바로 보여요.</span>": "<b>ยังไม่มีรูปที่แชร์</b><span>ถ่ายรูปด้านบนแล้วอัป<br>จะขึ้นในเครื่องเจ้านายทันที</span>",
+      "<b>대기 중인 사진이 없어요</b><span>전체를 누르면 올린 사진을 모두 볼 수 있어요.</span>": "<b>ไม่มีรูปที่รอลง</b><span>กดทั้งหมดเพื่อดูรูปที่อัปไว้</span>",
+      "<b>공용 저장소에 연결되지 않았어요</b><span>인터넷이 연결되면 직원 폰 사진이 여기 모여요.</span>": "<b>ยังไม่ได้เชื่อมต่อคลังร้าน</b><span>เมื่อมีเน็ต รูปจากเครื่องพนักงานจะมารวมที่นี่</span>"
+    },
+    en: {
+      "사진 공유": "Photo share",
+      "📤 사진 <em>공유</em>": "📤 <em>Photo</em> share",
+      "직원이 올린 사진 · 누구나 저장해서 당근·번장에": "Photos staff upload · anyone can save and post to Karrot·Bunjang",
+      "직원이 올린 사진 → 누구나 저장해서 당근·번장에": "Photos from staff → anyone can save and post to Karrot·Bunjang",
+      "📷 사진 올리기": "📷 Upload photos",
+      "한 번에 여러 장": "Several at once",
+      "한줄메모": "One-line note",
+      "⬆️ 공유함에 올리기": "⬆️ Upload to the shared list",
+      "찍어서 올리면 사장님 폰에 바로 보여요 · 사진은 줄여서 올라가요": "Shoot and upload — it shows on the boss's phone · photos are shrunk",
+      "사진 공유 필터": "Photo share filter",
+      "미등록만": "Waiting only",
+      "⏳ 대기": "⏳ Waiting",
+      "✅ 당근·번장 올림완료": "✅ Posted to Karrot·Bunjang",
+      "⬇️ 사진 저장": "⬇️ Save photos",
+      "📋 문구 복사": "📋 Copy text",
+      "⬜ 완료": "⬜ Done",
+      "✅ 완료": "✅ Done",
+      "📲 공유": "📲 Share",
+      "오늘": "Today",
+      "어제": "Yesterday",
+      "{n}장 저장 → 다운로드 폴더": "Saved {n} photos → Downloads",
+      "사진 불러오는 중…": "Loading photos…",
+      "사진을 불러오지 못했어요 · 인터넷을 확인해 주세요": "Could not load the photos · check your internet",
+      "{no} 은 공유함에 이미 있어요": "{no} is already in the shared list",
+      "{n}장은 열 수 없어서 뻤어요": "Removed {n} photos that could not be opened",
+      "사진이 없어요": "No photos",
+      "사진 준비 중…": "Preparing photos…",
+      "올리는 중 {a}/{b}": "Uploading {a}/{b}",
+      "공유함에 올렸어요 ✓ {n}장": "Uploaded to the shared list ✓ {n} photos",
+      "올리지 못했어요 · 인터넷을 확인해 주세요": "Upload failed · check your internet",
+      "인터넷이 없어 지금은 올릴 수 없어요": "No internet · cannot upload right now",
+      "{no} 문구 복사됨 ✓": "{no} text copied ✓",
+      "직원이 사진을 올렸어요 · {no}": "A staff member uploaded photos · {no}",
+      "삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요": "Could not delete · try again in a moment",
+      "✅ 당근·번장 올림완료로 표시했어요": "Marked as posted to Karrot·Bunjang",
+      "⬜ 대기로 되돌렸어요": "Set back to waiting",
+      "🔄 다시 연결": "🔄 Reconnect",
+      "공유 창을 열었어요": "Share sheet opened",
+      "이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요": "Sharing is not available on this phone · tap Save photos",
+      "공유 창이 안 열렸어요 · 한 번 더 눌러 주세요": "The share sheet did not open · tap once more",
+      "대기 {a}건 · 전체 {b}건": "Waiting {a} · All {b}",
+      "{no} 사진 {i} 크게 보기": "View {no} photo {i}",
+      "<b>아직 공유된 사진이 없어요</b><span>위에서 사진을 찍어 올리면<br>사장님 폰에도 바로 보여요.</span>": "<b>No shared photos yet</b><span>Shoot and upload above and it<br>shows on the boss's phone too.</span>",
+      "<b>대기 중인 사진이 없어요</b><span>전체를 누르면 올린 사진을 모두 볼 수 있어요.</span>": "<b>Nothing waiting</b><span>Tap All to see every uploaded photo.</span>",
+      "<b>공용 저장소에 연결되지 않았어요</b><span>인터넷이 연결되면 직원 폰 사진이 여기 모여요.</span>": "<b>Not connected to the shop store</b><span>Photos from staff phones gather here once you are online.</span>"
+    }
+  };
+  (function () {
+    Object.keys(DICT_SHARE).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_SHARE[lg]).forEach(function (k) { DICT[lg][k] = DICT_SHARE[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -1928,6 +2142,7 @@
       sync.pending = null;
       paintSync();
       listenAll();
+      listenShare();
       pushMeta();
       setTimeout(backfillThumbs, 1200);
       return 'live';
@@ -2413,7 +2628,7 @@
     return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
   }
 
-  var state = { tab: 'karrot', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no' };
+  var state = { tab: 'karrot', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no', share: 'wait' };
 
   function match(it) {
     var f = state.filter;
@@ -3810,9 +4025,10 @@
 
   /* ══════════════════ 탭 ══════════════════ */
   function setTab(tab) {
-    state.tab = tab === 'bunjang' ? 'bunjang' : 'karrot';
+    state.tab = (tab === 'bunjang' || tab === 'share') ? tab : 'karrot';
     $('viewKarrot').hidden = state.tab !== 'karrot';
     $('viewBunjang').hidden = state.tab !== 'bunjang';
+    $('viewShare').hidden = state.tab !== 'share';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
       var on = b.getAttribute('data-tab') === state.tab;
       b.classList.toggle('on', on);
@@ -3821,6 +4037,10 @@
     if (state.tab === 'bunjang') {
       $('brandTitle').innerHTML = T('⚡ 번개장터 <em>공유</em>');
       $('brandSub').textContent = T('당근과 같은 품번 · 판매글 복사');
+    } else if (state.tab === 'share') {
+      $('brandTitle').innerHTML = T('📤 사진 <em>공유</em>');
+      $('brandSub').textContent = T('직원이 올린 사진 · 누구나 저장해서 당근·번장에');
+      openShareTab();
     } else {
       $('brandTitle').innerHTML = T('🥕 당근 <em>상품관리</em>');
       $('brandSub').textContent = T('찍으면 1초 분할 · 번장은 같은 품번으로');
@@ -5231,6 +5451,529 @@
     } catch (e) { toast('엑셀 만들기에 실패했어요 · 잠시 뒤 다시 눌러 주세요'); }
   }
 
+  /* ══════════════════ 📤 사진 공유 (직원이 찍어 올리면 누구나 저장) ══════════════════ */
+  var SHARE_MAX = 10;                       /* 한 번에 올리는 사진 수 */
+  var SHARE_CAP = 120 * 1024;               /* 사진 한 장 120KB 이하 (1문서 1MB 제한을 넘지 않게 사진은 서브문서로) */
+  var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, first: true };
+  var shareUp = { files: [], urls: [], busy: false, noTouched: false };
+
+  function shareColRef() { return sync.fs.collection(sync.db, 'shops', 'dream', 'share'); }
+  function shareDocRef(id) { return sync.fs.doc(sync.db, 'shops', 'dream', 'share', id); }
+  function sharePhotoColRef(id) { return sync.fs.collection(sync.db, 'shops', 'dream', 'share', id, 'photos'); }
+  function sharePhotoDocRef(id, i) { return sync.fs.doc(sync.db, 'shops', 'dream', 'share', id, 'photos', 'p' + i); }
+
+  /* ── 실시간 듣기 ── */
+  function listenShare() {
+    if (share.mode === 'live' || !sync.fs || sync.mode !== 'live') return;
+    share.mode = 'live';
+    try {
+      sync.fs.onSnapshot(shareColRef(), function (qs) {
+        var arr = [], seen = {}, had = {};
+        share.items.forEach(function (x) { had[x.id] = 1; });
+        qs.forEach(function (d) {
+          var o = d.data() || {};
+          seen[d.id] = 1;
+          arr.push({
+            id: d.id, no: o.no || '', price: +o.price || 0, note: o.note || '',
+            ts: +o.ts || 0, at: +o.at || 0, uid: o.uid || '', n: +o.n || 0,
+            done: !!o.done, doneAt: +o.doneAt || 0,
+            ths: Array.isArray(o.ths) ? o.ths.filter(Boolean) : []
+          });
+        });
+        arr.sort(function (a, b) {
+          var d = (b.ts || b.at) - (a.ts || a.at);
+          if (d) return d;
+          return String(b.no || '').localeCompare(String(a.no || ''), 'ko', { numeric: true });
+        });
+        var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
+        share.items = arr;
+        Object.keys(share.photos).forEach(function (id) { if (!seen[id]) delete share.photos[id]; });
+        renderShare(true);
+        paintShareBadge();
+        if (!share.first && fresh.length && state.tab !== 'share') {
+          toast('직원이 사진을 올렸어요 · {no}', { no: noLabel(fresh[0].no) || '' });
+        }
+        share.first = false;
+      }, function (e) {
+        share.err = 'share:' + String((e && e.message) || e);
+        share.mode = 'off';
+        renderShare(true);
+      });
+    } catch (e) {
+      share.mode = 'off';
+    }
+  }
+
+  function paintShareBadge() {
+    var b = $('badgeS');
+    if (!b) return;
+    var wait = share.items.filter(function (x) { return !x.done; }).length;
+    b.hidden = !wait;
+    b.textContent = String(wait);
+  }
+
+  function shareAutoNo() {
+    var best = 0;
+    share.items.forEach(function (x) {
+      var m = String(x.no || '').match(/\d+/);
+      if (m) best = Math.max(best, parseInt(m[0], 10));
+    });
+    var m2 = String(meta.nextNo || '').match(/\d+/);
+    if (m2) best = Math.max(best, parseInt(m2[0], 10));
+    return best ? String(best + 1) : '101';
+  }
+
+  function openShareTab() {
+    if (!shareUp.noTouched || !$('shNo').value) $('shNo').value = shareAutoNo();
+    if (sync.mode === 'live') listenShare();
+    else if (sync.mode !== 'connecting') startSync();
+    renderShare(true);
+    paintShareBadge();
+  }
+
+  /* ── 목록 ── */
+  function shareTime(ts) {
+    if (!ts) return '';
+    var d = new Date(ts), n = new Date();
+    var p = function (x) { return x < 10 ? '0' + x : String(x); };
+    var hm = p(d.getHours()) + ':' + p(d.getMinutes());
+    if (d.toDateString() === n.toDateString()) return T('오늘') + ' ' + hm;
+    var y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return T('어제') + ' ' + hm;
+    return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + hm;
+  }
+
+  function renderShare(force) {
+    var box = $('shList');
+    if (!box) return;
+    var rows = share.items.filter(function (x) { return state.share === 'all' ? true : !x.done; });
+    var sig = JSON.stringify([curLang, state.share, share.mode, rows.map(function (x) {
+      return [x.id, x.no, x.price, x.note, x.ts, x.done, x.n, (x.ths || []).length];
+    })]);
+    if (!force && sig === share.sig) return;
+    share.sig = sig;
+
+    Array.prototype.forEach.call(document.querySelectorAll('#shFilter [data-sf]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-sf') === state.share);
+    });
+    var wait = share.items.filter(function (x) { return !x.done; }).length;
+    $('shCount').textContent = share.items.length ? T('대기 {a}건 · 전체 {b}건', { a: wait, b: share.items.length }) : '';
+
+    box.textContent = '';
+    if (share.mode !== 'live') {
+      var nc = h('div', 'empty');
+      nc.innerHTML = T('<b>공용 저장소에 연결되지 않았어요</b><span>인터넷이 연결되면 직원 폰 사진이 여기 모여요.</span>');
+      var rc = h('button', 'linkbtn', '🔄 다시 연결');
+      rc.type = 'button';
+      rc.addEventListener('click', function () { startSync(); });
+      nc.appendChild(rc);
+      box.appendChild(nc);
+      return;
+    }
+    if (!rows.length) {
+      var emp = h('div', 'empty');
+      emp.innerHTML = share.items.length
+        ? T('<b>대기 중인 사진이 없어요</b><span>전체를 누르면 올린 사진을 모두 볼 수 있어요.</span>')
+        : T('<b>아직 공유된 사진이 없어요</b><span>위에서 사진을 찍어 올리면<br>사장님 폰에도 바로 보여요.</span>');
+      box.appendChild(emp);
+      return;
+    }
+    rows.forEach(function (x) { box.appendChild(shareCard(x)); });
+  }
+
+  function shareCard(x) {
+    var el = h('article', 'scard' + (x.done ? ' done' : ''));
+    el.dataset.id = x.id;
+
+    var top = h('div', 'stop');
+    top.appendChild(h('b', 'sno', x.no ? noLabel(x.no) : '품번 없음'));
+    top.appendChild(h('span', 'sbadge ' + (x.done ? 'ok' : 'wait'), x.done ? '✅ 당근·번장 올림완료' : '⏳ 대기'));
+    var sp = h('span', 'sp');
+    var sb = h('button', 'mini', '📲');
+    sb.type = 'button';
+    sb.title = '📲 공유';
+    sb.setAttribute('aria-label', '📲 공유');
+    sb.addEventListener('click', function () { shareSend(x); });
+    var db = h('button', 'mini', '🗑');
+    db.type = 'button';
+    db.title = '삭제';
+    db.setAttribute('aria-label', '삭제');
+    db.addEventListener('click', function () { shareDelete(x); });
+    top.append(sp, sb, db);
+    el.appendChild(top);
+
+    var strip = h('div', 'sstrip');
+    var ths = x.ths || [];
+    var show = ths.slice(0, 4);
+    if (!show.length) {
+      var ph = h('div', 'sth');
+      ph.textContent = '📷';
+      strip.appendChild(ph);
+    }
+    show.forEach(function (src, i) {
+      var b = h('button', 'sth');
+      b.type = 'button';
+      b.setAttribute('aria-label', T('{no} 사진 {i} 크게 보기', { no: x.no || '', i: i + 1 }));
+      var im = document.createElement('img');
+      im.alt = '';
+      im.src = src;
+      b.appendChild(im);
+      if (i === show.length - 1 && x.n > show.length) {
+        b.appendChild(h('span', 'more', '+' + (x.n - show.length)));
+      }
+      b.addEventListener('click', function () { shareZoom(x, i); });
+      strip.appendChild(b);
+    });
+    el.appendChild(strip);
+
+    var info = h('div', 'sinfo');
+    var l1 = document.createElement('div');
+    if (x.price) {
+      l1.appendChild(h('b', null, fmtPrice(x.price)));
+      l1.appendChild(document.createTextNode(' · '));
+    }
+    l1.appendChild(document.createTextNode(shareTime(x.ts) + (x.n ? ' · ' + T('{n}장', { n: x.n }) : '')));
+    info.appendChild(l1);
+    if (x.note) info.appendChild(h('div', null, x.note));
+    el.appendChild(info);
+
+    var acts = h('div', 'sacts');
+    var sv = h('button', 'save', '⬇️ 사진 저장');
+    sv.type = 'button';
+    sv.addEventListener('click', function () { shareSaveAll(x, sv); });
+    var cp = h('button', 'copy', '📋 문구 복사');
+    cp.type = 'button';
+    cp.addEventListener('click', function () {
+      copyText(shareText(x), T('{no} 문구 복사됨 ✓', { no: noLabel(x.no) || '' }));
+    });
+    var ok = h('button', 'ok' + (x.done ? ' on' : ''), x.done ? '✅ 완료' : '⬜ 완료');
+    ok.type = 'button';
+    ok.setAttribute('aria-pressed', x.done ? 'true' : 'false');
+    ok.addEventListener('click', function () { shareToggleDone(x); });
+    acts.append(sv, cp, ok);
+    el.appendChild(acts);
+    return el;
+  }
+
+  /* 복사되는 문구는 늘 한국어 (당근·번장에 그대로 붙여넣기) */
+  function shareText(x) {
+    var lines = [];
+    var no = noLabel(x.no) || '';
+    if (no) lines.push(no);
+    var match = null;
+    if (x.no) {
+      for (var i = 0; i < items.length; i++) {
+        if (String(items[i].no || '').trim() === String(x.no).trim()) { match = items[i]; break; }
+      }
+    }
+    if (match && (match.chest || match.len)) {
+      var m = [];
+      if (match.chest) m.push('가슴단면 ' + fmtCm(match.chest) + 'cm (' + toInch(match.chest) + '")');
+      if (match.len) m.push('총장 ' + fmtCm(match.len) + 'cm (' + toInch(match.len) + '")');
+      if (m.length) lines.push(m.join(' · '));
+    }
+    if (x.price) lines.push(x.price.toLocaleString('en-US') + '원');
+    if (x.note) lines.push(x.note);
+    return lines.join('\n');
+  }
+
+  /* ── 사진 읽기 · 저장 · 공유 ── */
+  function sharePhotosOf(x) {
+    if (share.photos[x.id]) return Promise.resolve(share.photos[x.id]);
+    if (share.mode !== 'live' || !sync.fs) return Promise.reject(new Error('offline'));
+    return sync.fs.getDocs(sharePhotoColRef(x.id)).then(function (qs) {
+      var tmp = [];
+      qs.forEach(function (d) {
+        var o = d.data() || {};
+        var i = +o.i;
+        if (isNaN(i)) { var m = String(d.id).match(/\d+/); i = m ? parseInt(m[0], 10) : 0; }
+        if (o.d) tmp[i] = o.d;
+      });
+      var out = [];
+      for (var k = 0; k < tmp.length; k++) if (tmp[k]) out.push(tmp[k]);
+      if (out.length) share.photos[x.id] = out;
+      return out;
+    });
+  }
+  function shareDownloadOne(dataUrl, name) {
+    var blob = dataUrlToBlob(dataUrl);
+    if (!blob) { toast('사진 저장에 실패했어요'); return false; }
+    var url = URL.createObjectURL(blob);
+    triggerDownload(url, name + '.jpg');
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+    return true;
+  }
+  function shareDownloadAll(list, no, after) {
+    var i = 0, ok = 0;
+    function step() {
+      if (i >= list.length) {
+        toast('{n}장 저장 → 다운로드 폴더', { n: ok });
+        if (after) after(ok);
+        return;
+      }
+      if (shareDownloadOne(list[i], (no || 'photo') + '_' + (i + 1))) ok++;
+      i++;
+      setTimeout(step, 420);
+    }
+    step();
+  }
+  function shareFileList(list, no) {
+    var files = [];
+    for (var i = 0; i < list.length; i++) {
+      var b = dataUrlToBlob(list[i]);
+      if (!b) continue;
+      try { files.push(new File([b], (no || 'photo') + '_' + (i + 1) + '.jpg', { type: 'image/jpeg' })); } catch (e) {}
+    }
+    return files;
+  }
+  function shareCanSend(files) {
+    try { return !!(files.length && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { return false; }
+  }
+  function shareSaveAll(x, btn) {
+    if (btn) btn.disabled = true;
+    toast('사진 불러오는 중…');
+    function done() { if (btn) btn.disabled = false; }
+    sharePhotosOf(x).then(function (list) {
+      done();
+      if (!list.length) { toast('사진이 없어요'); return; }
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+        var files = shareFileList(list, x.no);
+        if (shareCanSend(files)) {
+          navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function (e) {
+            if (e && e.name === 'AbortError') return;
+            shareDownloadAll(list, x.no);
+          });
+          return;
+        }
+      }
+      shareDownloadAll(list, x.no);
+    }, function () {
+      done();
+      toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
+    });
+  }
+  function shareSend(x) {
+    function doSend(list) {
+      if (!list || !list.length) { toast('사진이 없어요'); return; }
+      var files = shareFileList(list, x.no);
+      if (!shareCanSend(files)) { toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요'); return; }
+      try {
+        navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function (e) {
+          if (e && e.name === 'AbortError') return;
+          toast('공유 창이 안 열렸어요 · 한 번 더 눌러 주세요');
+        });
+      } catch (e) {
+        toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요');
+      }
+    }
+    if (share.photos[x.id]) { doSend(share.photos[x.id]); return; }
+    toast('사진 불러오는 중…');
+    sharePhotosOf(x).then(doSend, function () {
+      toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
+    });
+  }
+  function shareZoom(x, i) {
+    var box = $('zoomBox'), img = $('zoomImg'), acts = $('zoomActs');
+    acts.textContent = '';
+    img.removeAttribute('src');
+    if ((x.ths || [])[i]) img.src = x.ths[i];
+    sharePhotosOf(x).then(function (list) { if (list[i]) img.src = list[i]; }, function () {});
+    var sv = h('button', null, '⬇️ 이 사진 저장');
+    sv.type = 'button';
+    sv.addEventListener('click', function () {
+      sharePhotosOf(x).then(function (list) {
+        var d = list[i] || (x.ths || [])[i];
+        if (!d) { toast('사진이 없어요'); return; }
+        shareDownloadOne(d, String(x.no || 'photo') + '_' + (i + 1));
+        toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
+      }, function () {
+        var d2 = (x.ths || [])[i];
+        if (d2 && shareDownloadOne(d2, String(x.no || 'photo') + '_' + (i + 1))) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
+      });
+    });
+    var shb = h('button', null, '📲 공유');
+    shb.type = 'button';
+    shb.addEventListener('click', function () {
+      var d = (share.photos[x.id] || [])[i] || (x.ths || [])[i];
+      if (!d) { toast('사진이 없어요'); return; }
+      var files = shareFileList([d], String(x.no || 'photo') + '_' + (i + 1));
+      if (!shareCanSend(files)) { toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요'); return; }
+      navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function () {});
+    });
+    var close = h('button', 'x', '닫기');
+    close.type = 'button';
+    close.addEventListener('click', function () { box.classList.remove('on'); syncLock(); });
+    acts.append(sv, shb, close);
+    box.classList.add('on');
+    syncLock();
+  }
+
+  function shareToggleDone(x) {
+    if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
+    var next = !x.done;
+    sync.fs.setDoc(shareDocRef(x.id), { done: next, doneAt: next ? Date.now() : 0, at: Date.now(), by: sync.uid }, { merge: true })
+      .then(function () { toast(next ? '✅ 당근·번장 올림완료로 표시했어요' : '⬜ 대기로 되돌렸어요'); },
+        function () { toast('바꾸지 못했어요'); });
+  }
+
+  function shareDelete(x) {
+    if (!window.confirm(T('{no} 을(를) 지울까요?', { no: noLabel(x.no) || '' }))) return;
+    if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
+    share.sig = '';
+    sync.fs.getDocs(sharePhotoColRef(x.id)).then(function (qs) {
+      var ops = [];
+      qs.forEach(function (d) { ops.push(sync.fs.deleteDoc(d.ref)); });
+      return Promise.all(ops);
+    }).then(function () {
+      return sync.fs.deleteDoc(shareDocRef(x.id));
+    }).then(function () {
+      delete share.photos[x.id];
+      toast('삭제했어요');
+    }, function () {
+      toast('삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요');
+    });
+  }
+
+  /* ── 올리기 ── */
+  function shareUpCount() { $('shUpCnt').textContent = T('{n}장', { n: shareUp.files.length }); }
+  function paintShareGo() {
+    var b = $('shGo');
+    if (!b) return;
+    var n = shareUp.files.length;
+    b.disabled = shareUp.busy || !n;
+    if (!shareUp.busy) b.textContent = T('⬆️ 공유함에 올리기') + (n ? ' · ' + T('{n}장', { n: n }) : '');
+  }
+  function renderShareUp() {
+    var box = $('shPrev');
+    if (!box) return;
+    box.textContent = '';
+    box.hidden = !shareUp.files.length;
+    shareUp.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    shareUp.urls = [];
+    shareUp.files.forEach(function (f, i) {
+      var u = URL.createObjectURL(f);
+      shareUp.urls.push(u);
+      var pv = h('div', 'pv');
+      var im = document.createElement('img');
+      im.alt = '';
+      im.src = u;
+      var x = h('button', 'x', '✕');
+      x.type = 'button';
+      x.setAttribute('aria-label', T('사진 {n} 지우기', { n: i + 1 }));
+      x.addEventListener('click', function () { shareUp.files.splice(i, 1); renderShareUp(); });
+      pv.append(im, x);
+      box.appendChild(pv);
+    });
+    shareUpCount();
+    paintShareGo();
+  }
+  function shareAddFiles(files) {
+    var arr = Array.prototype.slice.call(files || []);
+    if (!arr.length) return;
+    var room = SHARE_MAX - shareUp.files.length;
+    if (room <= 0) { toast('사진은 최대 {n}장까지예요', { n: SHARE_MAX }); return; }
+    if (arr.length > room) { toast('최대 {n}장까지 담겨요', { n: SHARE_MAX }); arr = arr.slice(0, room); }
+    arr.forEach(function (f) {
+      if (f && /^image\//.test(f.type || 'image/')) shareUp.files.push(f);
+    });
+    renderShareUp();
+  }
+  /* 사진 한 장을 120KB 이하 JPEG로 (화질·크기를 낮춰 가며) */
+  function shareShrinkBlob(img) {
+    function attempt(side, q) {
+      return shrinkToBlob(img, side, q).then(function (b) {
+        if (!b) return null;
+        if (b.size <= SHARE_CAP) return b;
+        if (q > 0.46) return attempt(side, Math.round((q - 0.09) * 100) / 100);
+        if (side > 780) return attempt(Math.round(side * 0.84), 0.6);
+        return b;
+      });
+    }
+    return attempt(1200, 0.72);
+  }
+  function sharePrepare(files) {
+    var out = [], skipped = 0;
+    var chain = Promise.resolve();
+    files.forEach(function (f, i) {
+      chain = chain.then(function () {
+        return fileToDataURL(f, 1400).then(loadImage).then(function (img) {
+          return shareShrinkBlob(img).then(function (blob) {
+            if (!blob) throw new Error('img');
+            return blobToDataURL(blob).then(function (d) {
+              var rec = { d: d };
+              var keep = i < 4;
+              var th = keep ? shrinkToBlob(img, 300, 0.55).then(function (tb) {
+                return tb ? blobToDataURL(tb).then(function (t) { rec.th = t || ''; }, function () {}) : null;
+              }).catch(function () {}) : Promise.resolve();
+              return th.then(function () { out.push(rec); });
+            });
+          });
+        }).catch(function () { skipped++; });
+      });
+    });
+    return chain.then(function () { return { photos: out, skipped: skipped }; });
+  }
+  function shareUpload() {
+    if (shareUp.busy) return;
+    if (sync.mode !== 'live' || share.mode !== 'live') {
+      toast('인터넷이 없어 지금은 올릴 수 없어요');
+      startSync();
+      return;
+    }
+    if (!shareUp.files.length) { toast('사진을 먼저 올려 주세요'); return; }
+    var no = String($('shNo').value || '').replace(/[^0-9A-Za-z_-]/g, '').trim();
+    if (!no) { $('shNo').focus(); toast('품번을 적어 주세요'); return; }
+    var price = parsePrice($('shPrice').value);
+    var note = String($('shNote').value || '').trim();
+    var files = shareUp.files.slice();
+    var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    var dup = share.items.some(function (x) { return String(x.no || '').trim() === no; });
+    var got = 0;
+    var go = $('shGo');
+    shareUp.busy = true;
+    paintShareGo();
+    go.textContent = T('사진 준비 중…');
+    toast('사진 준비 중…');
+
+    sharePrepare(files).then(function (prep) {
+      var photos = prep.photos;
+      got = photos.length;
+      if (prep.skipped) toast('{n}장은 열 수 없어서 뻤어요', { n: prep.skipped });
+      if (!photos.length) throw new Error('empty');
+      var ths = photos.map(function (p) { return p.th; }).filter(Boolean).slice(0, 4);
+      var item = {
+        no: no, price: price, note: note, ts: Date.now(), at: Date.now(), uid: sync.uid,
+        n: photos.length, done: false, doneAt: 0, ths: ths
+      };
+      return sync.fs.setDoc(shareDocRef(id), item).then(function () {
+        var chain = Promise.resolve();
+        photos.forEach(function (p, i) {
+          chain = chain.then(function () {
+            go.textContent = T('올리는 중 {a}/{b}', { a: i + 1, b: photos.length });
+            return sync.fs.setDoc(sharePhotoDocRef(id, i), { d: p.d, i: i, at: item.ts });
+          });
+        });
+        return chain;
+      });
+    }).then(function () {
+      shareUp.files = [];
+      shareUp.noTouched = false;
+      $('shPrice').value = '';
+      $('shNote').value = '';
+      renderShareUp();
+      $('shNo').value = bumpNo(no) || shareAutoNo();
+      share.sig = '';
+      toast('공유함에 올렸어요 ✓ {n}장', { n: got || files.length });
+      if (dup) setTimeout(function () { toast('{no} 은 공유함에 이미 있어요', { no: noLabel(no) }); }, 2200);
+    }).catch(function () {
+      try { sync.fs.deleteDoc(shareDocRef(id)).catch(function () {}); } catch (e) {}
+      toast('올리지 못했어요 · 인터넷을 확인해 주세요');
+    }).then(function () {
+      shareUp.busy = false;
+      paintShareGo();
+    });
+  }
+
   /* ══════════════════ 이벤트 ══════════════════ */
   function bind() {
     /* 언어 전환 */
@@ -5363,6 +6106,22 @@
       }, function () {});
     });
 
+    /* 📤 사진 공유 */
+    $('shCam').addEventListener('change', function () { shareAddFiles(this.files); this.value = ''; });
+    $('shAlbum').addEventListener('change', function () { shareAddFiles(this.files); this.value = ''; });
+    $('shGo').addEventListener('click', shareUpload);
+    $('shNo').addEventListener('input', function () {
+      this.value = this.value.replace(/[^0-9A-Za-z_-]/g, '').slice(0, 12);
+      shareUp.noTouched = true;
+    });
+    $('shPrice').addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); });
+    Array.prototype.forEach.call(document.querySelectorAll('#shFilter [data-sf]'), function (b) {
+      b.addEventListener('click', function () {
+        state.share = b.getAttribute('data-sf');
+        renderShare(true);
+      });
+    });
+
     /* 스튜디오 */
     $('stBack').addEventListener('click', closeStudio);
     $('stBack2').addEventListener('click', closeStudio);
@@ -5478,6 +6237,10 @@
   applyLang(document.body);
   paintSync();
   paintAIKey();
+  $('shNo').value = shareAutoNo();
+  shareUpCount();
+  paintShareGo();
+  renderShare(true);
   bootSync();
   if (window.MutationObserver) {
     new MutationObserver(function () { scheduleApply(); })
@@ -5490,6 +6253,7 @@
 
   var params = new URLSearchParams(location.search);
   if (params.get('tab') === 'bunjang') setTab('bunjang');
+  if (params.get('tab') === 'share') setTab('share');
   if (params.get('go') === 'studio') { setTimeout(function () { openStudio(null); }, 60); }
 
   if ('serviceWorker' in navigator) {
