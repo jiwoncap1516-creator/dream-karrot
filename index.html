@@ -509,6 +509,175 @@
     font-family:inherit;transition:background .12s,color .12s}
   .langbar button.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.14)}
   @media (max-width:359px){.langbar button{padding:4px 4px;font-size:10px}}
+
+  /* ── 매뉴얼 버튼 · 4단계 복붙 배지 ── */
+  .manbtn{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:13px;padding:10px 12px;
+  }
+  .manbtn .mi{font-size:18px;flex:none;line-height:1}
+  .manbtn .mt{flex:1 1 auto;min-width:0}
+  .manbtn b{display:block;font-size:13px;font-weight:900;letter-spacing:-.3px;overflow-wrap:anywhere}
+  .manbtn small{display:block;font-size:10px;font-weight:700;opacity:.85;margin-top:1px;overflow-wrap:anywhere}
+  .manbtn:active{background:var(--accent);color:#fff}
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+  .step{
+    position:relative;border:1.5px solid var(--line);background:var(--input);border-radius:10px;
+    padding:8px 3px 6px;text-align:center;min-width:0;
+  }
+  .step:active{background:var(--accent-soft)}
+  .step .n{
+    position:absolute;top:-6px;left:-3px;width:17px;height:17px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:10px;font-weight:900;line-height:17px;text-align:center;
+  }
+  .step .ic{display:block;font-size:15px;line-height:1.15}
+  .step .lb{display:block;font-size:10px;font-weight:800;color:var(--sub);margin-top:1px;line-height:1.2;word-break:keep-all;overflow-wrap:normal}
+  .step small{display:block;font-size:8px;font-weight:700;color:var(--dim);line-height:1.2;margin-top:1px;word-break:keep-all}
+  .step.ko{border-color:rgba(194,109,45,.45)}
+
+  /* ── 큰 상세 화면 ── */
+  .detail-in{max-height:93vh;padding-top:10px}
+  .dt-photo{position:relative;width:100%;background:var(--soft);border-radius:13px;overflow:hidden}
+  .dt-photo img{width:100%;max-height:44vh;object-fit:contain;display:block;background:#F7F6F3}
+  .dt-photo .dt-no{
+    position:absolute;left:7px;top:7px;background:rgba(0,0,0,.65);color:#fff;
+    font-size:13px;font-weight:900;padding:3px 8px;border-radius:8px;letter-spacing:-.2px;
+  }
+  .dt-photo .dt-lg{
+    position:absolute;right:7px;top:7px;background:rgba(0,0,0,.55);color:#fff;
+    font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;
+  }
+  .dt-nm{margin:9px 0 0;font-size:17px;font-weight:900;letter-spacing:-.4px;line-height:1.3;overflow-wrap:anywhere}
+  .dt-meta{display:flex;align-items:center;gap:7px;margin-top:4px;flex-wrap:wrap}
+  .dt-meta .collect{max-width:none;font-size:11.5px}
+  .big3{margin-top:10px;padding:9px 10px;border:1.5px solid var(--accent);border-radius:13px;background:var(--accent-soft)}
+  .big3 .b3h{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:900;color:var(--accent);margin-bottom:7px}
+  .big3 .b3h b{font-size:12.5px}
+  .big3 .b3h .sp{flex:1 1 auto}
+  .big3 .b3h em{font-style:normal;font-size:10px;font-weight:700;color:var(--sub)}
+  .bignum{
+    display:flex;align-items:center;gap:6px;background:var(--card);
+    border:1.5px solid var(--line);border-radius:12px;padding:0 9px;margin-bottom:6px;
+  }
+  .bignum:last-child{margin-bottom:0}
+  .bignum:focus-within{border-color:var(--accent)}
+  .bignum .kb{flex:none;width:64px;font-size:11.5px;font-weight:900;color:var(--sub);line-height:1.15}
+  .bignum .kb small{display:block;font-size:9.5px;font-weight:700;color:var(--dim)}
+  .bignum input{
+    flex:1 1 auto;min-width:0;border:0;background:none;padding:9px 0;text-align:right;
+    font-size:25px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+  }
+  .bignum input:focus{outline:none}
+  .bignum input::placeholder{font-size:19px;color:var(--dim);font-weight:700}
+  .bignum .u{flex:none;font-size:11px;font-weight:800;color:var(--dim);width:20px}
+  .bignum.on{border-color:var(--accent)}
+  .bignum.on input{color:var(--accent)}
+
+  /* ── 🎤 음성 입력 ── */
+  .mic{
+    flex:none;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--accent);
+    background:var(--accent-soft);color:var(--accent);font-size:17px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .mic:active{background:var(--accent);color:#fff}
+  .mic.sm{width:32px;height:32px;font-size:14px;border-radius:9px}
+  .mic.lg{width:100%;height:auto;padding:11px;gap:8px;font-size:13.5px;font-weight:900;border-radius:12px;justify-content:center}
+  .mic.rec{background:var(--red);border-color:var(--red);color:#fff;animation:micpulse 1.1s infinite}
+  @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,.45)}50%{box-shadow:0 0 0 7px rgba(185,28,28,0)}}
+  .micpanel{
+    position:fixed;left:8px;right:8px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:96;
+    background:var(--card);border:1.5px solid var(--accent);border-radius:14px;
+    padding:10px 11px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none;
+  }
+  .micpanel.on{display:block}
+  .mp-head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;min-width:0}
+  .mp-head .dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:micpulse 1.1s infinite;flex:none}
+  .mp-head .sp{flex:1 1 auto}
+  .mp-head button{flex:none;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;background:var(--soft);color:var(--sub)}
+  .micpanel textarea{
+    width:100%;min-height:46px;max-height:110px;margin-top:7px;background:var(--input);
+    border:1.5px solid var(--line);border-radius:10px;padding:8px;font-size:13px;line-height:1.45;
+  }
+  .micpanel textarea:focus{outline:none;border-color:var(--accent)}
+  .mp-row{display:flex;gap:6px;margin-top:7px}
+  .mp-row button{flex:1 1 0;border-radius:10px;padding:10px 4px;font-size:12.5px;font-weight:900;background:var(--soft);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-row button.go{background:var(--accent);color:#fff}
+  .mp-note{margin:6px 0 0;font-size:10px;color:var(--dim);line-height:1.45}
+
+  /* ── 매뉴얼 (4컷 · 빨간 박스) ── */
+  .manstep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin-bottom:9px}
+  .manstep h4{margin:0 0 3px;font-size:13px;font-weight:900;display:flex;gap:7px;align-items:center;letter-spacing:-.2px}
+  .manstep h4 i{
+    font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;
+    font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  }
+  .manstep p{margin:0 0 8px;font-size:11.5px;color:var(--dim);line-height:1.55;overflow-wrap:anywhere}
+  .manstep p b{color:var(--text)}
+  .phone{
+    position:relative;width:100%;max-width:250px;margin:0 auto;border:6px solid #2b2622;border-radius:20px;
+    background:#fff;color:#111;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.14);
+  }
+  .phone .pbar{height:14px;background:#f1f1f1;display:flex;align-items:center;justify-content:center;gap:3px;font-size:6.5px;color:#888}
+  .phone .pbody{padding:7px 8px 36px;min-height:118px;position:relative;font-size:8px;line-height:1.3}
+  .phone .pt{font-size:8.5px;font-weight:900;margin:0 0 5px;color:#111}
+  .phone .prow2{display:flex;gap:4px;align-items:center;padding:4px 1px;border-bottom:1px solid #efefef}
+  .phone .prow2 .e{font-size:10px;line-height:1}
+  .phone .prow2 b{font-size:8px;color:#333}
+  .phone .prow2 .th{font-size:6.5px;color:#999;margin-left:auto;white-space:nowrap}
+  .phone .hl{border:2px solid #e11d48;border-radius:7px;padding:3px 4px;background:rgba(225,29,72,.05);position:relative}
+  .phone .hltag{
+    position:absolute;right:-3px;top:-13px;background:#e11d48;color:#fff;font-size:6.5px;font-weight:900;
+    padding:1px 5px;border-radius:5px;white-space:nowrap;
+  }
+  .phone .plus{
+    position:absolute;right:8px;bottom:8px;width:25px;height:25px;border-radius:50%;background:#ff6f0f;color:#fff;
+    font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .phone .plus .hl2{position:absolute;inset:-4px;border:2px solid #e11d48;border-radius:50%}
+  .phgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:4px}
+  .phcell{position:relative;aspect-ratio:1/1;background:#ececec;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#bbb}
+  .phcell .pn{
+    position:absolute;left:1px;top:1px;background:#ff6f0f;color:#fff;font-size:6px;font-weight:900;
+    width:10px;height:10px;border-radius:50%;line-height:10px;text-align:center;
+  }
+  .phcell .big{position:absolute;inset:0;border:2px solid #e11d48;border-radius:4px}
+  .pinput{border:1px solid #d8d8d8;border-radius:4px;padding:3px 4px;font-size:7px;color:#555;background:#fafafa}
+  .pinput.kotx{color:#111;font-weight:700;background:#fff}
+  .pbtn{margin-top:6px;background:#ff6f0f;color:#fff;border-radius:6px;text-align:center;font-size:8.5px;font-weight:900;padding:5px}
+  .pbtn .hl2{position:relative}
+  .pbtn.hl{border:2px solid #e11d48;background:#ff6f0f}
+  .prow-b{display:flex;gap:4px;margin-top:5px}
+  .prow-b > div{flex:1 1 0;text-align:center;font-size:7px;color:#666;padding:3px 0;background:#f7f7f7;border-radius:4px}
+  .manlegend{display:flex;gap:5px;align-items:center;font-size:10px;color:var(--dim);margin:2px 0 9px}
+  .manlegend i{display:inline-block;width:12px;height:12px;border:2px solid #e11d48;border-radius:3px;background:rgba(225,29,72,.06)}
+
+  /* ── 번장 주소 · 송장 ── */
+  .bjaddr{margin-top:7px;padding:8px 9px;border:1.5px dashed var(--line2);border-radius:11px;background:var(--input)}
+  .bjaddr .al{font-size:11px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+  .bjaddr .al b{color:var(--text)}
+  .bjaddr .al .no-addr{color:var(--dim)}
+  .addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .addr-grid .full{grid-column:1/-1}
+  .addr-grid .field{margin:0}
+  .addr-grid .input{padding:8px 9px;font-size:16px}
+  .row2{display:flex;gap:6px;margin-top:7px}
+  .row2 button{flex:1 1 0;min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row2 button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .row2 button:active{opacity:.85}
+  .exports{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .exports button{
+    border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 6px;
+    font-size:12px;font-weight:900;color:var(--sub);min-width:0;line-height:1.25;
+  }
+  .exports button:active{background:var(--accent-soft)}
+  .exports button b{display:block;font-size:16px;margin-bottom:2px}
+  .exports button.cj{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .exports button.vs{border-color:var(--bunjang);color:var(--bunjang);background:rgba(202,138,4,.10)}
+
+  /* 실측·가격은 큰 글씨로 바로 확인 */
+  #stChest,#stLen,#stPrice{font-size:21px;font-weight:900;letter-spacing:-.4px}
 </style>
 </head>
 <body>
@@ -539,6 +708,15 @@
     <span class="cta-go" aria-hidden="true">›</span>
   </button>
 
+  <button type="button" class="manbtn" id="btnManual">
+    <span class="mi" aria-hidden="true">📖</span>
+    <span class="mt">
+      <b>당근 올리는 법 · วิธีลงขาย Karrot</b>
+      <small>4단계 그림 + 원터치 복붙 · 4 ขั้นตอน + คัดลอกทีเดียว</small>
+    </span>
+    <span class="cta-go" aria-hidden="true">›</span>
+  </button>
+
   <section class="stats" aria-label="현황">
     <button type="button" class="stat" data-stat="all"><b id="stAll">0</b><span>전체</span></button>
     <button type="button" class="stat" data-stat="both"><b id="stBoth">0</b><span>당근·번장</span></button>
@@ -549,6 +727,13 @@
   <div class="searchrow">
     <input id="q" class="input" type="search" inputmode="search" autocomplete="off"
            placeholder="🔍 품번 · 상품명 · 수거품번" aria-label="검색" />
+  </div>
+
+  <div class="segwrap">
+    <div class="seg" id="sortRow" role="group" aria-label="정렬">
+      <button type="button" data-sort="no" class="on">🔢 품번순</button>
+      <button type="button" data-sort="new">🕓 최신순</button>
+    </div>
   </div>
 
   <div class="chiprow" id="dongRow" aria-label="수거동"></div>
@@ -588,6 +773,15 @@
   <button type="button" class="bulkbtn" id="btnBulkB">
     ⚡ 번장 내리기 대기 0건 · 품번 복사
   </button>
+
+  <div class="exports">
+    <button type="button" class="cj" id="btnCjExcel">
+      <b>📥</b>CJ 송장 엑셀<small style="display:block;font-size:10px;font-weight:700;opacity:.8">32열 · 품목명=품번+상품명</small>
+    </button>
+    <button type="button" class="vs" id="btnInvExcel">
+      <b>🚚</b>운송장 엑셀<small style="display:block;font-size:10px;font-weight:700;opacity:.8">품번·구매자·송장번호</small>
+    </button>
+  </div>
 
   <p class="hint" style="margin:0" data-i18n-html="bjHint">
     당근에서 저장하면 <b>같은 품번</b>으로 여기에도 올라가요. 품번이 제목·본문에 들어간 번장용 판매글을 바로 복사할 수 있어요.
@@ -664,6 +858,9 @@
         <p class="status" id="stAiStatus"></p>
       </div>
 
+      <button type="button" class="mic lg" id="stMic">🎤 말로 입력 — 가단 · 총장 · 가격</button>
+      <p class="hint" id="stMicHint">예: “폴로 니트 가단 56 총장 63 오만원 상태 좋음” — 말하면 칸이 한 번에 채워져요</p>
+
       <div class="field">
         <label for="stNoInput">품번</label>
         <div class="with-btn">
@@ -674,13 +871,19 @@
 
       <div class="field">
         <label for="stCollect">수거품번 <span class="opt">예: 263동/12.13월</span></label>
-        <input class="input" id="stCollect" type="text" autocomplete="off" placeholder="263동/12.13월" />
+        <div class="with-btn">
+          <input class="input" id="stCollect" type="text" autocomplete="off" placeholder="263동/12.13월" />
+          <button type="button" class="mic" id="stMicCollect" aria-label="수거품번 말로 입력">🎤</button>
+        </div>
         <div class="chiprow" id="stCollectChips" style="margin-top:6px"></div>
       </div>
 
       <div class="field">
         <label for="stName">상품명 <span class="opt">선택</span></label>
-        <input class="input" id="stName" type="text" autocomplete="off" placeholder="예: 리바이스 501 데님" />
+        <div class="with-btn">
+          <input class="input" id="stName" type="text" autocomplete="off" placeholder="예: 리바이스 501 데님" />
+          <button type="button" class="mic" id="stMicName" aria-label="상품명 말로 입력">🎤</button>
+        </div>
       </div>
 
       <div class="field">
@@ -692,10 +895,10 @@
       </div>
 
       <div class="field">
-        <span class="lb">실측 <span class="opt">cm로 적으면 inch 자동</span></span>
+        <span class="lb">📏 실측 · 가격 <span class="opt">가단 · 총장을 cm로 말해도 돼요</span></span>
         <div class="meas">
           <div class="mline">
-            <span class="mlb">가슴단면</span>
+            <span class="mlb">가단</span>
             <input id="stChest" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="가슴단면 cm" />
             <span class="u">cm</span>
             <span class="inch off" id="stChestIn">—</span>
@@ -777,7 +980,11 @@
 
     <!-- 판매글 -->
     <section class="card">
-      <div class="card-head"><h2>당근 판매글</h2><span class="cnt">눌러서 고쳐도 돼요</span></div>
+      <div class="card-head">
+        <h2>당근 판매글</h2>
+        <span class="cnt">눌러서 고쳐도 돼요</span>
+        <button type="button" class="mic sm" id="stMicPost" aria-label="판매글 말로 입력" style="margin-left:6px">🎤</button>
+      </div>
       <textarea class="post" id="stPost" spellcheck="false" placeholder="사진을 올리고 분할하면 판매글이 여기 만들어져요"></textarea>
     </section>
   </div>
@@ -879,6 +1086,63 @@
     <button type="button" class="gate-go" id="gateGo">열기</button>
     <p class="gate-hint">한 번 넣으면 이 폰은 기억해요 · 매장 직원과 실시간으로 같이 써요</p>
   </div>
+</div>
+
+<!-- ══════════════ 📖 당근 올리는 법 (4단계) ══════════════ -->
+<div class="sheet" id="manualSheet" role="dialog" aria-modal="true" aria-label="당근 올리는 법">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h3 id="manTitle">📖 당근 올리는 법</h3>
+      <div class="langbar" id="manLang" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" data-lang="th" aria-pressed="false">ไทย</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="mini" data-close="manualSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="manlegend"><i></i><span id="manLegend">빨간 박스를 순서대로 누르면 돼요</span></div>
+    <div id="manBody"></div>
+    <p class="mnote" id="manFoot">복사되는 제목·판매글은 항상 한국어예요 · 태국어 화면에서도 그대로 붙여넣으면 돼요</p>
+  </div>
+</div>
+
+<!-- ══════════════ 상품 큰 화면 (품번 상세) ══════════════ -->
+<div class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-label="상품 크게 보기">
+  <div class="sheet-in detail-in">
+    <div class="sheet-head">
+      <h3 id="dtTitle">상품</h3>
+      <button type="button" class="mini" data-close="detailSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="dtBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ⚡ 번장 주소 · 송장 ══════════════ -->
+<div class="sheet" id="addrSheet" role="dialog" aria-modal="true" aria-label="번장 주소·송장">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h3 id="asTitle">📮 번장 주소 · 송장</h3>
+      <button type="button" class="mini" data-close="addrSheet" aria-label="닫기">✕</button>
+    </div>
+    <div id="asBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ 🎤 음성 입력 ══════════════ -->
+<div class="micpanel" id="micPanel" role="status" aria-live="polite">
+  <div class="mp-head">
+    <span class="dot" id="mpDot"></span>
+    <span id="mpState">듣고 있어요…</span>
+    <span class="sp"></span>
+    <button type="button" id="mpStop">■ 그만</button>
+    <button type="button" id="mpClose" aria-label="닫기">✕</button>
+  </div>
+  <textarea id="micRaw" placeholder="인식된 말이 여기에 보여요 · 고쳐서 다시 채우기" spellcheck="false"></textarea>
+  <div class="mp-row">
+    <button type="button" class="go" id="mpParse">✏️ 고친 말로 다시 채우기</button>
+    <button type="button" id="mpAgain">🎤 다시 말하기</button>
+  </div>
+  <p class="mp-note" id="mpNote">한국어·태국어를 알아서 받아 적고, AI가 가단·총장·가격 칸에 나눠 넣어요</p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1015,6 +1279,267 @@
       Object.keys(DICT_EXT[lg]).forEach(function (k) { DICT[lg][k] = DICT_EXT[lg][k]; });
     });
   })();
+  /* ── 매뉴얼 · 큰 상세 · 음성 입력 · 번장 주소/송장 문구 ── */
+  var DICT_MORE = {
+    th: {
+      "당근 올리는 법": "วิธีลงขายคารอท",
+      "빨간 박스를 순서대로 누르면 돼요": "กดกรอบแดงตามลำดับ",
+      "복사되는 제목·판매글은 항상 한국어예요 · 태국어 화면에서도 그대로 붙여넣으면 돼요": "หัวข้อ·ประกาศที่คัดลอกเป็นภาษาเกาหลีเสมอ · หน้าจอไทยก็วางได้เลย",
+      "사진 저장": "บันทึกรูป",
+      "제목 복사": "คัดลอกหัวข้อ",
+      "판매글 복사": "คัดลอกประกาศ",
+      "가격 복사": "คัดลอกราคา",
+      "한국어 제목 복사됨 ✓": "คัดลอกหัวข้อเกาหลีแล้ว ✓",
+      "한국어 판매글 복사됨 ✓": "คัดลอกประกาศเกาหลีแล้ว ✓",
+      "가격 {p} 복사됨 ✓": "คัดลอกราคา {p} แล้ว ✓",
+      "가격이 없어요 · 먼저 가격을 넣어 주세요": "ยังไม่มีราคา · ใส่ราคาก่อน",
+      "사진 1장 저장 → 다운로드": "บันทึกรูป 1 รูป → ดาวน์โหลด",
+      "저장할 사진이 없어요": "ไม่มีรูปให้บันทึก",
+      "크게": "ใหญ่",
+      "핵심 3": "3 ตัวหลัก",
+      "가단": "อก",
+      "총길이": "ความยาวทั้งหมด",
+      "가단 · 길이 · 가격": "อก · ยาว · ราคา",
+      "가단 · 총장 · 가격": "อก · ยาว · ราคา",
+      "당근 수거번호": "รหัสเก็บของคารอท",
+      "수거번호 말로 입력": "พูดรหัสเก็บ",
+      "수거·포장 사진": "รูปเก็บ·แพ็ค",
+      "메모": "โน้ต",
+      "✅ 판매완료(마감)": "✅ ขายแล้ว(ปิด)",
+      "↩️ 마감 취소": "↩️ ยกเลิกการปิด",
+      "{no} 판매완료로 마감했어요": "ปิด {no} ว่าขายแล้ว",
+      "마감을 풀고 판매중으로 돌렸어요": "ยกเลิกการปิด กลับเป็นกำลังขาย",
+      "말로 채우기": "พูดเพื่อกรอก",
+      "번장 주소 · 송장": "ที่อยู่·ใบส่งของบันจัง",
+      "🎤 듣고 있어요… 말이 끝나면 ■ 그만": "🎤 กำลังฟัง… พูดจบกด ■ พอ",
+      "🎤 듣고 있어요… {s}초 · ■ 그만": "🎤 กำลังฟัง… {s} วินาที · ■ พอ",
+      "소리를 받아 적는 중…": "กำลังถอดเสียง…",
+      "AI가 칸에 나누는 중…": "AI กำลังแยกใส่ช่อง…",
+      "{n}칸을 채웠어요 · 확인하고 고쳐 주세요": "กรอก {n} ช่องแล้ว · ตรวจและแก้ได้",
+      "음성으로 채웠어요 · 확인하고 고쳐 주세요": "กรอกด้วยเสียงแล้ว · ตรวจและแก้ได้",
+      "말을 못 알아들었어요 · 다시 말해 주세요": "ฟังไม่ชัด · พูดอีกครั้ง",
+      "이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신 버전으로 열어 주세요": "เบราว์เซอร์นี้บันทึกเสียงไม่ได้ · เปิดด้วย Chrome/Safari รุ่นล่าสุด",
+      "마이크를 허락해 주세요": "กรุณาอนุญาตไมโครโฟน",
+      "마이크를 열 수 없어요 · 폰 설정에서 마이크를 허용해 주세요": "เปิดไมโครโฟนไม่ได้ · อนุญาตไมค์ในตั้งค่าเครื่อง",
+      "음성 인식에 실패했어요 · 잠시 뒤 다시 말해 주세요": "ถอดเสียงไม่สำเร็จ · ลองพูดอีกครั้ง",
+      "음성 인식이 막혔어요 · 인터넷과 API 키를 확인해 주세요": "ถอดเสียงถูกบล็อก · ตรวจเน็ตและคีย์ API",
+      "인식된 말이 여기에 보여요 · 고쳐서 다시 채우기": "ข้อความที่ได้ยินจะขึ้นที่นี่ · แก้แล้วกรอกใหม่",
+      "✏️ 고친 말로 다시 채우기": "✏️ แก้ข้อความแล้วกรอกใหม่",
+      "🎤 다시 말하기": "🎤 พูดอีกครั้ง",
+      "한국어·태국어를 알아서 받아 적고, AI가 가단·총장·가격 칸에 나눠 넣어요": "รับฟังไทย·เกาหลีให้เอง แล้ว AI แยกใส่ช่อง อก·ยาว·ราคา",
+      "■ 그만": "■ พอ",
+      "정렬": "เรียงลำดับ",
+      "🔢 품번순": "🔢 ตามรหัส",
+      "🕓 최신순": "🕓 ล่าสุด",
+      "상품 크게 보기": "ดูสินค้าขนาดใหญ่",
+      "눌러서 크게 보기": "แตะเพื่อดูใหญ่",
+      "구매자": "ผู้ซื้อ",
+      "전화": "โทร",
+      "우편번호": "รหัสไปรษณีย์",
+      "주소": "ที่อยู่",
+      "배송메모": "บันทึกจัดส่ง",
+      "운송장번호": "เลขพัสดุ",
+      "말하거나 사진을 찍으면 이름·전화·주소·배송메모가 칸에 나뉘어 들어가요": "พูดหรือถ่ายรูป แล้วชื่อ·โทร·ที่อยู่·บันทึกจัดส่งจะแยกเข้าช่อง",
+      "🎤 말로 입력": "🎤 พูดกรอก",
+      "📷 주소 사진": "📷 รูปที่อยู่",
+      "🖼 운송장 사진 인식": "🖼 อ่านเลขพัสดุจากรูป",
+      "주소 글 붙여넣기 (번장 메시지 복사)": "วางข้อความที่อยู่ (คัดลอกจากแชทบันจัง)",
+      "AI로 나누기": "ให้ AI แยกช่อง",
+      "AI가 나눠 넣었어요 · 확인하고 고쳐 주세요": "AI แยกให้แล้ว · ตรวจและแก้ได้",
+      "이름·전화·주소를 못 찾았어요": "หาชื่อ·โทร·ที่อยู่ไม่พบ",
+      "사진에서 주소를 못 읽었어요 · 다시 찍어 주세요": "อ่านที่อยู่จากรูปไม่ได้ · ถ่ายใหม่",
+      "운송장 {no} 인식 ✓": "อ่านเลขพัสดุ {no} แล้ว ✓",
+      "운송장번호를 못 읽었어요 · 다시 찍어 주세요": "อ่านเลขพัสดุไม่ได้ · ถ่ายใหม่",
+      "송장번호 복사": "คัดลอกเลขพัสดุ",
+      "운송장번호가 없어요 · 먼저 인식하거나 입력해 주세요": "ยังไม่มีเลขพัสดุ · อ่านหรือกรอกก่อน",
+      "주소·송장 저장했어요": "บันทึกที่อยู่·ใบส่งของแล้ว",
+      "CJ 송장 엑셀": "Excel ใบส่งของ CJ",
+      "운송장 엑셀": "Excel เลขพัสดุ",
+      "32열 · 품목명=품번+상품명": "32 คอลัมน์ · ชื่อสินค้า=รหัส+ชื่อ",
+      "품번·구매자·송장번호": "รหัส·ผู้ซื้อ·เลขพัสดุ",
+      "주소를 먼저 넣어 주세요 · 📮 주소에서 이름·주소를 채워요": "ใส่ที่อยู่ก่อน · กรอกชื่อ·ที่อยู่ที่ 📮",
+      "CJ 송장 {n}건 저장 → 다운로드": "บันทึกใบส่งของ CJ {n} รายการ → ดาวน์โหลด",
+      " · 주소 없는 {m}건은 뺐어요": " · ไม่มีที่อยู่ {m} รายการตัดออก",
+      "운송장번호가 있는 {n}건을 저장했어요": "บันทึก {n} รายการที่มีเลขพัสดุ",
+      "운송장번호가 아직 없어요 · 🖼 송장 사진으로 읽어 주세요": "ยังไม่มีเลขพัสดุ · อ่านจากรูป 🖼",
+      "번장 대상이 없어요 · 먼저 번장 등록을 켜 주세요": "ไม่มีรายการบันจัง · เปิดลงบันจังก่อน",
+      "주소 없음": "ไม่มีที่อยู่",
+      "📮 주소": "📮 ที่อยู่",
+      "🖼 운송장": "🖼 พัสดุ",
+      "사진 읽는 중…": "กำลังอ่านรูป…",
+      "1. 당근 앱에서 + 누르기": "1. เปิดคารอทแล้วกด +",
+      "아래 오른쪽 주황색 + 를 누르고 '내 물건 팔기'를 골라요.": "กด + สีส้มมุมขวาล่าง แล้วเลือก '내 물건 팔기'",
+      "2. 사진을 순서대로 올리기": "2. อัปรูปตามลำดับ",
+      "①번 사진이 대표 사진이에요. 저장한 순서대로 1 → 2 → 3 올려요.": "รูปที่ ① คือรูปหลัก อัปตามลำดับที่บันทึก 1 → 2 → 3",
+      "3. 제목 · 판매글 붙여넣기": "3. วางหัวข้อ · ประกาศ",
+      "제목 칸에는 ② 제목, 내용 칸에는 ③ 판매글을 붙여넣어요.": "ช่องหัวข้อวาง ② หัวข้อ ช่องเนื้อหาวาง ③ ประกาศ",
+      "4. 가격 넣고 작성 완료": "4. ใส่ราคาแล้วกด 작성 완료",
+      "가격 칸에 ④ 숫자만 넣고 '작성 완료'를 눌러요.": "ช่องราคาใส่แค่ตัวเลข ④ แล้วกด '작성 완료'",
+      "내 물건 팔기": "내 물건 팔기 (ลงขายของฉัน)",
+      "중고거래": "중고거래 (ของมือสอง)",
+      "채팅": "채팅 (แชท)",
+      "내 근처": "내 근처 (ใกล้ฉัน)",
+      "+ 누르기": "กด +",
+      "여기를 눌러요": "กดตรงนี้",
+      "첫 사진 = 대표": "รูปแรก = รูปหลัก",
+      "제목 칸": "ช่องหัวข้อ",
+      "판매글 칸": "ช่องประกาศ",
+      "가격 칸": "ช่องราคา",
+      "작성 완료": "작성 완료 (เสร็จสิ้น)",
+      "사진 {n}장 · 순서대로": "รูป {n} · ตามลำดับ",
+      "사진": "รูป",
+      "제목": "หัวข้อ",
+      "판매글": "ประกาศ",
+      "순서대로 저장": "บันทึกตามลำดับ",
+      "한국어 복사": "คัดลอกภาษาเกาหลี",
+      "숫자 복사": "คัดลอกตัวเลข",
+      "주소를 넣어 주세요": "ใส่ที่อยู่ก่อน",
+      "당근 올리는 법 · วิธีลงขาย Karrot": "วิธีลงขายคารอท",
+      "4단계 그림 + 원터치 복붙 · 4 ขั้นตอน + คัดลอกทีเดียว": "4 ขั้นตอน + คัดลอกทีเดียว",
+      "한국어 그대로 붙여넣기": "วางภาษาเกาหลีตามเดิม",
+      "주소·송장": "ที่อยู่·พัสดุ",
+      "메모 말로 입력": "พูดโน้ต",
+      "예: 263동 3번 선반": "เช่น 263동 ชั้น 3",
+      "📷 사진 넣기": "📷 ใส่รูป",
+      "수거번호 {v} 넣었어요": "ใส่รหัสเก็บ {v} แล้ว",
+      "주소 글을 붙여넣어 주세요": "วางข้อความที่อยู่ก่อน",
+      "엑셀 만들기에 실패했어요 · 잠시 뒤 다시 눌러 주세요": "สร้าง Excel ไม่สำเร็จ · ลองใหม่ภายหลัง",
+      "마감 취소": "ยกเลิกการปิด",
+      "판매완료(마감)": "ขายแล้ว(ปิด)"
+    },
+    en: {
+      "당근 올리는 법": "How to list on Karrot",
+      "빨간 박스를 순서대로 누르면 돼요": "Tap the red boxes in order",
+      "복사되는 제목·판매글은 항상 한국어예요 · 태국어 화면에서도 그대로 붙여넣으면 돼요": "The copied title and post are always Korean · paste them as-is even in the Thai UI",
+      "사진 저장": "Save photo",
+      "제목 복사": "Copy title",
+      "판매글 복사": "Copy post",
+      "가격 복사": "Copy price",
+      "한국어 제목 복사됨 ✓": "Korean title copied ✓",
+      "한국어 판매글 복사됨 ✓": "Korean post copied ✓",
+      "가격 {p} 복사됨 ✓": "Price {p} copied ✓",
+      "가격이 없어요 · 먼저 가격을 넣어 주세요": "No price yet · add one first",
+      "사진 1장 저장 → 다운로드": "Saved 1 photo → Downloads",
+      "저장할 사진이 없어요": "No photo to save",
+      "크게": "Big",
+      "핵심 3": "Top 3",
+      "가단": "Chest",
+      "총길이": "Total length",
+      "가단 · 길이 · 가격": "Chest · Length · Price",
+      "가단 · 총장 · 가격": "Chest · Length · Price",
+      "당근 수거번호": "Karrot pickup No.",
+      "수거번호 말로 입력": "Say the pickup No.",
+      "수거·포장 사진": "Pickup/pack photo",
+      "메모": "Note",
+      "✅ 판매완료(마감)": "✅ Sold (close)",
+      "↩️ 마감 취소": "↩️ Undo close",
+      "{no} 판매완료로 마감했어요": "{no} closed as sold",
+      "마감을 풀고 판매중으로 돌렸어요": "Reopened as on sale",
+      "말로 채우기": "Fill by voice",
+      "번장 주소 · 송장": "Bunjang address & invoice",
+      "🎤 듣고 있어요… 말이 끝나면 ■ 그만": "🎤 Listening… tap ■ Stop when done",
+      "🎤 듣고 있어요… {s}초 · ■ 그만": "🎤 Listening… {s}s · ■ Stop",
+      "소리를 받아 적는 중…": "Transcribing…",
+      "AI가 칸에 나누는 중…": "AI is filling the fields…",
+      "{n}칸을 채웠어요 · 확인하고 고쳐 주세요": "Filled {n} fields · check and edit",
+      "음성으로 채웠어요 · 확인하고 고쳐 주세요": "Filled by voice · check and edit",
+      "말을 못 알아들었어요 · 다시 말해 주세요": "Could not hear that · please say it again",
+      "이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신 버전으로 열어 주세요": "Recording is not available here · open with the latest Chrome or Safari",
+      "마이크를 허락해 주세요": "Please allow the microphone",
+      "마이크를 열 수 없어요 · 폰 설정에서 마이크를 허용해 주세요": "Cannot open the microphone · allow it in the phone settings",
+      "음성 인식에 실패했어요 · 잠시 뒤 다시 말해 주세요": "Transcription failed · try speaking again",
+      "음성 인식이 막혔어요 · 인터넷과 API 키를 확인해 주세요": "Transcription was blocked · check the internet and the API key",
+      "인식된 말이 여기에 보여요 · 고쳐서 다시 채우기": "What was heard shows here · fix it and refill",
+      "✏️ 고친 말로 다시 채우기": "✏️ Refill with this text",
+      "🎤 다시 말하기": "🎤 Record again",
+      "한국어·태국어를 알아서 받아 적고, AI가 가단·총장·가격 칸에 나눠 넣어요": "Korean and Thai are transcribed automatically, then AI fills the chest, length and price fields",
+      "■ 그만": "■ Stop",
+      "정렬": "Sort",
+      "🔢 품번순": "🔢 By No.",
+      "🕓 최신순": "🕓 Newest",
+      "상품 크게 보기": "View item",
+      "눌러서 크게 보기": "Tap to open big",
+      "구매자": "Buyer",
+      "전화": "Phone",
+      "우편번호": "Postcode",
+      "주소": "Address",
+      "배송메모": "Delivery note",
+      "운송장번호": "Tracking No.",
+      "말하거나 사진을 찍으면 이름·전화·주소·배송메모가 칸에 나뉘어 들어가요": "Speak or take a photo and the name, phone, address and note fill in separately",
+      "🎤 말로 입력": "🎤 By voice",
+      "📷 주소 사진": "📷 Address photo",
+      "🖼 운송장 사진 인식": "🖼 Read tracking No.",
+      "주소 글 붙여넣기 (번장 메시지 복사)": "Paste the address text (copied from Bunjang chat)",
+      "AI로 나누기": "Split with AI",
+      "AI가 나눠 넣었어요 · 확인하고 고쳐 주세요": "AI split it up · check and edit",
+      "이름·전화·주소를 못 찾았어요": "Could not find a name, phone or address",
+      "사진에서 주소를 못 읽었어요 · 다시 찍어 주세요": "Could not read the address · take the photo again",
+      "운송장 {no} 인식 ✓": "Tracking No. {no} read ✓",
+      "운송장번호를 못 읽었어요 · 다시 찍어 주세요": "Could not read the tracking No. · take it again",
+      "송장번호 복사": "Copy tracking No.",
+      "운송장번호가 없어요 · 먼저 인식하거나 입력해 주세요": "No tracking No. yet · read or type it first",
+      "주소·송장 저장했어요": "Address & invoice saved",
+      "CJ 송장 엑셀": "CJ invoice Excel",
+      "운송장 엑셀": "Tracking Excel",
+      "32열 · 품목명=품번+상품명": "32 columns · item name = No. + name",
+      "품번·구매자·송장번호": "No. · buyer · tracking",
+      "주소를 먼저 넣어 주세요 · 📮 주소에서 이름·주소를 채워요": "Add an address first · fill name & address under 📮",
+      "CJ 송장 {n}건 저장 → 다운로드": "Saved CJ invoice for {n} → Downloads",
+      " · 주소 없는 {m}건은 뺐어요": " · left out {m} without an address",
+      "운송장번호가 있는 {n}건을 저장했어요": "Saved {n} rows with a tracking No.",
+      "운송장번호가 아직 없어요 · 🖼 송장 사진으로 읽어 주세요": "No tracking No. yet · read it from a photo 🖼",
+      "번장 대상이 없어요 · 먼저 번장 등록을 켜 주세요": "No Bunjang items · turn listing on first",
+      "주소 없음": "No address",
+      "📮 주소": "📮 Address",
+      "🖼 운송장": "🖼 Invoice",
+      "사진 읽는 중…": "Reading the photo…",
+      "1. 당근 앱에서 + 누르기": "1. Open Karrot and tap +",
+      "아래 오른쪽 주황색 + 를 누르고 '내 물건 팔기'를 골라요.": "Tap the orange + at the bottom right, then '내 물건 팔기'.",
+      "2. 사진을 순서대로 올리기": "2. Upload the photos in order",
+      "①번 사진이 대표 사진이에요. 저장한 순서대로 1 → 2 → 3 올려요.": "Photo ① is the cover. Upload them in the order you saved: 1 → 2 → 3.",
+      "3. 제목 · 판매글 붙여넣기": "3. Paste the title and post",
+      "제목 칸에는 ② 제목, 내용 칸에는 ③ 판매글을 붙여넣어요.": "Paste ② into the title and ③ into the description.",
+      "4. 가격 넣고 작성 완료": "4. Enter the price and finish",
+      "가격 칸에 ④ 숫자만 넣고 '작성 완료'를 눌러요.": "Put just the number ④ in the price field, then tap '작성 완료'.",
+      "내 물건 팔기": "내 물건 팔기 (sell an item)",
+      "중고거래": "중고거래 (secondhand)",
+      "채팅": "채팅 (chat)",
+      "내 근처": "내 근처 (nearby)",
+      "+ 누르기": "Tap +",
+      "여기를 눌러요": "Tap here",
+      "첫 사진 = 대표": "First photo = cover",
+      "제목 칸": "Title field",
+      "판매글 칸": "Post field",
+      "가격 칸": "Price field",
+      "작성 완료": "작성 완료 (finish)",
+      "사진 {n}장 · 순서대로": "{n} photos · in order",
+      "사진": "Photo",
+      "제목": "Title",
+      "판매글": "Post",
+      "순서대로 저장": "Save in order",
+      "한국어 복사": "Copy Korean",
+      "숫자 복사": "Copy the number",
+      "주소를 넣어 주세요": "Add an address",
+      "당근 올리는 법 · วิธีลงขาย Karrot": "How to list on Karrot",
+      "4단계 그림 + 원터치 복붙 · 4 ขั้นตอน + คัดลอกทีเดียว": "4 steps + one-tap copy",
+      "한국어 그대로 붙여넣기": "Paste the Korean as it is",
+      "주소·송장": "Address & invoice",
+      "메모 말로 입력": "Say the note",
+      "예: 263동 3번 선반": "e.g. shelf 3, building 263",
+      "📷 사진 넣기": "📷 Add photo",
+      "수거번호 {v} 넣었어요": "Pickup No. {v} set",
+      "주소 글을 붙여넣어 주세요": "Paste the address text first",
+      "엑셀 만들기에 실패했어요 · 잠시 뒤 다시 눌러 주세요": "Could not build the Excel file · try again in a moment",
+      "마감 취소": "Undo close",
+      "판매완료(마감)": "Sold (close)"
+    }
+  };
+  (function () {
+    Object.keys(DICT_MORE).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_MORE[lg]).forEach(function (k) { DICT[lg][k] = DICT_MORE[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -1133,6 +1658,16 @@
     try {
       setTab(state.tab);
       render();
+      if ($('detailSheet').classList.contains('on')) renderDetail();
+      if ($('manualSheet').classList.contains('on')) renderManual();
+      if ($('addrSheet').classList.contains('on')) { asSave(true); renderAddr(); }
+      if ($('micPanel').classList.contains('on') && !mic.busy) {
+        $('mpNote').textContent = T('한국어·태국어를 알아서 받아 적고, AI가 가단·총장·가격 칸에 나눠 넣어요');
+        $('mpStop').textContent = T('■ 그만');
+        $('mpParse').textContent = '✏️ ' + T('✏️ 고친 말로 다시 채우기');
+        $('mpAgain').textContent = '🎤 ' + T('🎤 다시 말하기');
+        $('micRaw').placeholder = T('인식된 말이 여기에 보여요 · 고쳐서 다시 채우기');
+      }
       if (!$('studio').hidden) {
         $('stTitle').textContent = editingId ? T('✏️ 상품 수정') : T('📸 사진 찍어 올리기');
         $('stSub').textContent = editingId ? T('품번·실측 고치고 다시 저장') : T('찍고 → 1초 분할 → 저장');
@@ -1212,7 +1747,8 @@
   };
   var LS_PIN = 'dkpw_pin_v1';
   var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
-    'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb'];
+    'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb',
+    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo'];
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
     timer: null, pending: null, err: '', backfill: false
@@ -1253,6 +1789,8 @@
       k: !!r.k, b: !!r.b, soldOn: r.soldOn || null, pend: r.pend || null, done: !!r.done,
       packed: !!r.packed, packDate: r.packDate || '', cuts: r.cuts || 0,
       createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
+      buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
+      dmemo: r.dmemo || '', invNo: r.invNo || '',
       photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
     };
   }
@@ -1782,12 +2320,29 @@
     return c.split('/')[0].trim();
   }
   function sortedItems() {
-    return items.slice().sort(function (a, b) {
-      return (b.createdAt || 0) - (a.createdAt || 0);
+    var arr = items.slice();
+    if (state.sort === 'new') {
+      return arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    }
+    return arr.sort(function (a, b) {
+      var ka = noSortKey(a), kb = noSortKey(b);
+      if (ka === null && kb === null) return (b.createdAt || 0) - (a.createdAt || 0);
+      if (ka === null) return 1;
+      if (kb === null) return -1;
+      if (ka !== kb) return ka - kb;
+      return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
     });
   }
+  /* 품번에서 숫자만 뽑아 정렬 키로 (401-1 → 401) */
+  function noSortKey(it) {
+    var m = String(it.no || '').match(/\d+/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+  function sortLabel() {
+    return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
+  }
 
-  var state = { tab: 'karrot', filter: 'all', dong: 'all', q: '', bstat: 'all' };
+  var state = { tab: 'karrot', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no' };
 
   function match(it) {
     var f = state.filter;
@@ -1825,9 +2380,10 @@
       im.alt = '';
       setPhoto(im, it.photoKey, it.thumb);
       thumb.appendChild(im);
-      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, { thumb: it.thumb }); });
+      thumb.addEventListener('click', function () { openDetail(it); });
     } else {
       thumb.textContent = '👕';
+      thumb.addEventListener('click', function () { openDetail(it); });
     }
     thumb.appendChild(h('span', 'thumb-no', it.no || '-'));
 
@@ -1863,13 +2419,21 @@
     ed.title = '수정';
     ed.setAttribute('aria-label', '수정');
     ed.addEventListener('click', function () { openStudio(it); });
+    var big = h('button', 'mini', '🔍');
+    big.type = 'button';
+    big.title = '크게 보기';
+    big.setAttribute('aria-label', T('상품 크게 보기'));
+    big.addEventListener('click', function () { openDetail(it); });
     var del = h('button', 'mini', '🗑');
     del.type = 'button';
     del.title = '삭제';
     del.setAttribute('aria-label', '삭제');
     del.addEventListener('click', function () { removeItem(it); });
-    chrow.append(ed, del);
+    chrow.append(big, ed, del);
     el.appendChild(chrow);
+
+    /* ①②③④ 원터치 복붙 */
+    el.appendChild(stepsRow(it));
 
     /* 포장 + 날짜 + 포장사진 */
     var prow = h('div', 'prow');
@@ -1969,6 +2533,11 @@
       arow2.appendChild(cp);
     }
     el.appendChild(arow2);
+    el.addEventListener('click', function (e) {
+      var tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('button,input,select,textarea,a,label')) return;
+      openDetail(it);
+    });
     return el;
   }
 
@@ -2033,6 +2602,9 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('#filterRow [data-f]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-f') === state.filter);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#sortRow [data-sort]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-sort') === state.sort);
     });
 
     /* 정리 대기 바 */
@@ -2171,6 +2743,23 @@
     line.textContent = ktxt + ' · ' + btxt;
     el.appendChild(line);
 
+    /* 구매자 주소 · 송장 */
+    var ad = h('div', 'bjaddr');
+    var al = h('div', 'al');
+    if (it.buyer || it.phone || it.addr || it.zip) {
+      var l1a = h('div');
+      l1a.appendChild(h('b', null, it.buyer || '-'));
+      l1a.appendChild(document.createTextNode(it.phone ? ' · ' + it.phone : ''));
+      al.appendChild(l1a);
+      al.appendChild(h('div', null, [it.zip, it.addr].filter(Boolean).join(' ') || T('주소 없음')));
+      if (it.dmemo) al.appendChild(h('div', null, '📝 ' + it.dmemo));
+      if (it.invNo) al.appendChild(h('div', null, '🚚 ' + it.invNo));
+    } else {
+      al.appendChild(h('span', 'no-addr', '📮 ' + T('주소를 넣어 주세요')));
+    }
+    ad.appendChild(al);
+    el.appendChild(ad);
+
     var arow = h('div', 'arow');
     var cp = h('button', 'act b', '📋 번장 판매글 복사');
     cp.type = 'button';
@@ -2188,6 +2777,16 @@
     arow.append(cp, tg);
     el.appendChild(arow);
 
+    var arow3 = h('div', 'arow');
+    var ab = h('button', 'act', '📮 ' + T('📮 주소') + ((it.buyer || it.addr) ? ' ✓' : ''));
+    ab.type = 'button';
+    ab.addEventListener('click', function () { openAddr(it); });
+    var iv = h('button', 'act', '🖼 ' + T('🖼 운송장'));
+    iv.type = 'button';
+    iv.addEventListener('click', function () { ocrInvoice(it); });
+    arow3.append(ab, iv);
+    el.appendChild(arow3);
+
     if (it.pend === 'b') {
       var un = h('button', 'act wide done', '✓ 번장 내림 완료');
       un.type = 'button';
@@ -2201,6 +2800,11 @@
       });
       el.appendChild(un);
     }
+    el.addEventListener('click', function (e) {
+      var tgt = e.target;
+      if (tgt && tgt.closest && tgt.closest('button,input,select,textarea,a,label')) return;
+      openDetail(it);
+    });
     return el;
   }
 
@@ -3000,7 +3604,7 @@
     for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
     return (c ^ 0xFFFFFFFF) >>> 0;
   }
-  function buildZip(files) {
+  function buildZip(files, mime) {
     var enc = new TextEncoder();
     var now = new Date();
     var tm = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
@@ -3034,7 +3638,7 @@
     eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
     eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
     eocd.setUint16(20, 0, true);
-    return new Blob(parts.concat(central, [new Uint8Array(eocd.buffer)]), { type: 'application/zip' });
+    return new Blob(parts.concat(central, [new Uint8Array(eocd.buffer)]), { type: mime || 'application/zip' });
   }
   function saveZip() {
     if (!cuts.length) { toast('먼저 ⚡ 분할을 눌러 주세요'); status('먼저 분할을 해 주세요.', 'warn'); return; }
@@ -3293,6 +3897,1039 @@
     });
   }
 
+  /* ══════════════════ 📖 당근 올리는 법 · 4단계 매뉴얼 ══════════════════ */
+  function openManual() {
+    renderManual();
+    openSheet('manualSheet');
+  }
+  function phoneBox() {
+    var ph = h('div', 'phone');
+    ph.appendChild(h('div', 'pbar', '● ● ●'));
+    var body = h('div', 'pbody');
+    ph.appendChild(body);
+    return { ph: ph, body: body };
+  }
+  function phoneRow(body, icon, label, extra) {
+    var r = h('div', 'prow2');
+    r.appendChild(h('span', 'e', icon));
+    r.appendChild(h('b', null, label));
+    if (extra) r.appendChild(h('span', 'th', extra));
+    body.appendChild(r);
+    return r;
+  }
+  function manD1() {
+    var o = phoneBox();
+    o.body.appendChild(h('div', 'pt', '당근마켓 Karrot'));
+    phoneRow(o.body, '🏠', T('중고거래'));
+    phoneRow(o.body, '💬', T('채팅'));
+    var menu = h('div');
+    menu.style.cssText = 'margin-top:12px;background:#fff;border-radius:6px;box-shadow:0 -2px 6px rgba(0,0,0,.14);padding:5px 4px';
+    var hl = h('div', 'hl');
+    hl.appendChild(h('b', null, '＋ ' + T('내 물건 팔기')));
+    hl.appendChild(h('span', 'hltag', T('여기를 눌러요')));
+    menu.appendChild(hl);
+    o.body.appendChild(menu);
+    var plus = h('div', 'plus');
+    plus.appendChild(h('span', 'hl2'));
+    plus.appendChild(document.createTextNode('+'));
+    o.body.appendChild(plus);
+    var tag = h('span', 'hltag', T('+ 누르기'));
+    tag.style.cssText = 'left:8px;bottom:9px;top:auto;right:auto';
+    o.body.appendChild(tag);
+    return o.ph;
+  }
+  function manD2() {
+    var o = phoneBox();
+    o.body.appendChild(h('div', 'pt', T('사진 {n}장 · 순서대로', { n: 4 })));
+    var grid = h('div', 'phgrid');
+    for (var i = 0; i < 4; i++) {
+      var c = h('div', 'phcell', '👕');
+      c.appendChild(h('span', 'pn', String(i + 1)));
+      if (i === 0) c.appendChild(h('span', 'big'));
+      grid.appendChild(c);
+    }
+    o.body.appendChild(grid);
+    var cap = h('div', 'pinput kotx', '1 · 2 · 3 · 4');
+    cap.style.marginTop = '5px';
+    o.body.appendChild(cap);
+    var t = h('div', 'hl');
+    t.style.marginTop = '8px';
+    t.appendChild(h('b', null, T('첫 사진 = 대표')));
+    t.appendChild(h('span', 'hltag', '①'));
+    o.body.appendChild(t);
+    return o.ph;
+  }
+  function manD3() {
+    var o = phoneBox();
+    o.body.appendChild(h('div', 'pt', T('3. 제목 · 판매글 붙여넣기')));
+    var t1 = h('div', 'hl');
+    t1.appendChild(h('div', 'pinput kotx', '[No.401] 폴로 니트'));
+    t1.appendChild(h('span', 'hltag', '② ' + T('제목 칸')));
+    o.body.appendChild(t1);
+    var t2 = h('div', 'hl');
+    t2.style.marginTop = '20px';
+    ['· 가슴단면 : 56cm (22.0")', '· 총장 : 63cm (24.8")', '상태는 사진으로 확인해 주세요.'].forEach(function (ln) {
+      var d = h('div', 'pinput kotx', ln);
+      d.style.marginTop = '2px';
+      t2.appendChild(d);
+    });
+    t2.appendChild(h('span', 'hltag', '③ ' + T('판매글 칸')));
+    o.body.appendChild(t2);
+    return o.ph;
+  }
+  function manD4() {
+    var o = phoneBox();
+    o.body.appendChild(h('div', 'pt', T('4. 가격 넣고 작성 완료')));
+    var t = h('div', 'hl');
+    var pr = h('div', 'pinput kotx', '50,000' + T('원'));
+    t.appendChild(pr);
+    t.appendChild(h('span', 'hltag', '④ ' + T('가격 칸')));
+    o.body.appendChild(t);
+    var btn = h('div', 'pbtn hl', T('작성 완료'));
+    btn.style.marginTop = '12px';
+    o.body.appendChild(btn);
+    return o.ph;
+  }
+  function renderManual() {
+    $('manTitle').textContent = '📖 ' + T('당근 올리는 법');
+    $('manLegend').textContent = T('빨간 박스를 순서대로 누르면 돼요');
+    $('manFoot').textContent = T('복사되는 제목·판매글은 항상 한국어예요 · 태국어 화면에서도 그대로 붙여넣으면 돼요');
+    var body = $('manBody');
+    body.textContent = '';
+    var steps = [
+      { t: '1. 당근 앱에서 + 누르기', d: "아래 오른쪽 주황색 + 를 누르고 '내 물건 팔기'를 골라요.", draw: manD1 },
+      { t: '2. 사진을 순서대로 올리기', d: '①번 사진이 대표 사진이에요. 저장한 순서대로 1 → 2 → 3 올려요.', draw: manD2 },
+      { t: '3. 제목 · 판매글 붙여넣기', d: '제목 칸에는 ② 제목, 내용 칸에는 ③ 판매글을 붙여넣어요.', draw: manD3 },
+      { t: '4. 가격 넣고 작성 완료', d: "가격 칸에 ④ 숫자만 넣고 '작성 완료'를 눌러요.", draw: manD4 }
+    ];
+    steps.forEach(function (s, i) {
+      var box = h('div', 'manstep');
+      var hd = h('h4');
+      hd.appendChild(h('i', null, String(i + 1)));
+      hd.appendChild(h('span', null, T(s.t)));
+      box.appendChild(hd);
+      box.appendChild(h('p', null, T(s.d)));
+      box.appendChild(s.draw());
+      body.appendChild(box);
+    });
+  }
+
+  /* ══════════════════ 원터치 복붙 세트 (①②③④ · 항상 한국어) ══════════════════ */
+  function koTitle(it) {
+    var name = String(it.name || '').trim() || T('빈티지 의류');
+    var no = noLabel(it.no);
+    return (no ? '[' + no + '] ' : '') + name;
+  }
+  function koBody(it) {
+    var lines = [];
+    if (numOk(it.chest)) lines.push('· 가슴단면 : ' + fmtCm(it.chest) + 'cm (' + toInch(it.chest) + '")');
+    if (numOk(it.len)) lines.push('· 총장 : ' + fmtCm(it.len) + 'cm (' + toInch(it.len) + '")');
+    var desc = String(it.desc || '').trim();
+    if (desc) { if (lines.length) lines.push(''); lines.push(desc); }
+    var note = String(it.note || '').trim();
+    if (note) lines.push(note);
+    lines.push('상태는 사진으로 확인해 주세요.');
+    return lines.join('\n');
+  }
+  function koPrice(it) {
+    var p = parseInt(it.price, 10) || 0;
+    return p ? String(p) : '';
+  }
+  function saveItemPhoto(it) {
+    var base = String(it.no || '').trim() || 'item';
+    function fallback() {
+      if (!it.thumb) { toast('저장할 사진이 없어요'); return; }
+      var b = dataUrlToBlob(it.thumb);
+      if (!b) { toast('저장할 사진이 없어요'); return; }
+      var u = URL.createObjectURL(b);
+      triggerDownload(u, base + '_1.jpg');
+      setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      toast('사진 1장 저장 → 다운로드');
+    }
+    if (!it.photoKey) { fallback(); return; }
+    idbGet(it.photoKey).then(function (b) {
+      if (!b) { fallback(); return; }
+      var u = URL.createObjectURL(b);
+      triggerDownload(u, base + '_1.jpg');
+      setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
+      toast('사진 1장 저장 → 다운로드');
+    }, fallback);
+  }
+  function stepsRow(it) {
+    var box = h('div', 'steps');
+    function mk(n, ic, lb, sub, fn) {
+      var b = h('button', 'step' + (n >= 2 ? ' ko' : ''));
+      b.type = 'button';
+      b.appendChild(h('span', 'n', String(n)));
+      b.appendChild(h('span', 'ic', ic));
+      b.appendChild(h('span', 'lb', lb));
+      b.appendChild(h('small', null, sub));
+      b.setAttribute('aria-label', n + '. ' + T(lb) + ' ' + T(sub));
+      b.addEventListener('click', fn);
+      box.appendChild(b);
+    }
+    mk(1, '🖼', '사진', '순서대로 저장', function () { saveItemPhoto(it); });
+    mk(2, '📋', '제목', '한국어 복사', function () { copyText(koTitle(it), T('한국어 제목 복사됨 ✓')); });
+    mk(3, '📄', '판매글', '한국어 복사', function () { copyText(koBody(it), T('한국어 판매글 복사됨 ✓')); });
+    mk(4, '₩', '가격', '숫자 복사', function () {
+      var p = koPrice(it);
+      if (!p) { toast('가격이 없어요 · 먼저 가격을 넣어 주세요'); return; }
+      copyText(p, T('가격 {p} 복사됨 ✓', { p: p }));
+    });
+    return box;
+  }
+
+  /* ══════════════════ 큰 상세 화면 (품번 · 수거번호 · 마감) ══════════════════ */
+  var dtId = null, dtTimer = null;
+  function dtItem() {
+    for (var i = 0; i < items.length; i++) if (items[i].id === dtId) return items[i];
+    return null;
+  }
+  function openDetail(it) {
+    if (!it) return;
+    dtId = it.id;
+    renderDetail();
+    openSheet('detailSheet');
+    var sc = $('detailSheet').querySelector('.sheet-in');
+    if (sc) sc.scrollTop = 0;
+  }
+  function bigNum(id, ko, sub, val, unit) {
+    var filled = String(val === undefined || val === null ? '' : val).trim();
+    var row = h('div', 'bignum' + (filled ? ' on' : ''));
+    var kb = h('span', 'kb');
+    kb.appendChild(h('span', null, ko));
+    kb.appendChild(h('small', null, sub));
+    row.appendChild(kb);
+    var inp = document.createElement('input');
+    inp.id = id;
+    inp.inputMode = unit === '원' ? 'numeric' : 'decimal';
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('aria-label', T(ko));
+    inp.placeholder = '0';
+    inp.value = filled;
+    inp.addEventListener('input', function () {
+      inp.value = unit === '원'
+        ? inp.value.replace(/[^0-9]/g, '')
+        : inp.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      row.classList.toggle('on', !!inp.value.trim());
+      detailSaveSoon();
+    });
+    row.appendChild(inp);
+    row.appendChild(h('span', 'u', unit));
+    return row;
+  }
+  function detailSaveSoon() {
+    if (dtTimer) clearTimeout(dtTimer);
+    dtTimer = setTimeout(function () { dtTimer = null; detailSave(); }, 450);
+  }
+  function detailSave() {
+    var it = dtItem();
+    if (!it) return;
+    var c = $('dtChest'), l = $('dtLen'), p = $('dtPrice'), col = $('dtCollect'), nt = $('dtNote');
+    if (c) it.chest = c.value.trim();
+    if (l) it.len = l.value.trim();
+    if (p) it.price = parsePrice(p.value);
+    if (col) it.collect = col.value.trim();
+    if (nt) it.note = nt.value.trim();
+    it.updatedAt = Date.now();
+    saveItems();
+  }
+  function closeItemNow(it) {
+    if (!it.soldOn) it.soldOn = (it.b && !it.k) ? 'b' : 'k';
+    it.k = false;
+    it.b = false;
+    it.pend = null;
+    it.done = true;
+    it.updatedAt = Date.now();
+    saveItems();
+    render();
+    if (dtId === it.id) renderDetail();
+    toast('{no} 판매완료로 마감했어요', { no: noLabel(it.no) });
+  }
+  function reopenItemNow(it) {
+    it.done = false;
+    if (it.soldOn) it[it.soldOn] = true;
+    it.soldOn = null;
+    it.updatedAt = Date.now();
+    saveItems();
+    render();
+    if (dtId === it.id) renderDetail();
+    toast('마감을 풀고 판매중으로 돌렸어요');
+  }
+  function renderDetail() {
+    var it = dtItem();
+    var box = $('dtBody');
+    if (!box) return;
+    if (!it) { closeSheet('detailSheet'); return; }
+    $('dtTitle').textContent = (noLabel(it.no) || T('품번 없음'));
+    box.textContent = '';
+
+    var ph = h('button', 'dt-photo');
+    ph.type = 'button';
+    if (it.photoKey || it.thumb) {
+      var im = h('img');
+      im.alt = '';
+      setPhoto(im, it.photoKey, it.thumb);
+      ph.appendChild(im);
+      ph.appendChild(h('span', 'dt-no', it.no ? noLabel(it.no) : '-'));
+      ph.appendChild(h('span', 'dt-lg', '🔍 ' + T('크게')));
+      ph.addEventListener('click', function () { zoomPhoto(it.photoKey, { thumb: it.thumb }); });
+    } else {
+      ph.textContent = '👕';
+    }
+    box.appendChild(ph);
+
+    box.appendChild(h('div', 'dt-nm', it.name || T('상품명 없음')));
+    var meta = h('div', 'dt-meta');
+    if (it.collect) meta.appendChild(h('span', 'collect', it.collect));
+    meta.appendChild(h('span', 'pill2 ' + pillClass(it), pillText(it)));
+    if (it.price) meta.appendChild(h('span', 'price', fmtPrice(it.price)));
+    if (it.invNo) meta.appendChild(h('span', 'collect', '🚚 ' + it.invNo));
+    box.appendChild(meta);
+
+    /* 핵심 3 — 가단 · 총장 · 가격 (크게 · 터치 편집) */
+    var b3 = h('div', 'big3');
+    var hd = h('div', 'b3h');
+    hd.appendChild(h('b', null, '📏 ' + T('핵심 3')));
+    hd.appendChild(h('span', null, T('가단 · 총장 · 가격')));
+    hd.appendChild(h('span', 'sp'));
+    var mic = h('button', 'mic sm', '🎤');
+    mic.type = 'button';
+    mic.setAttribute('aria-label', T('말로 채우기'));
+    mic.addEventListener('click', function () { micStart('detail'); });
+    hd.appendChild(mic);
+    b3.appendChild(hd);
+    b3.appendChild(bigNum('dtChest', '가단', '가슴단면', it.chest, 'cm'));
+    b3.appendChild(bigNum('dtLen', '총장', '총길이', it.len, 'cm'));
+    b3.appendChild(bigNum('dtPrice', '가격', '원', it.price, '원'));
+    box.appendChild(b3);
+
+    /* 당근 수거번호 */
+    var cf = h('div', 'field');
+    cf.style.marginTop = '10px';
+    var lb = h('label', null, T('당근 수거번호'));
+    lb.setAttribute('for', 'dtCollect');
+    cf.appendChild(lb);
+    var row = h('div', 'with-btn');
+    var ci = document.createElement('input');
+    ci.className = 'input';
+    ci.id = 'dtCollect';
+    ci.type = 'text';
+    ci.setAttribute('autocomplete', 'off');
+    ci.placeholder = '263동/12.14월';
+    ci.value = it.collect || '';
+    ci.addEventListener('input', detailSaveSoon);
+    var cmic = h('button', 'mic', '🎤');
+    cmic.type = 'button';
+    cmic.setAttribute('aria-label', T('수거번호 말로 입력'));
+    cmic.addEventListener('click', function () { micStart('detail'); });
+    row.append(ci, cmic);
+    cf.appendChild(row);
+    var chips = h('div', 'chiprow');
+    chips.style.marginTop = '6px';
+    (meta.recentCollects || []).filter(Boolean).slice(0, 3).forEach(function (v) {
+      var cb = h('button', 'chip', v);
+      cb.type = 'button';
+      cb.addEventListener('click', function () {
+        ci.value = v;
+        detailSave();
+        toast('수거번호 {v} 넣었어요', { v: v });
+      });
+      chips.appendChild(cb);
+    });
+    if (chips.childNodes.length) cf.appendChild(chips);
+    box.appendChild(cf);
+
+    /* 수거·포장 사진 */
+    var pf = h('div', 'field');
+    pf.appendChild(h('span', 'lb', T('수거·포장 사진')));
+    var pr = h('div', 'prow');
+    var pt = h('button', 'pthumb' + ((it.packKey || it.packThumb) ? ' has' : ''));
+    pt.type = 'button';
+    if (it.packKey || it.packThumb) {
+      var pim = h('img');
+      pim.alt = '포장·수거 사진';
+      setPhoto(pim, it.packKey, it.packThumb);
+      pt.appendChild(pim);
+      pt.addEventListener('click', function () { zoomPhoto(it.packKey, { packOf: it, thumb: it.packThumb }); });
+    } else {
+      pt.textContent = '📷';
+      pt.addEventListener('click', function () { pickPackPhoto(it); });
+    }
+    pr.appendChild(pt);
+    var pph = h('button', 'packbtn', T('📷 사진 넣기'));
+    pph.type = 'button';
+    pph.addEventListener('click', function () { pickPackPhoto(it); });
+    pr.appendChild(pph);
+    pf.appendChild(pr);
+    box.appendChild(pf);
+
+    /* 메모 */
+    var nf = h('div', 'field');
+    var nl = h('label', null, T('메모'));
+    nl.setAttribute('for', 'dtNote');
+    nf.appendChild(nl);
+    var nrow = h('div', 'with-btn');
+    var ni = document.createElement('input');
+    ni.className = 'input';
+    ni.id = 'dtNote';
+    ni.type = 'text';
+    ni.setAttribute('autocomplete', 'off');
+    ni.placeholder = T('예: 263동 3번 선반');
+    ni.value = it.note || '';
+    ni.addEventListener('input', detailSaveSoon);
+    var nmic = h('button', 'mic', '🎤');
+    nmic.type = 'button';
+    nmic.setAttribute('aria-label', T('메모 말로 입력'));
+    nmic.addEventListener('click', function () { micStart('detail'); });
+    nrow.append(ni, nmic);
+    nf.appendChild(nrow);
+    box.appendChild(nf);
+
+    /* ①②③④ 원터치 복붙 */
+    box.appendChild(stepsRow(it));
+
+    /* 판매완료(마감) */
+    var ar = h('div', 'row2');
+    if (it.done) {
+      var un = h('button', '', '↩️ ' + T('마감 취소'));
+      un.type = 'button';
+      un.addEventListener('click', function () { reopenItemNow(it); });
+      ar.appendChild(un);
+    } else {
+      var cl = h('button', '', '✅ ' + T('판매완료(마감)'));
+      cl.type = 'button';
+      cl.style.cssText = 'flex:2 1 0;border-color:var(--green);background:var(--green-soft);color:var(--green);font-size:13px;font-weight:900;padding:12px 4px';
+      cl.addEventListener('click', function () { closeItemNow(it); });
+      ar.appendChild(cl);
+    }
+    var ed = h('button', '', '✏️ ' + T('수정'));
+    ed.type = 'button';
+    ed.addEventListener('click', function () {
+      detailSave();
+      closeSheet('detailSheet');
+      render();
+      openStudio(it);
+    });
+    ar.appendChild(ed);
+    box.appendChild(ar);
+
+    var ar2 = h('div', 'row2');
+    var cp = h('button', '', '📋 ' + T('당근 판매글 복사'));
+    cp.type = 'button';
+    cp.addEventListener('click', function () {
+      copyText(itemPost(it, 'k'), T('{no} 판매글 복사됨 ✓', { no: noLabel(it.no) }));
+    });
+    ar2.appendChild(cp);
+    if (it.b || it.pend === 'b' || it.soldOn === 'b') {
+      var ab = h('button', 'on', '📮 ' + T('주소·송장'));
+      ab.type = 'button';
+      ab.addEventListener('click', function () { detailSave(); openAddr(it); });
+      ar2.appendChild(ab);
+    }
+    box.appendChild(ar2);
+  }
+
+  /* ══════════════════ 🎤 음성 입력 (Whisper → AI 칸 나누기) ══════════════════ */
+  var mic = { ctxKey: 'studio', rec: null, stream: null, chunks: [], timer: null, sec: 0, busy: false };
+  var MIC_MAX = 60;
+  var MIC_SYS_BASE = [
+    '너는 한국 빈티지 의류 매장 “드림스튜디오빈티지”의 음성 입력 도우미다.',
+    '사장이나 태국인 직원이 한국어 또는 태국어로 말한 내용을 앱의 입력 칸으로 나눈다.',
+    '가장 중요한 세 가지를 반드시 먼저 찾는다: ① 가슴단면(가단) ② 총장(총길이·기장) ③ 가격(원).',
+    '· 가슴단면(가단) = 태국어 อก → chest. cm 숫자만. "가단 56", "가슴 56", "อก 56" → "56"',
+    '· 총장(총길이·기장) = 태국어 ยาว/ความยาว → len. cm 숫자만. "총장 63", "기장 63", "ยาว 63" → "63"',
+    '· 가격 = 태국어 ราคา → price. 원 단위 정수만. "3만원"→"30000", "오만원"→"50000", "삼만"→"30000", "30000원"→"30000", "ราคา 30000"→"30000". 만=10000.',
+    '말하지 않은 칸은 ""로 두고, 숫자를 지어내지 않는다. JSON 객체 하나로만 답한다.'
+  ].join('\n');
+  var ADDR_SYS = [
+    '너는 택배 주소 정리 도우미다. 구매자 정보를 칸으로 나눈다.',
+    '· buyer 이름 · phone 전화번호(숫자만) · zip 우편번호 5자리 · addr 주소(도로명+상세 한 줄) · dmemo 배송메모',
+    '한국어·태국어 모두 알아듣고, 주소는 한국어로 정리한다. 사진이면 사진에서 읽는다. 없는 칸은 "".',
+    'JSON으로만 답한다: {"buyer":"","phone":"","zip":"","addr":"","dmemo":""}'
+  ].join('\n');
+  var INV_SYS = [
+    '너는 택배 송장·영수증 사진에서 운송장번호를 읽는 도우미다.',
+    '사진에서 운송장번호(보통 10~14자리 숫자, 바코드 아래)를 찾는다. CJ대한통운은 보통 10~12자리다.',
+    '운송장번호가 여러 개면 가장 크게 인쇄된 것을 쓴다.',
+    'JSON으로만 답한다: {"invoiceNo":"","carrier":""}'
+  ].join('\n');
+  var MIC_CTX = {
+    studio: {
+      fields: [
+        { k: 'no', id: 'stNoInput', clean: 'alnum' },
+        { k: 'collect', id: 'stCollect' },
+        { k: 'name', id: 'stName' },
+        { k: 'chest', id: 'stChest', clean: 'num' },
+        { k: 'len', id: 'stLen', clean: 'num' },
+        { k: 'price', id: 'stPrice', clean: 'int' },
+        { k: 'note', id: 'stNote' },
+        { k: 'desc', desc: true }
+      ],
+      sys: MIC_SYS_BASE + '\n상품명(name)은 옷 이름을 한국어로 적는다. 태국어로 말해도 한국어 상품명으로 번역한다(예: เสื้อโปโล → 폴로 니트).\n' +
+        '멘트(note)는 상태·특징을 짧게. 판매글 본문(desc)은 길게 말했을 때만 2~5줄.\n' +
+        '수거번호(collect)는 "263동/12.14월" 형식, 품번(no)은 숫자.\n' +
+        '형식: {"no":"","collect":"","name":"","chest":"","len":"","price":"","note":"","desc":""}',
+      after: function () { paintHeadNo(); syncInch(); renderPost(); }
+    },
+    studioCollect: {
+      fields: [
+        { k: 'collect', id: 'stCollect' },
+        { k: 'no', id: 'stNoInput', clean: 'alnum' }
+      ],
+      sys: MIC_SYS_BASE + '\n수거번호(collect)는 "263동/12.14월" 형식. 품번(no)은 숫자.\n' +
+        '형식: {"collect":"","no":""}',
+      after: function () { paintHeadNo(); renderPost(); renderCollectChips(); }
+    },
+    studioDesc: {
+      fields: [{ k: 'desc', desc: true }],
+      sys: MIC_SYS_BASE + '\n말한 내용을 당근 판매글 본문(desc) 2~5줄로 정리한다. 가격·품번은 넣지 않는다.\n' +
+        '형식: {"desc":""}',
+      after: function () { renderPost(); }
+    },
+    detail: {
+      fields: [
+        { k: 'chest', id: 'dtChest', clean: 'num' },
+        { k: 'len', id: 'dtLen', clean: 'num' },
+        { k: 'price', id: 'dtPrice', clean: 'int' },
+        { k: 'collect', id: 'dtCollect' },
+        { k: 'note', id: 'dtNote' }
+      ],
+      sys: MIC_SYS_BASE + '\n상품 상세 화면이다. 수거번호(collect), 가단(chest), 총장(len), 가격(price), 메모(note)만 뽑는다.\n' +
+        '형식: {"collect":"","chest":"","len":"","price":"","note":""}',
+      after: function () {
+        detailSave();
+        ['dtChest', 'dtLen', 'dtPrice'].forEach(function (id) {
+          var el = $(id);
+          if (el && el.parentNode) el.parentNode.classList.toggle('on', !!el.value.trim());
+        });
+      }
+    },
+    addr: {
+      fields: [
+        { k: 'buyer', id: 'asBuyer' },
+        { k: 'phone', id: 'asPhone', clean: 'int' },
+        { k: 'zip', id: 'asZip', clean: 'int' },
+        { k: 'addr', id: 'asAddr' },
+        { k: 'dmemo', id: 'asMemo' }
+      ],
+      sys: ADDR_SYS,
+      after: function () { asSave(true); }
+    }
+  };
+
+  function aiJson(messages, maxTokens) {
+    var key = readAIKey();
+    if (!key) return Promise.reject(new Error('nokey'));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+    function clear() { if (timer) clearTimeout(timer); }
+    return fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        response_format: { type: 'json_object' },
+        temperature: 0.2,
+        max_tokens: maxTokens || 500,
+        messages: messages
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      clear();
+      if (!res.ok) { var e = new Error('http-' + res.status); e.status = res.status; throw e; }
+      return res.json();
+    }, function (e) { clear(); throw e; }).then(function (data) {
+      var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    });
+  }
+  function aiVisionJson(dataUrl, sys) {
+    return aiJson([
+      { role: 'system', content: sys },
+      { role: 'user', content: [
+        { type: 'text', text: '이 사진에서 정보를 뽑아 줘.' },
+        { type: 'image_url', image_url: { url: dataUrl } }
+      ] }
+    ], 600);
+  }
+  function aiErrMsg(err, fallback) {
+    var st = err && err.status;
+    if (st === 401 || st === 403) return 'API 키가 맞지 않아요 · ⋯ 메뉴에서 확인해 주세요';
+    if (st === 429) return '요청이 많아요 · 잠시 뒤 다시 눌러 주세요';
+    if (err && err.name === 'AbortError') return 'OpenAI 응답이 늦어요 · 잠시 뒤 다시 눌러 주세요';
+    if (err && err.message === 'nokey') return '⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요';
+    if (err && (err.message === 'Failed to fetch' || err.message === 'Load failed' || err.name === 'TypeError'))
+      return 'API 키가 맞지 않거나 인터넷이 끊겼어요 · ⋯ 메뉴에서 키를 확인해 주세요';
+    return fallback || 'AI 분석에 실패했어요. 잠시 뒤 다시 눌러 주세요';
+  }
+
+  function micPanelOn(on) { $('micPanel').classList.toggle('on', !!on); }
+  function micState(s) {
+    var el = $('mpState');
+    if (!el) return;
+    el.textContent = s ? T(s) : '';
+    var dot = $('mpDot');
+    if (dot) dot.style.display = (mic.busy && mic.rec) ? '' : 'none';
+  }
+  function micStopTracks() {
+    if (mic.stream) {
+      try { mic.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      mic.stream = null;
+    }
+  }
+  function micStop() {
+    if (mic.timer) { clearInterval(mic.timer); mic.timer = null; }
+    if (mic.rec && mic.rec.state && mic.rec.state !== 'inactive') { try { mic.rec.stop(); } catch (e) {} }
+  }
+  function micFail(msg) {
+    mic.busy = false;
+    mic.rec = null;
+    micStopTracks();
+    micPanelOn(true);
+    micState(msg);
+    toast(msg);
+  }
+  function micStart(ctxKey) {
+    if (mic.busy) return;
+    var key = readAIKey();
+    if (!key) {
+      toast('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요');
+      openSheet('moreSheet');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      toast('이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신 버전으로 열어 주세요');
+      return;
+    }
+    mic.ctxKey = MIC_CTX[ctxKey] ? ctxKey : 'studio';
+    mic.sec = 0;
+    $('micRaw').value = '';
+    micPanelOn(true);
+    micState('🎤 듣고 있어요… 말이 끝나면 ■ 그만');
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      mic.stream = stream;
+      var mime = '';
+      if (window.MediaRecorder.isTypeSupported) {
+        var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/mpeg'];
+        for (var i = 0; i < cands.length; i++) {
+          if (MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; }
+        }
+      }
+      var rec = null;
+      try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; } }
+      if (!rec) { micFail('이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신 버전으로 열어 주세요'); return; }
+      mic.rec = rec;
+      mic.chunks = [];
+      mic.busy = true;
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) mic.chunks.push(e.data); };
+      rec.onstop = function () {
+        micStopTracks();
+        if (!mic.chunks.length) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+        var blob = new Blob(mic.chunks, { type: rec.mimeType || mime || 'audio/webm' });
+        micTranscribe(blob);
+      };
+      try { rec.start(); } catch (e) { micFail('이 브라우저에서는 녹음이 안 돼요 · 크롬·사파리 최신 버전으로 열어 주세요'); return; }
+      var t0 = Date.now();
+      mic.timer = setInterval(function () {
+        mic.sec = Math.round((Date.now() - t0) / 1000);
+        if (mic.sec >= MIC_MAX) { micStop(); return; }
+        micState(T('🎤 듣고 있어요… {s}초 · ■ 그만', { s: mic.sec }));
+      }, 500);
+    }).catch(function (err) {
+      mic.busy = false;
+      var nm = (err && err.name) || '';
+      micFail((nm === 'NotAllowedError' || nm === 'SecurityError')
+        ? '마이크를 허락해 주세요'
+        : '마이크를 열 수 없어요 · 폰 설정에서 마이크를 허용해 주세요');
+    });
+  }
+  function micTranscribe(blob) {
+    var key = readAIKey();
+    if (!key) { micFail('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요'); return; }
+    micState('소리를 받아 적는 중…');
+    var t = String(blob.type || '');
+    var ext = /mp4|m4a|aac/.test(t) ? 'm4a' : (/mpeg/.test(t) ? 'mp3' : (/ogg/.test(t) ? 'ogg' : 'webm'));
+    var fd = new FormData();
+    fd.append('file', blob, 'voice.' + ext);
+    fd.append('model', 'whisper-1');
+    fd.append('response_format', 'json');
+    fd.append('prompt', '가단 가슴단면 총장 기장 가격 원 상품명 수거번호 폴로 니트 อก ยาว ราคา วอน');
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+    fetch('https://api.openai.com/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key },
+      body: fd,
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) { var e = new Error('http-' + res.status); e.status = res.status; throw e; }
+      return res.json();
+    }, function (e) { if (timer) clearTimeout(timer); throw e; }).then(function (data) {
+      var text = String((data && data.text) || '').trim();
+      if (!text) { micFail('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+      $('micRaw').value = text;
+      micParse(text);
+    }).catch(function (err) {
+      micFail(aiErrMsg(err, '음성 인식에 실패했어요 · 잠시 뒤 다시 말해 주세요'));
+    });
+  }
+  function micParse(text) {
+    var ctx = MIC_CTX[mic.ctxKey] || MIC_CTX.studio;
+    micState('AI가 칸에 나누는 중…');
+    aiJson([{ role: 'system', content: ctx.sys }, { role: 'user', content: String(text || '') }], 500)
+      .then(function (out) {
+        if (!out) { micFail('음성 인식에 실패했어요 · 잠시 뒤 다시 말해 주세요'); return; }
+        var n = micFill(ctx, out);
+        mic.busy = false;
+        micPanelOn(true);
+        micState('✅ ' + T('{n}칸을 채웠어요 · 확인하고 고쳐 주세요', { n: n }));
+        toast('음성으로 채웠어요 · 확인하고 고쳐 주세요');
+      })
+      .catch(function (err) { micFail(aiErrMsg(err, '음성 인식에 실패했어요 · 잠시 뒤 다시 말해 주세요')); });
+  }
+  function micFill(ctx, out) {
+    var n = 0;
+    (ctx.fields || []).forEach(function (f) {
+      var v = out[f.k];
+      if (v === undefined || v === null) return;
+      v = String(v).trim();
+      if (!v || v === 'null') return;
+      if (f.clean === 'num') v = v.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      else if (f.clean === 'int') v = String(parseInt(String(v).replace(/[^0-9]/g, ''), 10) || '');
+      else if (f.clean === 'alnum') v = v.replace(/[^0-9A-Za-z_-]/g, '').slice(0, 12);
+      if (!v) return;
+      if (f.desc) { aiBody = v; n++; return; }
+      var el = $(f.id);
+      if (!el) return;
+      el.value = v;
+      n++;
+    });
+    if (ctx.after) ctx.after();
+    return n;
+  }
+
+  /* ══════════════════ ⚡ 번장 주소 · 송장 ══════════════════ */
+  var asId = null, asTimer = null;
+  function asItem() {
+    for (var i = 0; i < items.length; i++) if (items[i].id === asId) return items[i];
+    return null;
+  }
+  function openAddr(it) {
+    if (!it) return;
+    asId = it.id;
+    renderAddr();
+    openSheet('addrSheet');
+  }
+  function asSaveSoon() {
+    if (asTimer) clearTimeout(asTimer);
+    asTimer = setTimeout(function () { asTimer = null; asSave(true); }, 450);
+  }
+  function asSave(silent) {
+    var it = asItem();
+    if (!it) return;
+    var map = { asBuyer: 'buyer', asPhone: 'phone', asZip: 'zip', asAddr: 'addr', asMemo: 'dmemo', asInv: 'invNo' };
+    Object.keys(map).forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      var v = el.value.trim();
+      if (id === 'asPhone' || id === 'asZip' || id === 'asInv') v = v.replace(/[^0-9]/g, '');
+      it[map[id]] = v;
+    });
+    it.updatedAt = Date.now();
+    saveItems();
+    if (!silent) toast('주소·송장 저장했어요');
+  }
+  function addrField(id, ko, val, mode, full, ph) {
+    var f = h('label', 'field' + (full ? ' full' : ''));
+    f.setAttribute('for', id);
+    f.appendChild(h('span', 'lb', ko));
+    var inp = document.createElement('input');
+    inp.className = 'input';
+    inp.id = id;
+    inp.type = 'text';
+    inp.value = val === undefined || val === null ? '' : String(val);
+    inp.setAttribute('autocomplete', 'off');
+    if (ph) inp.placeholder = T(ph);
+    if (mode) inp.setAttribute('inputmode', mode);
+    inp.addEventListener('input', function () {
+      if (mode === 'numeric' || mode === 'tel') inp.value = inp.value.replace(/[^0-9]/g, '');
+      asSaveSoon();
+    });
+    f.appendChild(inp);
+    return f;
+  }
+  function renderAddr() {
+    var it = asItem();
+    if (!it) { closeSheet('addrSheet'); return; }
+    $('asTitle').textContent = '📮 ' + (noLabel(it.no) || '') + (it.name ? ' ' + it.name : T('번장 주소 · 송장'));
+    var box = $('asBody');
+    box.textContent = '';
+    box.appendChild(h('p', 'mnote', T('말하거나 사진을 찍으면 이름·전화·주소·배송메모가 칸에 나뉘어 들어가요')));
+
+    var r0 = h('div', 'row2');
+    var m1 = h('button', 'on', '🎤 ' + T('말로 입력'));
+    m1.type = 'button';
+    m1.addEventListener('click', function () { micStart('addr'); });
+    var m2 = h('button', '', '📷 ' + T('주소 사진'));
+    m2.type = 'button';
+    m2.addEventListener('click', function () { addrPhoto(it); });
+    r0.append(m1, m2);
+    box.appendChild(r0);
+
+    var grid = h('div', 'addr-grid');
+    grid.style.marginTop = '8px';
+    grid.appendChild(addrField('asBuyer', '구매자', it.buyer, '', false, '김민수'));
+    grid.appendChild(addrField('asPhone', '전화', it.phone, 'tel', false, '01012345678'));
+    grid.appendChild(addrField('asZip', '우편번호', it.zip, 'numeric', true, '06236'));
+    grid.appendChild(addrField('asAddr', '주소', it.addr, '', true, '서울 강남구 테헤란로 12 3층'));
+    grid.appendChild(addrField('asMemo', '배송메모', it.dmemo, '', true, '문 앞에 놓아 주세요'));
+    grid.appendChild(addrField('asInv', '운송장번호', it.invNo, 'numeric', true, '681234567890'));
+    box.appendChild(grid);
+
+    var ta = document.createElement('textarea');
+    ta.id = 'asPaste';
+    ta.className = 'post';
+    ta.style.minHeight = '54px';
+    ta.style.marginTop = '8px';
+    ta.placeholder = T('주소 글 붙여넣기 (번장 메시지 복사)');
+    box.appendChild(ta);
+
+    var r1 = h('div', 'row2');
+    var b1 = h('button', 'on', '🤖 ' + T('AI로 나누기'));
+    b1.type = 'button';
+    b1.addEventListener('click', function () { addrParseText(it); });
+    var b2 = h('button', '', '🖼 ' + T('운송장 사진 인식'));
+    b2.type = 'button';
+    b2.addEventListener('click', function () { ocrInvoice(it); });
+    r1.append(b1, b2);
+    box.appendChild(r1);
+
+    var r2 = h('div', 'row2');
+    var b3 = h('button', '', '📋 ' + T('송장번호 복사'));
+    b3.type = 'button';
+    b3.addEventListener('click', function () {
+      var cur = asItem();
+      var no = cur ? String(cur.invNo || '').trim() : '';
+      if (!no) { toast('운송장번호가 없어요 · 먼저 인식하거나 입력해 주세요'); return; }
+      copyText(no, T('복사됨 ✓'));
+    });
+    var b4 = h('button', '', '💾 ' + T('저장'));
+    b4.type = 'button';
+    b4.addEventListener('click', function () { asSave(false); render(); closeSheet('addrSheet'); });
+    r2.append(b3, b4);
+    box.appendChild(r2);
+  }
+  function fillAddr(it, out) {
+    if (!it || !out) return;
+    var n = 0;
+    ['buyer', 'phone', 'zip', 'addr', 'dmemo'].forEach(function (k) {
+      var v = out[k];
+      if (v === undefined || v === null) return;
+      v = String(v).trim();
+      if (!v) return;
+      if (k === 'phone' || k === 'zip') v = v.replace(/[^0-9]/g, '');
+      if (!v) return;
+      it[k] = v;
+      n++;
+    });
+    it.updatedAt = Date.now();
+    saveItems();
+    if (asId === it.id) renderAddr();
+    render();
+    toast(n ? 'AI가 나눠 넣었어요 · 확인하고 고쳐 주세요' : '이름·전화·주소를 못 찾았어요');
+  }
+  function addrParseText(it) {
+    var ta = $('asPaste');
+    var text = ta ? ta.value.trim() : '';
+    if (!text) { toast('주소 글을 붙여넣어 주세요'); return; }
+    if (!readAIKey()) { toast('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요'); openSheet('moreSheet'); return; }
+    var id = it.id;
+    aiJson([{ role: 'system', content: ADDR_SYS }, { role: 'user', content: text }], 500)
+      .then(function (out) {
+        var cur = items.filter(function (x) { return x.id === id; })[0];
+        fillAddr(cur, out);
+      })
+      .catch(function (err) { toast(aiErrMsg(err, '이름·전화·주소를 못 찾았어요')); });
+  }
+  function addrPhoto(it) {
+    if (!readAIKey()) { toast('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요'); openSheet('moreSheet'); return; }
+    var id = it.id;
+    pickImageFile(function (file) {
+      toast('사진 읽는 중…');
+      shrinkFile(file, 1100, 0.8).then(function (b) { return b ? blobToDataURL(b) : ''; })
+        .then(function (u) {
+          if (!u) throw new Error('no-image');
+          return aiVisionJson(u, ADDR_SYS);
+        })
+        .then(function (out) {
+          var cur = items.filter(function (x) { return x.id === id; })[0];
+          fillAddr(cur, out);
+        })
+        .catch(function (err) { toast(aiErrMsg(err, '사진에서 주소를 못 읽었어요 · 다시 찍어 주세요')); });
+    });
+  }
+  function ocrInvoice(it) {
+    if (!readAIKey()) { toast('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요'); openSheet('moreSheet'); return; }
+    var id = it.id;
+    pickImageFile(function (file) {
+      toast('사진 읽는 중…');
+      shrinkFile(file, 1200, 0.8).then(function (b) { return b ? blobToDataURL(b) : ''; })
+        .then(function (u) {
+          if (!u) throw new Error('no-image');
+          return aiVisionJson(u, INV_SYS);
+        })
+        .then(function (out) {
+          var no = String((out && out.invoiceNo) || '').replace(/[^0-9]/g, '');
+          var cur = items.filter(function (x) { return x.id === id; })[0];
+          if (!cur) return;
+          if (no.length < 8) { toast('운송장번호를 못 읽었어요 · 다시 찍어 주세요'); return; }
+          cur.invNo = no;
+          cur.updatedAt = Date.now();
+          saveItems();
+          if (asId === id) renderAddr();
+          render();
+          toast('운송장 {no} 인식 ✓', { no: no });
+        })
+        .catch(function (err) { toast(aiErrMsg(err, '운송장번호를 못 읽었어요 · 다시 찍어 주세요')); });
+    });
+  }
+
+  /* ══════════════════ CJ 송장 엑셀 · 운송장 엑셀 (zip + XML) ══════════════════ */
+  var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var CJ_HEAD = ['고객주문번호', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '품목명', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '주문자성명', '사용안함', '사용안함',
+    '받는분성명', '받는분전화번호', '받는분우편번호', '받는분주소(전체, 분할)', '배송메세지1',
+    '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함'];
+  var CJ_WIDTHS = [13, 8, 8, 8, 8, 8, 8, 8, 34, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 8, 8, 18, 15, 11, 52, 44, 8, 8, 8, 8, 8, 8];
+
+  function xmlEsc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function colName(n) {
+    var s = '';
+    while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function sheetXml(rows, widths) {
+    var out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'];
+    if (widths && widths.length) {
+      out.push('<cols>');
+      for (var w = 0; w < widths.length; w++) {
+        out.push('<col min="' + (w + 1) + '" max="' + (w + 1) + '" width="' + Number(widths[w] || 10) + '" customWidth="1"/>');
+      }
+      out.push('</cols>');
+    }
+    out.push('<sheetData>');
+    (rows || []).forEach(function (row, ri) {
+      out.push('<row r="' + (ri + 1) + '">');
+      (row || []).forEach(function (v, ci) {
+        if (v === null || v === undefined || v === '') return;
+        var ref = colName(ci + 1) + (ri + 1);
+        if (typeof v === 'number' && isFinite(v)) out.push('<c r="' + ref + '"><v>' + v + '</v></c>');
+        else out.push('<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>');
+      });
+      out.push('</row>');
+    });
+    out.push('</sheetData></worksheet>');
+    return out.join('');
+  }
+  function xlsxDownload(fileName, rows, widths) {
+    var enc = new TextEncoder();
+    var P = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var ct = P + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '</Types>';
+    var rels = P + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+    var wb = P + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    var wbRels = P + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+    var styles = P + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="1"><font><sz val="11"/><name val="Malgun Gothic"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var files = [
+      { name: '[Content_Types].xml', bytes: enc.encode(ct) },
+      { name: '_rels/.rels', bytes: enc.encode(rels) },
+      { name: 'xl/workbook.xml', bytes: enc.encode(wb) },
+      { name: 'xl/_rels/workbook.xml.rels', bytes: enc.encode(wbRels) },
+      { name: 'xl/styles.xml', bytes: enc.encode(styles) },
+      { name: 'xl/worksheets/sheet1.xml', bytes: enc.encode(sheetXml(rows, widths)) }
+    ];
+    var blob = buildZip(files, XLSX_MIME);
+    var url = URL.createObjectURL(blob);
+    triggerDownload(url, fileName);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function cjTargets() {
+    return sortedItems().filter(function (x) {
+      if (x.done) return false;
+      return !!(x.b || x.pend === 'b' || x.soldOn === 'b');
+    });
+  }
+  function cjRow(it, i) {
+    var r = [];
+    for (var k = 0; k < 32; k++) r.push('');
+    var ono = String(it.no || '').replace(/[^0-9A-Za-z]/g, '');
+    r[0] = 'DS-' + (ono || String(i + 1).padStart(3, '0'));
+    var nm = String(it.name || '').replace(/\s+/g, ' ').trim();
+    var item = (String(it.no || '').trim() ? String(it.no).trim() + ' ' : '') + (nm || '빈티지 의류');
+    r[8] = item.length > 80 ? item.slice(0, 79) + '…' : item;
+    r[18] = '드림스튜디오빈티지';
+    r[21] = String(it.buyer || '').trim();
+    r[22] = String(it.phone || '').replace(/[^0-9]/g, '');
+    r[23] = String(it.zip || '').trim();
+    r[24] = String(it.addr || '').replace(/\s+/g, ' ').trim();
+    var memo = String(it.dmemo || '').replace(/\s+/g, ' ').trim();
+    r[25] = memo.length > 60 ? memo.slice(0, 59) + '…' : memo;
+    return r;
+  }
+  function makeCjInvoice() {
+    var tg = cjTargets();
+    if (!tg.length) { toast('번장 대상이 없어요 · 먼저 번장 등록을 켜 주세요'); return; }
+    var ok = tg.filter(function (x) { return String(x.buyer || '').trim() || String(x.addr || '').trim(); });
+    var skip = tg.length - ok.length;
+    if (!ok.length) { toast('주소를 먼저 넣어 주세요 · 📮 주소에서 이름·주소를 채워요'); return; }
+    var rows = [CJ_HEAD.slice()];
+    ok.forEach(function (it, i) { rows.push(cjRow(it, i)); });
+    try {
+      xlsxDownload('번장_CJ송장_' + stampName() + '.xlsx', rows, CJ_WIDTHS);
+      toast(T('CJ 송장 {n}건 저장 → 다운로드', { n: ok.length }) + (skip ? T(' · 주소 없는 {m}건은 뺐어요', { m: skip }) : ''));
+    } catch (e) { toast('엑셀 만들기에 실패했어요 · 잠시 뒤 다시 눌러 주세요'); }
+  }
+  function makeInvExcel() {
+    var list = sortedItems().filter(function (x) { return String(x.invNo || '').trim(); });
+    if (!list.length) { toast('운송장번호가 아직 없어요 · 🖼 송장 사진으로 읽어 주세요'); return; }
+    var rows = [['품번', '상품명', '구매자', '전화', '우편번호', '주소', '운송장번호', '배송메모']];
+    list.forEach(function (it) {
+      rows.push([String(it.no || ''), String(it.name || ''), String(it.buyer || ''),
+        String(it.phone || ''), String(it.zip || ''), String(it.addr || ''), String(it.invNo || ''), String(it.dmemo || '')]);
+    });
+    try {
+      xlsxDownload('번장_운송장_' + stampName() + '.xlsx', rows, [10, 26, 12, 14, 10, 40, 16, 24]);
+      toast('운송장번호가 있는 {n}건을 저장했어요', { n: list.length });
+    } catch (e) { toast('엑셀 만들기에 실패했어요 · 잠시 뒤 다시 눌러 주세요'); }
+  }
+
   /* ══════════════════ 이벤트 ══════════════════ */
   function bind() {
     /* 언어 전환 */
@@ -3325,6 +4962,37 @@
     q.addEventListener('input', function () { state.q = q.value; render(); });
 
     $('btnNew').addEventListener('click', function () { openStudio(null); });
+
+    /* 정렬 (품번순 · 최신순) */
+    Array.prototype.forEach.call(document.querySelectorAll('#sortRow [data-sort]'), function (b) {
+      b.addEventListener('click', function () {
+        state.sort = b.getAttribute('data-sort') === 'new' ? 'new' : 'no';
+        render();
+        renderBunjang();
+      });
+    });
+
+    /* 📖 당근 올리는 법 */
+    $('btnManual').addEventListener('click', openManual);
+
+    /* 🎤 음성 입력 */
+    $('stMic').addEventListener('click', function () { micStart('studio'); });
+    $('stMicName').addEventListener('click', function () { micStart('studio'); });
+    $('stMicCollect').addEventListener('click', function () { micStart('studioCollect'); });
+    $('stMicPost').addEventListener('click', function () { micStart('studioDesc'); });
+    $('mpStop').addEventListener('click', micStop);
+    $('mpClose').addEventListener('click', function () { micStop(); micPanelOn(false); });
+    $('mpAgain').addEventListener('click', function () { micStart(mic.ctxKey); });
+    $('mpParse').addEventListener('click', function () {
+      var tx = $('micRaw').value.trim();
+      if (!tx) { toast('말을 못 알아들었어요 · 다시 말해 주세요'); return; }
+      mic.busy = false;
+      micParse(tx);
+    });
+
+    /* 📥 번장 엑셀 */
+    $('btnCjExcel').addEventListener('click', makeCjInvoice);
+    $('btnInvExcel').addEventListener('click', makeInvExcel);
 
     /* 정리 대기 복사 */
     $('btnCopyPendB').addEventListener('click', function () {
