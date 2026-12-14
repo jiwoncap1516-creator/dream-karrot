@@ -488,6 +488,17 @@
 </style>
 </head>
 <body>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) {
+  window.__errs.push((e.message || 'err') + ' @line' + e.lineno + ':' + e.colno);
+  var d = document.getElementById('__err');
+  if (!d) { d = document.createElement('div'); d.id = '__err';
+    d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fee;color:#900;font:11px/1.4 monospace;padding:6px;white-space:pre-wrap;max-height:45%;overflow:auto';
+    document.documentElement.appendChild(d); }
+  d.textContent = window.__errs.join('\n');
+});
+</script>
 
 <!-- ══════════════ 1번 탭 · 🥕 당근 (메인) ══════════════ -->
 <header class="top">
