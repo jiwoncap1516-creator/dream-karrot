@@ -3,7 +3,7 @@
    · 화면 이동(navigation): 네트워크 우선 → 실패하면 캐시(index.html)
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에만 있고 여기로 오지 않는다. */
-const CACHE = 'dream-karrot-v1';
+const CACHE = 'dream-karrot-v2';
 const ASSETS = [
   './',
   './index.html',
