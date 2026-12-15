@@ -496,22 +496,6 @@
   .zth img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
   .zhint{color:rgba(255,255,255,.66);font-size:11px;font-weight:700;text-align:center;max-width:340px;line-height:1.5}
   .zhint[hidden]{display:none}
-  /* 사진 저장 방법 고르기 */
-  .pick .pickcard{
-    background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:360px;
-    display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 40px rgba(0,0,0,.35)
-  }
-  .pick .pickcard h3{margin:0 0 2px;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--text)}
-  .pick .pickhint{margin:0 0 4px;font-size:11.5px;font-weight:600;color:var(--sub);line-height:1.5}
-  .pick .pickhint[hidden]{display:none}
-  .pick .pickacts{display:flex;flex-direction:column;gap:7px}
-  .pick .pickbtn{
-    border:1.5px solid var(--line);background:var(--input);color:var(--text);border-radius:11px;
-    padding:13px 12px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;text-align:left
-  }
-  .pick .pickbtn.go{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-  .pick .pickclose{border:0;background:none;color:var(--sub);font-size:12.5px;font-weight:800;padding:9px}
-
   .toast{
     position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
     background:rgba(28,25,23,.95);color:#fff;font-size:12.5px;font-weight:700;
@@ -1281,16 +1265,6 @@
   <div class="zthumbs" id="zoomThumbs" hidden></div>
   <div class="zacts" id="zoomActs"></div>
   <p class="zhint" id="zoomHint" hidden>저장이 안 되면 사진을 길게 눌러 저장해 주세요</p>
-</div>
-
-<!-- ══════════════ 사진 저장 방법 고르기 ══════════════ -->
-<div class="zoom pick" id="pickBox" role="dialog" aria-modal="true" aria-label="사진 저장 방법">
-  <div class="pickcard">
-    <h3 id="pickTitle">사진 저장 방법</h3>
-    <p class="pickhint" id="pickHint" hidden></p>
-    <div class="pickacts" id="pickActs"></div>
-    <button type="button" class="pickclose" id="pickClose">닫기</button>
-  </div>
 </div>
 
 <!-- ══════════════ 매장 비밀번호 (공용 저장소) ══════════════ -->
@@ -2124,6 +2098,27 @@
     Object.keys(DICT_V14).forEach(function (lg) {
       if (!DICT[lg]) DICT[lg] = {};
       Object.keys(DICT_V14[lg]).forEach(function (k) { DICT[lg][k] = DICT_V14[lg][k]; });
+    });
+  })();
+  /* ── v15 · 전체 저장 팝업 없이 바로 저장(650ms 간격) ── */
+  var DICT_V15 = {
+    th: {
+      "{a}/{b}장 저장 중…": "กำลังเซฟ {a}/{b} รูป…",
+      "안 되면 📤 카톡 공유로 한 번에 보낼 수 있어요": "ถ้าไม่ได้ กด 📤 แชร์ KakaoTalk ส่งทีเดียวได้",
+      "공유 창이 안 열렸어요 · ⬇️ 전체 저장을 눌러 주세요": "หน้าต่างแชร์ไม่เปิด · กด ⬇️ เซฟทั้งหมด",
+      "이 폰에서는 공유 창이 안 열려요 · ⬇️ 전체 저장을 눌러 주세요": "เครื่องนี้เปิดหน้าต่างแชร์ไม่ได้ · กด ⬇️ เซฟทั้งหมด"
+    },
+    en: {
+      "{a}/{b}장 저장 중…": "Saving {a}/{b}…",
+      "안 되면 📤 카톡 공유로 한 번에 보낼 수 있어요": "If it fails, 📤 Share to KakaoTalk sends them all at once",
+      "공유 창이 안 열렸어요 · ⬇️ 전체 저장을 눌러 주세요": "The share sheet did not open · tap ⬇️ Save all",
+      "이 폰에서는 공유 창이 안 열려요 · ⬇️ 전체 저장을 눌러 주세요": "Sharing is not available on this phone · tap ⬇️ Save all"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V15).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V15[lg]).forEach(function (k) { DICT[lg][k] = DICT_V15[lg][k]; });
     });
   })();
   var REV = { th: {}, en: {} };
@@ -6426,17 +6421,20 @@
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
     return true;
   }
+  /* 팝업 없이 바로 저장 — 폰이 연속 다운로드를 막지 않게 650ms 간격으로 차례로 넣는다 */
   function shareDownloadAll(list, names, after) {
-    var i = 0, ok = 0;
+    var n = list.length, i = 0, ok = 0;
     function step() {
-      if (i >= list.length) {
+      if (i >= n) {
         toast('{n}장 저장 → 다운로드 폴더', { n: ok });
+        if (ok < n) setTimeout(function () { toast('안 되면 📤 카톡 공유로 한 번에 보낼 수 있어요'); }, 2300);
         if (after) after(ok);
         return;
       }
       if (shareDownloadOne(list[i], names[i] || ('photo_' + (i + 1)))) ok++;
       i++;
-      setTimeout(step, 420);
+      if (i < n) toast('{a}/{b}장 저장 중…', { a: i, b: n });
+      setTimeout(step, 650);
     }
     step();
   }
@@ -6456,26 +6454,6 @@
   /* ── 저장 · 공유 (모바일에서도 6장이 빠짐없이 저장되게) ── */
   var zoomState = { x: null, rows: [], names: [], i: 0 };
 
-  function shareZipName(x, n) {
-    return (noLabel(x && x.no) || 'photo') + '_' + n + '장.zip';
-  }
-  /* 사진 여러 장 → ZIP 하나 (다운로드 1번 · 안드로이드·아이폰·PC 모두 안 막힘) */
-  function shareSaveZip(x, list, names) {
-    try {
-      var files = [];
-      for (var i = 0; i < list.length; i++) {
-        var bytes = dataUrlBytes(list[i]);
-        if (bytes && bytes.length) files.push({ name: (names[i] || ('photo_' + (i + 1))) + '.jpg', bytes: bytes });
-      }
-      if (!files.length) { toast('저장할 사진이 없어요'); return; }
-      var url = URL.createObjectURL(buildZip(files));
-      triggerDownload(url, shareZipName(x, files.length));
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
-      toast('{n}장을 ZIP 하나로 저장 → 다운로드 폴더', { n: files.length });
-    } catch (e) {
-      toast('ZIP 저장이 막혔어요 · 한 장씩 저장을 눌러 주세요');
-    }
-  }
   /* OS 공유 창으로 여러 장 한 번에 (카톡 → 사진 저장) */
   function shareSendFiles(x, list, names, onFail) {
     var files = shareFileList(list, x.no, names);
@@ -6485,7 +6463,7 @@
         toast('{n}장 공유 창을 열었어요 · 카톡에서 사진 저장', { n: files.length });
       }, function (e) {
         if (e && e.name === 'AbortError') return;
-        toast('공유 창이 안 열렸어요 · ZIP 저장을 눌러 주세요');
+        toast('공유 창이 안 열렸어요 · ⬇️ 전체 저장을 눌러 주세요');
         if (onFail) onFail();
       });
       return true;
@@ -6494,27 +6472,7 @@
       return false;
     }
   }
-  /* 저장 방법 고르기 — ZIP · 공유 창 · 한 장씩 */
-  function sharePickSave(x, list, names, files) {
-    var opts = [];
-    opts.push({
-      label: T('📦 ZIP 하나로 저장 ({n}장)', { n: list.length }), primary: true,
-      run: function () { shareSaveZip(x, list, names); }
-    });
-    if (shareCanSend(files)) {
-      opts.push({
-        label: T('📲 공유 창으로 보내기 (카톡 → 사진 저장)'),
-        run: function () { shareSendFiles(x, list, names, function () { shareSaveZip(x, list, names); }); }
-      });
-    }
-    opts.push({
-      label: T('⬇️ 한 장씩 저장 ({n}장)', { n: list.length }),
-      run: function () { shareDownloadAll(list, names); }
-    });
-    pickSheet(T('사진 저장 방법'),
-      T('ZIP은 한 번만 받으면 {n}장이 모두 들어 있어요. 한 장씩 저장은 폰이 막으면 일부만 받아져요.', { n: list.length }),
-      opts);
-  }
+  /* ⬇️ 전체 저장 — 팝업 없이 바로 다운로드 폴더로 (2장 이상이면 650ms 간격으로 차례로) */
   function shareSaveAll(x, btn) {
     if (btn) btn.disabled = true;
     toast('사진 불러오는 중…');
@@ -6528,7 +6486,7 @@
         if (shareDownloadOne(list[0], names[0])) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: 1 });
         return;
       }
-      sharePickSave(x, list, names, shareFileList(list, x.no, names));
+      shareDownloadAll(list, names);
     }, function () {
       if (btn) btn.disabled = false;
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
@@ -6543,11 +6501,10 @@
       var names = shareNamesFor(x.no, pick);
       var files = shareFileList(list, x.no, names);
       if (!shareCanSend(files)) {
-        toast('이 폰에서는 공유 창이 안 열려요 · ZIP 저장을 눌러 주세요');
-        sharePickSave(x, list, names, files);
+        toast('이 폰에서는 공유 창이 안 열려요 · ⬇️ 전체 저장을 눌러 주세요');
         return;
       }
-      shareSendFiles(x, list, names, function () { sharePickSave(x, list, names, files); });
+      shareSendFiles(x, list, names);
     }
     if (btn) btn.disabled = true;
     if (share.rows[x.id]) { doSend(share.rows[x.id]); return; }
@@ -6656,30 +6613,6 @@
       shareZoomPaint();
     }, function () {});
   }
-  /* 사진 저장 방법 고르기 시트 */
-  function pickSheet(title, hint, opts) {
-    var box = $('pickBox'), acts = $('pickActs');
-    $('pickTitle').textContent = title || '';
-    $('pickHint').textContent = hint || '';
-    $('pickHint').hidden = !hint;
-    acts.textContent = '';
-    opts.forEach(function (o) {
-      var b = h('button', 'pickbtn' + (o.primary ? ' go' : ''), o.label);
-      b.type = 'button';
-      b.addEventListener('click', function () {
-        closePick();
-        if (o.run) o.run();
-      });
-      acts.appendChild(b);
-    });
-    box.classList.add('on');
-    syncLock();
-  }
-  function closePick() {
-    $('pickBox').classList.remove('on');
-    syncLock();
-  }
-
   function shareToggleDone(x) {
     if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
     var next = !x.done;
@@ -7245,9 +7178,6 @@
         if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) shareZoomStep(dx < 0 ? 1 : -1);
       }, { passive: true });
     })();
-    $('pickClose').addEventListener('click', closePick);
-    $('pickBox').addEventListener('click', function (e) { if (e.target === $('pickBox')) closePick(); });
-
     $('btnBackup').addEventListener('click', backup);
     $('btnRestore').addEventListener('click', function () { $('restoreFile').click(); });
     $('restoreFile').addEventListener('change', function () {
