@@ -871,6 +871,13 @@
     padding:9px 8px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;
   }
   .selbtn.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .selbtn .selb-i{margin-right:3px}
+  /* 320px처럼 좁은 폰에서는 검색창 자리를 지키려고 글자 대신 ☑️만 */
+  @media (max-width:359px){
+    .selbtn{padding:9px 7px}
+    .selbtn .selb-i{margin-right:0}
+    .selbtn .selb-t{display:none}
+  }
   .selbar{background:var(--accent-soft);border:1px solid rgba(194,109,45,.35);border-radius:13px;padding:9px 10px}
   .selbar .sb-top{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--accent);min-width:0}
   .selbar .sb-top b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -954,7 +961,7 @@
       <option value="old">📅 오래된순</option>
       <option value="no">🔢 품번순</option>
     </select>
-    <button type="button" class="selbtn" id="btnSel" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택">☑️ 선택</button>
+    <button type="button" class="selbtn" id="btnSel" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택"><span class="selb-i">☑️</span><span class="selb-t">선택</span></button>
   </div>
 
   <div class="chiprow" id="dongRow" aria-label="수거동"></div>
