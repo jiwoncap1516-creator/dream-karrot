@@ -859,6 +859,47 @@
   .aigo{width:100%;margin-top:7px;border-radius:10px;padding:11px 6px;font-size:13px;font-weight:900;background:var(--accent);color:#fff}
   .aigo:disabled{opacity:.6}
   .aipanel .hint{margin:6px 0 0}
+
+  /* ══ v19 · 업로드 카드 ZIP · 상품관리 일괄 선택 · 썸네일 지연 로딩 ══ */
+  /* [⬇️ 전체 저장][⬇️ ZIP] / [📤 카톡 공유][⬜ 완료] — 320px에서도 글자가 잘리지 않는 2×2 */
+  .sacts{grid-template-columns:1fr 1fr}
+  .sacts .zip{border-color:var(--line2);background:var(--soft);color:var(--sub)}
+  .sacts .zip:active{background:var(--line2);color:#fff}
+  .card{position:relative}
+  .selbtn{
+    flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:11px;
+    padding:9px 8px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;
+  }
+  .selbtn.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .selbar{background:var(--accent-soft);border:1px solid rgba(194,109,45,.35);border-radius:13px;padding:9px 10px}
+  .selbar .sb-top{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--accent);min-width:0}
+  .selbar .sb-top b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .selbar .sb-top .sp{flex:1 1 auto}
+  .selbar .sb-x{
+    flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);
+    color:var(--sub);font-size:12px;font-weight:900;line-height:1;border:1px solid var(--line);
+  }
+  .selbar .sb-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:7px}
+  .selbar .sb-b{
+    min-width:0;border:1.5px solid var(--line);background:var(--card);border-radius:10px;
+    padding:10px 3px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;color:var(--sub);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .selbar .sb-b.ok{background:var(--green);border-color:var(--green);color:#fff}
+  .selbar .sb-b.del{background:var(--red);border-color:var(--red);color:#fff}
+  .selbar .sb-b:disabled{opacity:.45}
+  .selbar .sb-b:active{opacity:.85}
+  /* 카드 고르기 — 카드 전체를 눌러도 되고 왼쪽 위 동그라미로도 된다 */
+  .card.picked{outline:2px solid var(--accent);outline-offset:-2px}
+  .card .ck{
+    position:absolute;top:6px;left:6px;z-index:3;width:26px;height:26px;border-radius:50%;
+    background:rgba(255,255,255,.92);border:2px solid var(--line2);color:#fff;
+    font-size:14px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 5px rgba(0,0,0,.22);padding:0;
+  }
+  .card .ck.on{background:var(--accent);border-color:var(--accent)}
+  /* 고르는 중에는 카드 안의 삭제·판매완료 같은 버튼이 눌리지 않게 */
+  .card.selmode .chrow,.card.selmode .prow,.card.selmode .arow{pointer-events:none;opacity:.45}
 </style>
 </head>
 <body>
@@ -913,6 +954,7 @@
       <option value="old">📅 오래된순</option>
       <option value="no">🔢 품번순</option>
     </select>
+    <button type="button" class="selbtn" id="btnSel" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택">☑️ 선택</button>
   </div>
 
   <div class="chiprow" id="dongRow" aria-label="수거동"></div>
@@ -926,6 +968,18 @@
       <button type="button" data-f="packed">포장완료</button>
       <button type="button" data-f="pending">내리기 대기</button>
       <button type="button" data-f="done">거래완료</button>
+    </div>
+  </div>
+
+  <div class="selbar" id="selBar" hidden>
+    <div class="sb-top">
+      <span>☑️ 선택</span><b id="selCnt">0개</b><span class="sp"></span>
+      <button type="button" class="sb-x" id="btnSelOff" aria-label="선택 취소" title="선택 취소">✕</button>
+    </div>
+    <div class="sb-btns">
+      <button type="button" class="sb-b" id="btnSelAll">전체 선택</button>
+      <button type="button" class="sb-b del" id="btnSelDel">🗑 삭제</button>
+      <button type="button" class="sb-b ok" id="btnSelDone">✅ 완료 처리</button>
     </div>
   </div>
 
@@ -2265,6 +2319,57 @@
       Object.keys(DICT_V17[lg]).forEach(function (k) { DICT[lg][k] = DICT_V17[lg][k]; });
     });
   })();
+  /* v19 — 업로드 카드 ⬇️ ZIP · 상품관리 ☑️ 여러 개 선택(일괄 완료·삭제) */
+  var DICT_V19 = {
+    th: {
+      "⬇️ ZIP": "⬇️ ZIP",
+      "8컷을 ZIP 하나로 저장": "บันทึก 8 ภาพเป็น ZIP เดียว",
+      "ZIP 만드는 중…": "กำลังสร้าง ZIP…",
+      "{n}장 ZIP 저장 ({mb}MB) → 다운로드 폴더": "บันทึก {n} รูปเป็น ZIP ({mb}MB) → โฟลเดอร์ดาวน์โหลด",
+      "☑️ 선택": "☑️ เลือก",
+      "여러 개 선택": "เลือกหลายรายการ",
+      "선택 취소": "ยกเลิกการเลือก",
+      "{n}개 선택": "เลือก {n} รายการ",
+      "전체 선택": "เลือกทั้งหมด",
+      "전체 해제": "ยกเลิกทั้งหมด",
+      "🗑 삭제": "🗑 ลบ",
+      "✅ 완료 처리": "✅ ปิดการขาย",
+      "{no} 고르기": "เลือก {no}",
+      "처리할 상품을 눌러 고르세요": "แตะสินค้าที่จะจัดการ",
+      "먼저 상품을 골라 주세요": "เลือกสินค้าก่อน",
+      "{n}개 상품을 거래완료로 처리할까요?\n{a}": "ทำ {n} รายการเป็นปิดการขายไหม?\n{a}",
+      "{n}개 상품을 지울까요?\n되돌릴 수 없어요.\n{a}": "ลบ {n} รายการไหม?\nกู้คืนไม่ได้\n{a}",
+      "{n}개를 거래완료로 처리했어요": "ทำ {n} รายการเป็นปิดการขายแล้ว",
+      "{n}개를 지웠어요": "ลบ {n} รายการแล้ว"
+    },
+    en: {
+      "⬇️ ZIP": "⬇️ ZIP",
+      "8컷을 ZIP 하나로 저장": "Save the 8 cuts as one ZIP",
+      "ZIP 만드는 중…": "Making the ZIP…",
+      "{n}장 ZIP 저장 ({mb}MB) → 다운로드 폴더": "Saved {n} photos as ZIP ({mb}MB) → Downloads",
+      "☑️ 선택": "☑️ Select",
+      "여러 개 선택": "Select several",
+      "선택 취소": "Clear selection",
+      "{n}개 선택": "{n} selected",
+      "전체 선택": "Select all",
+      "전체 해제": "Clear all",
+      "🗑 삭제": "🗑 Delete",
+      "✅ 완료 처리": "✅ Mark sold",
+      "{no} 고르기": "Select {no}",
+      "처리할 상품을 눌러 고르세요": "Tap the items to handle",
+      "먼저 상품을 골라 주세요": "Select items first",
+      "{n}개 상품을 거래완료로 처리할까요?\n{a}": "Mark {n} items as sold?\n{a}",
+      "{n}개 상품을 지울까요?\n되돌릴 수 없어요.\n{a}": "Delete {n} items?\nThis cannot be undone.\n{a}",
+      "{n}개를 거래완료로 처리했어요": "{n} items marked as sold",
+      "{n}개를 지웠어요": "{n} items deleted"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V19).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V19[lg]).forEach(function (k) { DICT[lg][k] = DICT_V19[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -3089,16 +3194,19 @@
     return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
   }
 
-  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'new', share: 'wait', scope: 'cut' };
+  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'new', share: 'wait', scope: 'cut', sel: false };
+  var selPick = {};        /* {id:1} — ☑️ 여러 개 고르는 중인 상품 */
 
   /* 검색 — 품번·상품명·수거품번·멘트/내용·가격·상태까지 한 칸에서 */
   function statusWords(it) {
     var s = statusOf(it), w = [pillText(it)];
     if (s === 'on') w.push(T('판매중'));
     else if (s === 'none') w.push(T('미등록'));
-    else if (s === 'done') w.push(T('거래완료'));
-    else if (s === 'sold') w.push(T('판매완료'));
-    else if (s === 'pending') w.push(T('내리기 대기'));
+    else if (s === 'done' || s === 'sold') {
+      /* 판매완료 ↔ 거래완료 — 어느 쪽으로 쳐도 둘 다 찾는다(현장에서 말이 섞여 쓴다) */
+      w.push('판매완료', '거래완료', T('판매완료'), T('거래완료'));
+    }
+    else if (s === 'pending') w.push(T('내리기 대기'), '내리기 대기', '정리 대기');
     w.push(it.packed ? T('포장완료') : T('미포장'));
     if (it.k) w.push(T('당근'));
     if (it.b) w.push(T('번장'));
@@ -3135,6 +3243,18 @@
     var s = statusOf(it);
     var el = h('article', 'card st-' + s);
     el.dataset.id = it.id;
+    if (state.sel) {
+      /* ☑️ 여러 개 고르는 중 — 카드 왼쪽 위 동그라미(카드 아무 곳이나 눌러도 된다) */
+      var on = !!selPick[it.id];
+      el.classList.add('selmode');
+      el.classList.toggle('picked', on);
+      var ckb = h('button', 'ck' + (on ? ' on' : ''), on ? '✓' : '');
+      ckb.type = 'button';
+      ckb.setAttribute('aria-label', T('{no} 고르기', { no: it.no || '' }));
+      ckb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      ckb.addEventListener('click', function (e) { e.stopPropagation(); selToggle(it.id); });
+      el.appendChild(ckb);
+    }
 
     /* 사진 + 품번 + 이름 + 가격 */
     var head = h('div', 'c-head');
@@ -3144,6 +3264,8 @@
     if (it.photoKey || it.thumb) {
       var im = h('img');
       im.alt = '';
+      im.loading = 'lazy';            /* 상품이 많이 쌓여도 사진은 보이는 만큼만 읽는다 */
+      im.decoding = 'async';
       setPhoto(im, it.photoKey, it.thumb);
       thumb.appendChild(im);
       thumb.addEventListener('click', function () { openDetail(it); });
@@ -3231,6 +3353,8 @@
     if (it.packKey || it.packThumb) {
       var pim = h('img');
       pim.alt = '포장·수거 사진';
+      pim.loading = 'lazy';
+      pim.decoding = 'async';
       setPhoto(pim, it.packKey, it.packThumb);
       ph.appendChild(pim);
       ph.setAttribute('aria-label', '포장·수거 사진 크게 보기');
@@ -3299,6 +3423,7 @@
     }
     el.appendChild(arow2);
     el.addEventListener('click', function (e) {
+      if (state.sel) { e.preventDefault(); selToggle(it.id); return; }   /* 고르는 중에는 카드 전체가 체크 */
       var tgt = e.target;
       if (tgt && tgt.closest && tgt.closest('button,input,select,textarea,a,label')) return;
       openDetail(it);
@@ -3348,8 +3473,120 @@
     toast('삭제했어요');
   }
 
+  /* ══════════════════ ☑️ 여러 개 선택 → 한 번에 처리 ══════════════════ */
+  function selMode(on) {
+    state.sel = !!on;
+    selPick = {};
+    render();
+    if (state.sel) toast('처리할 상품을 눌러 고르세요');
+  }
+  function selToggle(id) {
+    if (selPick[id]) delete selPick[id];
+    else selPick[id] = 1;
+    var el = document.querySelector('#list .card[data-id="' + id + '"]');
+    if (el) {
+      var on = !!selPick[id];
+      el.classList.toggle('picked', on);
+      var ck = el.querySelector('.ck');
+      if (ck) { ck.classList.toggle('on', on); ck.textContent = on ? '✓' : ''; ck.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }
+    lastRenderSig = '';        /* 고른 카드가 바뀌었으니 다음 render()는 다시 그린다 */
+    paintSelBar();
+  }
+  function selRows() {
+    return items.filter(function (x) { return !!selPick[x.id]; });
+  }
+  function selLabel(rows) {
+    var nos = rows.map(function (x) { return noLabel(x.no) || '-'; });
+    return nos.slice(0, 6).join(', ') + (nos.length > 6 ? ' …' : '');
+  }
+  function selAll() {
+    var rows = sortedItems().filter(match);
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!selPick[x.id]; });
+    selPick = {};
+    if (!allOn) rows.forEach(function (x) { selPick[x.id] = 1; });
+    lastRenderSig = '';
+    render();
+  }
+  /* 한 번에 거래완료 — 지우지 않아 되돌리기(↩️)가 언제나 된다 */
+  function selDone() {
+    var rows = selRows();
+    if (!rows.length) { toast('먼저 상품을 골라 주세요'); return; }
+    if (!confirm(T('{n}개 상품을 거래완료로 처리할까요?\n{a}', { n: rows.length, a: selLabel(rows) }))) return;
+    var now = Date.now();
+    rows.forEach(function (x) {
+      if (x.pend) x[x.pend] = false;
+      x.pend = null;
+      x.done = true;
+      x.updatedAt = now;
+    });
+    saveItems();
+    var n = rows.length;
+    state.sel = false; selPick = {};
+    lastRenderSig = '';
+    render();
+    toast('{n}개를 거래완료로 처리했어요', { n: n });
+  }
+  /* 한 번에 삭제 — 되돌릴 수 없으니 몇 개인지·어느 품번인지 보여 주고 한 번 더 묻는다 */
+  function selDelete() {
+    var rows = selRows();
+    if (!rows.length) { toast('먼저 상품을 골라 주세요'); return; }
+    if (!confirm(T('{n}개 상품을 지울까요?\n되돌릴 수 없어요.\n{a}', { n: rows.length, a: selLabel(rows) }))) return;
+    var ids = {};
+    rows.forEach(function (it) {
+      ids[it.id] = 1;
+      if (it.photoKey) idbDel(it.photoKey);
+      if (it.packKey) idbDel(it.packKey);
+    });
+    items = items.filter(function (x) { return !ids[x.id]; });
+    saveItems();
+    var n = rows.length;
+    state.sel = false; selPick = {};
+    lastRenderSig = '';
+    render();
+    toast('{n}개를 지웠어요', { n: n });
+  }
+
   /* ══════════════════ 1번 탭 렌더 ══════════════════ */
+  /* 다시 그릴 필요가 있는지 — 상품·필터·검색어·정렬·언어·고른 카드가 그대로면 DOM을 건드리지 않는다
+     (실시간 저장소 알림이 잦아도 스크롤·화면이 튀지 않고, 상품이 많아도 다시 그리는 비용이 없다) */
+  var lastRenderSig = '';
+  function renderSig() {
+    var parts = [state.filter, state.dong, state.q, state.sort, state.sel ? 1 : 0, curLang,
+      Object.keys(selPick).sort().join(',')];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      parts.push([it.id, it.no, it.collect, it.name, it.price, it.note, it.desc, it.k ? 1 : 0, it.b ? 1 : 0,
+        it.pend || '', it.done ? 1 : 0, it.soldOn || '', it.packed ? 1 : 0, it.packDate || '',
+        it.createdAt || 0, it.updatedAt || 0,
+        (it.thumb || '').length, (it.packThumb || '').length].join('\u0001'));
+    }
+    return parts.join('\u0002');
+  }
+  /* ☑️ 선택 바 글씨·버튼 상태 */
+  function paintSelBar() {
+    var n = Object.keys(selPick).length;
+    var on = !!state.sel;
+    var b = $('btnSel');
+    if (b) {
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.title = on ? T('선택 취소') : T('여러 개 선택');
+    }
+    var bar = $('selBar');
+    if (bar) bar.hidden = !on;
+    if (!on) return;
+    $('selCnt').textContent = T('{n}개 선택', { n: n });
+    var rows = sortedItems().filter(match);
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!selPick[x.id]; });
+    $('btnSelAll').textContent = allOn ? T('전체 해제') : T('전체 선택');
+    $('btnSelDone').disabled = !n;
+    $('btnSelDel').disabled = !n;
+  }
   function render() {
+    var sig = renderSig();
+    if (sig === lastRenderSig) { paintSelBar(); return; }
+    lastRenderSig = sig;
     var all = items;
     var both = all.filter(function (x) { return x.k && x.b && !x.done; }).length;
     var unpacked = all.filter(function (x) { return !x.packed && statusOf(x) !== 'done'; }).length;
@@ -3412,6 +3649,7 @@
       rows.forEach(function (it) { list.appendChild(card(it)); });
     }
 
+    paintSelBar();
     renderBunjang();
 
     /* 탭 배지 */
@@ -6439,6 +6677,8 @@
       b.setAttribute('aria-label', T('{no} 사진 {i} 크게 보기', { no: x.no || '', i: i + 1 }));
       var im = document.createElement('img');
       im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
       im.src = src;
       b.appendChild(im);
       b.addEventListener('click', function () { shareZoom(x, i); });
@@ -6503,11 +6743,17 @@
     sh.type = 'button';
     sh.title = T('저장 범위의 사진을 모두 카톡 등으로 공유');
     sh.addEventListener('click', function () { shareSend(x, sh); });
+    /* ⬇️ ZIP — 8컷을 파일 하나로. 폰이 여러 장 다운로드를 막아도 한 번에 받는다 */
+    var zp = h('button', 'sact zip', T('⬇️ ZIP'));
+    zp.type = 'button';
+    zp.title = T('8컷을 ZIP 하나로 저장');
+    zp.setAttribute('aria-label', T('⬇️ ZIP'));
+    zp.addEventListener('click', function () { shareSaveZip(x, zp); });
     var ok = h('button', 'sact ok' + (x.done ? ' on' : ''), x.done ? '✅ 완료' : '⬜ 완료');
     ok.type = 'button';
     ok.setAttribute('aria-pressed', x.done ? 'true' : 'false');
     ok.addEventListener('click', function () { shareToggleDone(x); });
-    acts.append(sv, sh, ok);
+    acts.append(sv, zp, sh, ok);
     el.appendChild(acts);
 
     /* 📋 제목만 / 📋 내용(가단·총장·멘트)만 — 가장 크게 */
@@ -6974,6 +7220,49 @@
       shareSaveBegin(x, btn, r);
     }, function () {
       if (btn) btn.disabled = false;
+      toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
+    });
+  }
+  /* ⬇️ ZIP — 저장 범위의 사진을 파일 하나로 묶어 한 번에 내려받는다.
+     크롬·삼성 인터넷·아이폰 모두 '여러 파일 다운로드 금지'를 피해 가는 가장 확실한 길이다. */
+  var shareZipBusy = {};
+  function shareZipPaint(x, btn, busy) {
+    shareZipBusy[x.id] = !!busy;
+    var b = btn || document.querySelector('#shList .scard[data-id="' + x.id + '"] .sacts .zip');
+    if (!b) return;
+    b.disabled = !!busy;
+    b.textContent = busy ? T('ZIP 만드는 중…') : T('⬇️ ZIP');
+  }
+  function shareSaveZip(x, btn) {
+    if (shareZipBusy[x.id]) return;
+    function go(rows) {
+      var pick = shareScopeRows(rows || []);
+      if (!pick.length) { shareZipPaint(x, btn, false); toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
+      var names = shareNamesFor(x.no, pick);
+      var files = [];
+      for (var i = 0; i < pick.length; i++) {
+        var bytes = dataUrlBytes(pick[i].d);
+        if (!bytes.length) continue;
+        files.push({ name: (names[i] || ('photo_' + (i + 1))) + '.jpg', bytes: bytes });
+      }
+      if (!files.length) { shareZipPaint(x, btn, false); toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요'); return; }
+      try {
+        var url = URL.createObjectURL(buildZip(files));
+        triggerDownload(url, String(x.no || 'photo') + '_karrot_' + files.length + 'cuts.zip');
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 90000);
+        var total = files.reduce(function (s, f) { return s + f.bytes.length; }, 0);
+        toast('{n}장 ZIP 저장 ({mb}MB) → 다운로드 폴더', { n: files.length, mb: (total / 1048576).toFixed(1) });
+      } catch (e) {
+        toast('ZIP 저장이 막혔어요. 한 장씩 저장을 써 주세요');
+      }
+      shareZipPaint(x, btn, false);
+    }
+    var rows = share.rows[x.id];
+    shareZipPaint(x, btn, true);
+    if (rows) { go(rows); return; }
+    toast('사진 불러오는 중…');
+    shareRows(x).then(function (r) { go(r); }, function () {
+      shareZipPaint(x, btn, false);
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
     });
   }
@@ -7613,7 +7902,14 @@
     });
 
     var q = $('q');
-    q.addEventListener('input', function () { state.q = q.value; paintQClear(); render(); });
+    /* 치는 동안 매 글자마다 카드 수십 장을 다시 그리지 않도록 살짝 묶어서(110ms) 그린다 */
+    var qTimer = null;
+    q.addEventListener('input', function () {
+      state.q = q.value;
+      paintQClear();
+      clearTimeout(qTimer);
+      qTimer = setTimeout(function () { qTimer = null; render(); }, 110);
+    });
     /* ✕ 검색어 지우기 */
     function paintQClear() { var b = $('qClear'); if (b) b.hidden = !q.value; }
     paintQClear();
@@ -7629,6 +7925,13 @@
         render();
       });
     }
+
+    /* ☑️ 여러 개 선택 → 한 번에 거래완료·삭제 */
+    if ($('btnSel')) $('btnSel').addEventListener('click', function () { selMode(!state.sel); });
+    if ($('btnSelOff')) $('btnSelOff').addEventListener('click', function () { selMode(false); });
+    if ($('btnSelAll')) $('btnSelAll').addEventListener('click', selAll);
+    if ($('btnSelDone')) $('btnSelDone').addEventListener('click', selDone);
+    if ($('btnSelDel')) $('btnSelDel').addEventListener('click', selDelete);
 
     $('btnNew').addEventListener('click', function () { openStudio(null); });
     $('shToCapture').addEventListener('click', function () { openStudio(null); });
