@@ -4,11 +4,12 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v10';
+const CACHE = 'dream-karrot-v11';   /* v11: 📲 아이폰 홈 화면 추가 안내 배너 · apple-touch-icon 180 */
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icon-180.png',
   './icon-192.png',
   './icon-512.png'
 ];

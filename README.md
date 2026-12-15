@@ -222,3 +222,11 @@ AI 컷은 `i:-1` 로 저장해 늘 맨 앞(첫 장면)에 오게 하고, 그다�
 `index.html` 안 `FB_CONF`: projectId `dream-karrot-shop`, authDomain `dream-karrot-shop.firebaseapp.com`,
 appId `1:388518468471:web:f8d5f901ca38d6f3369f72`. 이 값들은 공개되어도 되는 식별자이고,
 실제 접근은 Firestore 보안 규칙(`/shops/**`만 익명 로그인 허용)으로 막습니다.
+
+## 📲 아이폰 홈 화면에 추가 안내 (2026-12-15)
+- 아이폰·아이패드 일반 브라우저로 열었을 때만 화면 아래(하단 탭 바로 위)에
+  `📲 홈 화면에 추가 — ① 아래 공유(□↑) 누르기 → ② '홈 화면에 추가' 선택` 카드가 뜹니다.
+- 카톡·페북·인스타·라인 안에서 열면 `먼저 'Safari로 열기'를 눌러 주세요`로 바뀝니다. 문구는 앱 언어(한국어 · ไทย · English)를 따릅니다.
+- 이미 홈 화면 앱으로 열었거나(`navigator.standalone` · `display-mode: standalone`), ✕로 닫은 기기에서는 다시 뜨지 않습니다.
+- 애플 규격 아이콘 `icon-180.png`(180×180) 추가 · 서비스 워커 캐시 `dream-karrot-v11`.
+- 배너 글자는 앱의 자동 번역 대상에서 뺐습니다(`data-no-i18n`).
