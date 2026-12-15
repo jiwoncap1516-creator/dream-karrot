@@ -6581,6 +6581,7 @@
      연속으로 부르면 창이 겹치고 1장만 받아진다. 그래서 그 둘에서만 한 번 누를 때 한 장씩(1/6 → 2/6 …)
      확실히 저장하고, 안드로이드 크롬·PC는 한 번에 전부(650ms 간격) 받는다. */
   var shareSave = {};                       /* {id: {list, names, i}} — 한 장씩 저장 중인 카드 */
+  var shareSaveChain = {};                  /* {id: true} — 크롬·PC에서 연속 저장 중인 카드(두 번 눌러 겹치지 않게) */
   /* 한 장씩 저장해야 하는 폰인가 — 삼성 인터넷 · iOS(사파리/크롬)만 true. 안드로이드 크롬은 false */
   function shareOneByOne() {
     try {
@@ -6601,7 +6602,7 @@
     if (!b) return;
     var ss = shareSave[x.id];
     b.classList.toggle('next', !!ss);
-    b.disabled = false;
+    b.disabled = !!shareSaveChain[x.id];           /* 연속 저장 중에는 잠금 */
     var lab, tip;
     if (ss) {
       var n = Math.min(ss.i + 1, ss.list.length);
@@ -6650,9 +6651,14 @@
       return;
     }
     if (btn) btn.disabled = true;                /* 안드로이드 크롬·PC — 650ms 간격으로 전부 */
-    shareDownloadAll(list, names, function () { if (btn) btn.disabled = false; });
+    shareSaveChain[x.id] = true;
+    shareDownloadAll(list, names, function () {
+      delete shareSaveChain[x.id];
+      shareSavePaint(x, btn);
+    });
   }
   function shareSaveAll(x, btn) {
+    if (shareSaveChain[x.id]) return;                          /* 연속 저장 중 */
     if (shareSave[x.id]) { shareSaveStep(x, btn); return; }    /* 한 장씩 저장 중 — 다음 장 */
     var rows = share.rows[x.id];
     if (rows) { shareSaveBegin(x, btn, rows); return; }
