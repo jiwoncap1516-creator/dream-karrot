@@ -6588,10 +6588,10 @@
     }
     return null;
   }
-  /* 실제로 쓸 값 — 카드에 없으면 상품관리(같은 품번)에서 가져온다 */
+  /* 실제로 쓸 값 — 카드에 그 칸이 없을 때만 상품관리(같은 품번)에서 가져온다 */
   function shareItem(x) { return itemByNo(x.no) || {}; }
   /* 카드에 그 칸이 이미 있으면 카드 값이 정답이다 — 일부러 비운 칸은 '비었음'으로 본다.
-     (상품관리 값으로 되살리면, 지운 가격·멘트가 옛 값으로 다시 들어가고 ⛔ 안내도 안 뜼다) */
+     (상품관리 값으로 되살리면, 지운 가격·멘트가 옛 값으로 다시 들어가고 ⛔ 안내도 안 뜨다) */
   function shareOwn(x, k) { return Object.prototype.hasOwnProperty.call(x, k) && x[k] !== undefined && x[k] !== null; }
   function sharePriceOf(x) { return shareOwn(x, 'price') ? (x.price || 0) : (shareItem(x).price || 0); }
   function shareNameOf(x) { return String(shareOwn(x, 'name') ? (x.name || '') : (shareItem(x).name || '')).trim(); }
