@@ -2218,7 +2218,10 @@
       "등록": "ลง",
       "수정": "แก้",
       "판매완료": "ขายแล้ว",
-      "원본 2": "ต้นฉบับ 2", "원본 3": "ต้นฉบับ 3", "원본 4": "ต้นฉบับ 4", "원본 5": "ต้นฉบับ 5", "원본 6": "ต้นฉบับ 6"
+      "원본 2": "ต้นฉบับ 2", "원본 3": "ต้นฉบับ 3", "원본 4": "ต้นฉบับ 4", "원본 5": "ต้นฉบับ 5", "원본 6": "ต้นฉบับ 6",
+      "디테일 1": "รายละเอียด 1", "디테일 2": "รายละเอียด 2", "디테일 3": "รายละเอียด 3",
+      "디테일 4": "รายละเอียด 4", "디테일 5": "รายละเอียด 5", "디테일 6": "รายละเอียด 6",
+      "디테일 7": "รายละเอียด 7", "디테일 8": "รายละเอียด 8", "디테일 9": "รายละเอียด 9"
     },
     en: {
       "AI 분석 · 저장": "AI analyse · save",
@@ -2250,7 +2253,10 @@
       "등록": "added",
       "수정": "edited",
       "판매완료": "Sold",
-      "원본 2": "Original 2", "원본 3": "Original 3", "원본 4": "Original 4", "원본 5": "Original 5", "원본 6": "Original 6"
+      "원본 2": "Original 2", "원본 3": "Original 3", "원본 4": "Original 4", "원본 5": "Original 5", "원본 6": "Original 6",
+      "디테일 1": "Detail 1", "디테일 2": "Detail 2", "디테일 3": "Detail 3",
+      "디테일 4": "Detail 4", "디테일 5": "Detail 5", "디테일 6": "Detail 6",
+      "디테일 7": "Detail 7", "디테일 8": "Detail 8", "디테일 9": "Detail 9"
     }
   };
   (function () {
@@ -6375,6 +6381,7 @@
       else if (numeric === 'num') this.value = raw.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
       else this.value = raw.slice(0, 120);            /* 상품명·멘트는 글자 그대로 */
       put(key === 'price' ? parsePrice(this.value) : this.value.trim());
+      shareSneedPaint(x);          /* 치는 동안에도 ⛔ 안내가 바로 따라온다 */
     });
     inp.addEventListener('change', function () {
       var card = f.closest('.scard');
@@ -6386,7 +6393,6 @@
       timer = setTimeout(function () {
         shareEditSave(x, patch).then(function () {
           if (note) { note.className = 'seditnote'; note.textContent = T('저장됨 ✓'); }
-          toast('{no} 저장됨 ✓', { no: noLabel(x.no) || '' });
           share.sig = '';                 /* 필수값 안내(⛔) 다시 계산 */
           renderShare(true);
         }, function () {
@@ -6472,6 +6478,14 @@
     ed2.appendChild(shareField(x, 'name', T('상품명'), 'text'));
     ed2.appendChild(shareField(x, 'note', T('멘트'), 'text'));
     el.appendChild(ed2);
+    /* 방금 ⛔로 짚은 칸은 다시 그려진 카드에서도 빨갛게 */
+    var bp = blockPaint[x.id];
+    if (bp && (Date.now() - bp.at) < 2800) {
+      Array.prototype.forEach.call(el.querySelectorAll('.sedit .f'), function (f) {
+        var inp = f.querySelector('input[data-k]');
+        if (inp && bp.keys.indexOf(inp.getAttribute('data-k')) >= 0) f.classList.add('need');
+      });
+    }
     /* 오픈마켓에 올리기 전 꼭 있어야 하는 값 — 비어 있으면 빨갛게 짚어 준다 */
     var miss = shareMissing(x);
     if (miss.length) {
@@ -6576,12 +6590,15 @@
   }
   /* 실제로 쓸 값 — 카드에 없으면 상품관리(같은 품번)에서 가져온다 */
   function shareItem(x) { return itemByNo(x.no) || {}; }
-  function sharePriceOf(x) { return x.price || shareItem(x).price || 0; }
-  function shareNameOf(x) { return String(x.name || shareItem(x).name || '').trim(); }
-  function shareBodyOf(x) { return String(x.desc || shareItem(x).desc || '').trim(); }
-  function shareNoteOf(x) { return String(x.note || shareItem(x).note || '').trim(); }
-  function shareChestOf(x) { var v = x.chest; return numOk(v) ? v : shareItem(x).chest; }
-  function shareLenOf(x) { var v = x.len; return numOk(v) ? v : shareItem(x).len; }
+  /* 카드에 그 칸이 이미 있으면 카드 값이 정답이다 — 일부러 비운 칸은 '비었음'으로 본다.
+     (상품관리 값으로 되살리면, 지운 가격·멘트가 옛 값으로 다시 들어가고 ⛔ 안내도 안 뜼다) */
+  function shareOwn(x, k) { return Object.prototype.hasOwnProperty.call(x, k) && x[k] !== undefined && x[k] !== null; }
+  function sharePriceOf(x) { return shareOwn(x, 'price') ? (x.price || 0) : (shareItem(x).price || 0); }
+  function shareNameOf(x) { return String(shareOwn(x, 'name') ? (x.name || '') : (shareItem(x).name || '')).trim(); }
+  function shareBodyOf(x) { return String(shareOwn(x, 'desc') ? (x.desc || '') : (shareItem(x).desc || '')).trim(); }
+  function shareNoteOf(x) { return String(shareOwn(x, 'note') ? (x.note || '') : (shareItem(x).note || '')).trim(); }
+  function shareChestOf(x) { return shareOwn(x, 'chest') ? (numOk(x.chest) ? x.chest : '') : shareItem(x).chest; }
+  function shareLenOf(x) { return shareOwn(x, 'len') ? (numOk(x.len) ? x.len : '') : shareItem(x).len; }
   function shareTitle(x) {
     return '[' + (noLabel(x.no) || 'No.') + '] ' + (shareNameOf(x) || T('빈티지 의류'));
   }
@@ -6618,16 +6635,36 @@
     if (!shareNameOf(x)) miss.push({ k: 'name', t: '상품명' });   /* 마지막은 받침 있는 말로 (…상품명을) */
     return miss;
   }
+  /* 카드의 ⛔ 안내를 지금 값으로 다시 칠한다 (비었으면 띄우고, 다 채우면 지운다) */
+  function shareSneedPaint(x) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    if (!card) return;
+    var miss = shareMissing(x);
+    var el = card.querySelector('.sneed');
+    if (!miss.length) { if (el) el.remove(); return; }
+    var txt = '⛔ ' + miss.map(function (m) { return T(m.t); }).join(' · ') + ' ' + T('채워야 올릴 수 있어요');
+    if (!el) {
+      el = h('div', 'sneed');
+      var anchor = card.querySelector('.seditnote');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor);
+      else card.appendChild(el);
+    }
+    el.textContent = txt;
+  }
   /* 받침에 맞춰 을/를 (한국어만) — 다른 언어는 두 열쇠가 같은 문장으로 번역된다 */
   function josaEul(word) {
     var s = String(word || ''), c = s.charCodeAt(s.length - 1);
     if (isNaN(c) || c < 0xAC00 || c > 0xD7A3) return '를';
     return ((c - 0xAC00) % 28) ? '을' : '를';
   }
+  /* 카드가 다시 그려져도 빨간 강조가 살아 있게 — 방금 짚은 칸을 2.8초 동안 기억한다
+     (칸을 고치면 그 순간 저장·공용 저장소 반영으로 카드가 다시 그려져 강조가 지워지곤 했다) */
+  var blockPaint = {};
   function shareNeedPaint(x, miss) {
     var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
-    if (!card) return;
     var keys = miss.map(function (m) { return m.k; });
+    blockPaint[x.id] = { keys: keys, at: Date.now() };
+    if (!card) return;
     var first = null;
     Array.prototype.forEach.call(card.querySelectorAll('.sedit .f'), function (f) {
       var inp = f.querySelector('input[data-k]');
