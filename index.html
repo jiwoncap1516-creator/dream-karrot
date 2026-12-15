@@ -357,7 +357,7 @@
   .shot.cam .sub{color:var(--accent);opacity:.85}
   .shot.album{border-style:dashed;border-color:var(--line2)}
   .shot input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:60px;cursor:pointer;border:0;margin:0;padding:0}
-  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+  .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
   .pgrid:empty{display:none}
   .pcell{position:relative;border-radius:10px;overflow:hidden;background:var(--soft);aspect-ratio:1/1}
   .pcell img{width:100%;height:100%;object-fit:cover;display:block}
@@ -906,7 +906,293 @@
   }
   .card .ck.on{background:var(--accent);border-color:var(--accent)}
   /* 고르는 중에는 카드 안의 삭제·판매완료 같은 버튼이 눌리지 않게 */
-  .card.selmode .chrow,.card.selmode .prow,.card.selmode .arow{pointer-events:none;opacity:.45}
+  .card.selmode .chrow,.card.selmode .prow,.card.selmode .arow,
+  .card.selmode .pkrow,.card.selmode .invrow,.card.selmode .svrow{pointer-events:none;opacity:.45}
+
+  /* ══════════ v20 · 3탭 전면 개편 ══════════ */
+  /* 1면 — AI 아래 작은 분할 버튼 · 누끼 스위치 */
+  .splitmini{
+    display:block;width:100%;margin-top:7px;border:1.5px dashed var(--accent);
+    background:transparent;color:var(--accent);border-radius:11px;padding:11px 8px;
+    font-size:13px;font-weight:900;letter-spacing:-.3px;
+  }
+  .splitmini:active{background:var(--accent-soft)}
+  .splitmini:disabled{opacity:.5}
+
+  /* 🤖 피클 버튼 (2면 번장 피클 업로드 · 3면 번장 피클 판매완료) */
+  .pickle{
+    min-width:0;border:1.5px solid var(--bunjang);background:rgba(202,138,4,.10);color:var(--bunjang);
+    border-radius:11px;padding:11px 8px;font-size:12.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pickle:active{background:rgba(202,138,4,.22)}
+  .big-pickle{display:block;width:100%;font-size:13.5px;padding:12px 8px}
+  .sb-btns.sb4{grid-template-columns:1fr 1fr}
+  .sb-b.pk{background:var(--bunjang);border-color:var(--bunjang);color:#fff}
+  /* 320px — 선택 바 글씨를 줄이고 '번장'을 접어 '🤖 피클 업로드'로 */
+  @media (max-width:359px){
+    .selbar .sb-btns{gap:5px}
+    .selbar .sb-b{font-size:10.5px;padding:10px 2px}
+    .selbar .sb-bj{display:none}
+  }
+
+  /* 2면 업로드 카드 — 체크 · 1줄(품번·제목·가격) · 2줄(가단·총장·가격) */
+  .scard .stop{gap:5px}
+  .ckc{
+    flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);
+    background:var(--card);color:#fff;font-size:13px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .ckc.on{background:var(--accent);border-color:var(--accent)}
+  .scard .sno{font-size:15px}
+  .sbadge.bjq{background:var(--amber-soft);color:var(--amber)}
+  .stm{margin-left:auto;font-size:10px;color:var(--dim);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+  .sline1{display:grid;grid-template-columns:.62fr 1.5fr .95fr;gap:5px;margin-top:8px}
+  .sline2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:5px}
+  .sline1 .f,.sline2 .f{
+    display:flex;align-items:center;gap:4px;background:var(--input);
+    border:1.5px solid var(--line);border-radius:9px;padding:0 7px;min-width:0;
+  }
+  .sline1 .f:focus-within,.sline2 .f:focus-within{border-color:var(--accent);background:var(--card)}
+  .sline1 .f input,.sline2 .f input{
+    flex:1 1 auto;min-width:0;width:100%;border:0;background:none;padding:9px 0;
+    font-size:13.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+  }
+  .sline1 .f.no input{text-align:left;font-size:14px;letter-spacing:-.2px}
+  .sline1 .f.title input{text-align:left;font-size:13px}
+  .sline1 .f input:focus,.sline2 .f input:focus{outline:none}
+  .sline1 .f input::placeholder,.sline2 .f input::placeholder{font-size:11.5px;font-weight:600;color:var(--dim)}
+  .sline1 .f b,.sline2 .f b{flex:none;font-size:10px;font-weight:800;color:var(--dim);white-space:nowrap}
+  .sline2 .f.ro i{
+    margin-left:auto;font-style:normal;font-size:12.5px;font-weight:900;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .f.need{border-color:var(--red) !important;background:var(--red-soft) !important;animation:sneed .45s ease-in-out 2}
+  .sth.add{
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;
+    color:var(--accent);border:1.5px dashed var(--accent);background:var(--accent-soft);
+  }
+  .scopy2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .scopy2 button{
+    min-width:0;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:10px;padding:11px 5px;font-size:12.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .scopy2 button:active{background:var(--accent);color:#fff}
+  /* 상품설명 접기 */
+  .sdesc{margin-top:7px;border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
+  .sd-bar{display:flex;align-items:center;gap:5px;padding:7px 8px;background:var(--input);min-width:0}
+  .sd-tog{
+    flex:none;border:1.5px solid var(--line2);border-radius:8px;padding:6px 9px;
+    font-size:11px;font-weight:900;color:var(--sub);white-space:nowrap;
+  }
+  .sd-tog.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .sd-ai{
+    flex:1 1 auto;min-width:0;border:1.5px dashed var(--accent);border-radius:8px;padding:6px 8px;
+    font-size:11px;font-weight:900;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sd-ai:disabled{opacity:.55}
+  .sd-body{padding:7px 8px}
+  .sd-body textarea{
+    width:100%;min-height:76px;border:1.5px solid var(--line);border-radius:9px;background:var(--input);
+    padding:8px;font-size:12.5px;line-height:1.45;resize:vertical;
+  }
+  .sd-body textarea:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .sd-empty{font-size:11px;color:var(--dim);line-height:1.45}
+  .sbot{display:grid;grid-template-columns:1.45fr .9fr;gap:6px;margin-top:7px}
+  .sbot .sact{min-width:0}
+
+  /* 3면 출고 · 송장 */
+  .pkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;margin-top:7px;align-items:center}
+  .pkrow input.pk-in{
+    grid-column:1 / -1;min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
+    border-radius:9px;padding:10px 9px;font-size:13px;font-weight:800;
+  }
+  .pkrow input.pk-dt{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
+    border-radius:9px;padding:9px 6px;font-size:11.5px;font-weight:700;-webkit-appearance:none;appearance:none;
+  }
+  .pkrow input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .pk-go{
+    flex:none;border:1.5px solid var(--green);background:var(--green-soft);color:var(--green);
+    border-radius:9px;padding:9px 11px;font-size:12px;font-weight:900;white-space:nowrap;
+  }
+  .pk-go.on{background:var(--green);color:#fff}
+  .invrow{display:flex;gap:5px;align-items:center;margin-top:5px;flex-wrap:wrap}
+  .invrow input{
+    flex:1 1 120px;min-width:0;border:1.5px solid var(--line);background:var(--input);
+    border-radius:9px;padding:9px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .invrow input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .invrow button{
+    flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:9px;padding:9px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;
+  }
+  .invrow button:active{background:var(--accent-soft)}
+  .svrow{display:grid;grid-template-columns:1fr 1.25fr;gap:5px;margin-top:5px}
+  .svrow .pickle{padding:10px 6px;font-size:11.5px}
+  .exports{margin:0}
+  .svrow .sact,.sbot .sact{
+    min-width:0;border:1.5px solid var(--line);background:var(--input);color:var(--sub);
+    border-radius:10px;padding:10px 5px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .svrow .sact:active,.sbot .sact:active{opacity:.85}
+  .sbot .sact.ok.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .scard .stop{flex-wrap:wrap}
+  .scard.picked{outline:2px solid var(--accent);outline-offset:-2px}
+
+  /* ══════════ v21 · 2면 오늘 올린 것 모두 선택 ══════════ */
+  .daybtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;
+    border:1.5px dashed var(--accent);background:var(--accent-soft);color:var(--accent);
+    border-radius:11px;padding:10px 8px;font-size:12.5px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;
+  }
+  .daybtn .dtx{overflow:hidden;text-overflow:ellipsis}
+  .daybtn b{
+    flex:none;font-size:10.5px;font-weight:900;background:rgba(0,0,0,.08);
+    border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums;
+  }
+  .daybtn.on{background:var(--accent);border-style:solid;color:#fff}
+  .daybtn.on b{background:rgba(255,255,255,.28)}
+  .daybtn:active{opacity:.88}
+
+  /* ══════════ v21 · 3면 출고 중심 (수거번호·날짜·캡처) ══════════ */
+  /* 상단 관리 바 — 모두 선택 · 번장 피클 내리기 · DB 삭제 */
+  .kbar{display:grid;grid-template-columns:1fr 1.42fr .92fr;gap:6px;min-width:0}
+  .kbar-b{
+    display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
+    border:1.5px solid var(--line);background:var(--card);border-radius:11px;
+    padding:11px 4px;font-size:11.5px;font-weight:900;letter-spacing:-.4px;color:var(--sub);
+    white-space:nowrap;overflow:hidden;
+  }
+  .kbar-b .kb-i{flex:none;font-size:12.5px;line-height:1}
+  .kbar-b .kb-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .kbar-b:active{opacity:.85}
+  .kbar-b.sel.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kbar-b.pk{background:rgba(202,138,4,.10);border-color:var(--bunjang);color:var(--bunjang)}
+  .kbar-b.del{background:var(--red-soft);border-color:rgba(185,28,28,.30);color:var(--red)}
+  .kbar-b .kb-n{
+    flex:none;font-style:normal;min-width:15px;line-height:15px;padding:0 4px;border-radius:999px;
+    background:var(--bunjang);color:#fff;font-size:9.5px;font-weight:900;text-align:center;
+  }
+  /* 320px처럼 좁은 폰 — '번장'을 접어 '🤖 피클 내리기'로 */
+  @media (max-width:359px){
+    .kbar{gap:5px}
+    .kbar-b{padding:10px 3px;font-size:10.5px;gap:3px}
+    .kbar-b .kb-bj{display:none}
+  }
+  /* 송장 엑셀 — 보조 도구(작게) */
+  .kexcel{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .kexcel button{
+    min-width:0;border:1.5px solid var(--line);background:var(--card);color:var(--sub);
+    border-radius:10px;padding:8px 4px;font-size:11.5px;font-weight:800;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kexcel button:active{background:var(--soft)}
+
+  /* 카드 — 사진 바로 옆에 수거번호 · 수거 날짜 · 📷 캡처 */
+  .kcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;position:relative}
+  .kcard.st-pending{border-color:rgba(180,83,9,.45);box-shadow:0 0 0 2px rgba(180,83,9,.06)}
+  .kcard.st-done{opacity:.72}
+  .kcard.picked{outline:2px solid var(--accent);outline-offset:-2px}
+  .kc-top{display:flex;gap:8px;min-width:0}
+  .kthumb{
+    position:relative;flex:none;width:78px;border-radius:10px;overflow:hidden;background:var(--soft);
+    display:flex;align-items:center;justify-content:center;font-size:24px;border:0;padding:0;
+  }
+  .kthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .kthumb .thumb-no{
+    position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;
+    font-size:9.5px;font-weight:900;text-align:center;padding:2px;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kc-r{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .kc-name{display:flex;align-items:center;gap:5px;min-width:0}
+  .kc-name b{
+    flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kpill{flex:none;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap}
+  .kpill.pending{background:var(--amber-soft);color:var(--amber)}
+  .kpill.packed{background:var(--green-soft);color:var(--green)}
+  .kpill.done{background:var(--soft);color:var(--dim)}
+  .krow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center;min-width:0}
+  .k-in{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:9px;
+    padding:9px;font-size:13px;font-weight:800;
+  }
+  .k-in::placeholder{font-size:11.5px;font-weight:700;color:var(--dim)}
+  .k-in:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .k-dt{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:9px;
+    padding:8px 7px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+  }
+  .k-dt:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .k-dt:disabled{opacity:.6}
+  .k-cam{
+    flex:none;width:40px;height:38px;border:1.5px solid var(--accent);background:var(--accent-soft);
+    color:var(--accent);border-radius:9px;font-size:16px;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .k-cam:active{background:var(--accent);color:#fff}
+  .k-go{
+    flex:none;min-width:88px;height:38px;padding:0 10px;border:1.5px solid var(--green);
+    background:var(--green);color:#fff;border-radius:9px;font-size:12px;font-weight:900;white-space:nowrap;
+  }
+  .k-go.on{background:var(--green-soft);color:var(--green)}
+  .k-go:active{opacity:.85}
+  /* 번장 송장 — 접힘 */
+  .kc-fold{display:flex;align-items:center;gap:5px;margin-top:7px;min-width:0}
+  .kf-btn{
+    flex:1 1 auto;display:flex;align-items:center;gap:5px;min-width:0;
+    border:1px solid var(--line);background:var(--input);border-radius:9px;padding:7px 8px;
+    font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;
+  }
+  .kf-btn .kf-i{flex:none}
+  .kf-btn .kf-t{flex:none}
+  .kf-btn .kf-n{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;
+    color:var(--dim);font-weight:700;font-variant-numeric:tabular-nums;
+  }
+  .kf-btn .arw{margin-left:auto;flex:none;color:var(--dim);font-size:10px;transition:transform .15s}
+  .kf-btn.open .arw{transform:rotate(180deg)}
+  .kf-ic{
+    flex:none;width:31px;height:31px;border:1px solid var(--line);background:var(--card);
+    border-radius:8px;font-size:13px;line-height:1;display:flex;align-items:center;
+    justify-content:center;color:var(--sub);padding:0;
+  }
+  .kf-ic:active{background:var(--soft)}
+  .kf-body{margin-top:6px;padding-top:7px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:5px}
+  .kf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+  .kf-row2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .kf-row input{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:9px;
+    padding:9px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .kf-row input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .kf-b{
+    min-width:0;border:1.5px solid var(--line);background:var(--input);color:var(--sub);
+    border-radius:9px;padding:9px 6px;font-size:11px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kf-b:active{background:var(--accent-soft)}
+  .kf-b.adj{width:38px;flex:none;font-size:14px;padding:0;height:36px}
+  .kf-ch{
+    min-width:0;border:1.5px solid var(--line);background:var(--input);color:var(--dim);
+    border-radius:9px;padding:9px 4px;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;
+  }
+  .kf-ch.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .kf-ch.bj.on{background:rgba(202,138,4,.14);border-color:#ca8a04;color:var(--bunjang)}
+  .kf-ch.pending{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+  /* 넓은 화면에서도 탭은 폰 폭만큼만 — 끝까지 늘어나 보이지 않게 */
+  @media (min-width:700px){
+    .tabs{justify-content:center}
+    .tabs button{flex:0 0 190px}
+  }
 </style>
 </head>
 <body>
@@ -928,32 +1214,11 @@
 </header>
 
 <main id="viewKarrot" class="wrap">
-  <button type="button" class="cta" id="btnNew">
-    <span class="cta-ico" aria-hidden="true">📸</span>
-    <span class="cta-tx">
-      <b>사진 찍어 올리기</b>
-      <small>찍고 → 1초 분할 → 당근·번장 동시 등록</small>
-    </span>
-    <span class="cta-go" aria-hidden="true">›</span>
-  </button>
-
-  <button type="button" class="manbtn" id="btnManual">
-    <span class="mi" aria-hidden="true">📖</span>
-    <b>당근 올리는 법 · วิธีลงขาย Karrot</b>
-    <span class="cta-go" aria-hidden="true">›</span>
-  </button>
-
-  <section class="stats" aria-label="현황">
-    <button type="button" class="stat" data-stat="all"><b id="stAll">0</b><span>전체</span></button>
-    <button type="button" class="stat" data-stat="both"><b id="stBoth">0</b><span>당근·번장</span></button>
-    <button type="button" class="stat" data-stat="unpacked"><b id="stUnpacked">0</b><span>미포장</span></button>
-    <button type="button" class="stat" data-stat="pending"><b id="stPending">0</b><span>정리 대기</span></button>
-  </section>
-
+  <!-- 검색 · 정렬 -->
   <div class="searchrow">
     <div class="qbox">
       <input id="q" class="input" type="search" inputmode="search" autocomplete="off"
-             placeholder="🔍 품번 · 상품명 · 멘트 · 가격 · 상태" aria-label="검색" />
+             placeholder="🔍 품번 · 상품명" aria-label="검색" />
       <button type="button" class="qclear" id="qClear" hidden aria-label="검색어 지우기">✕</button>
     </div>
     <select class="sel ksort" id="kSort" aria-label="정렬">
@@ -961,153 +1226,98 @@
       <option value="old">📅 오래된순</option>
       <option value="no">🔢 품번순</option>
     </select>
-    <button type="button" class="selbtn" id="btnSel" aria-pressed="false" aria-label="여러 개 선택" title="여러 개 선택"><span class="selb-i">☑️</span><span class="selb-t">선택</span></button>
   </div>
 
-  <div class="chiprow" id="dongRow" aria-label="수거동"></div>
+  <!-- 상단 관리 바 — ☑️ 모두 선택 · 🤖 번장 피클 내리기 · 🗑 DB 삭제 -->
+  <div class="kbar">
+    <button type="button" class="kbar-b sel" id="btnSel" aria-pressed="false">
+      <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t" id="btnSelLb">모두 선택</span>
+    </button>
+    <button type="button" class="kbar-b pk" id="btnPickleSale">
+      <span class="kb-i" aria-hidden="true">🤖</span><span class="kb-t"><span class="kb-bj">번장 </span>피클 내리기</span><i class="kb-n" id="pbSaleN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b del" id="btnDbDel">
+      <span class="kb-i" aria-hidden="true">🗑</span><span class="kb-t">DB 삭제</span><i class="kb-n" id="dbSelN" hidden>0</i>
+    </button>
+  </div>
 
   <div class="segwrap">
     <div class="seg" id="filterRow" role="tablist" aria-label="상태 필터">
       <button type="button" data-f="all" class="on">전체</button>
-      <button type="button" data-f="on">판매중</button>
-      <button type="button" data-f="k">당근만</button>
-      <button type="button" data-f="b">번장만</button>
+      <button type="button" data-f="unpacked">출고 대기</button>
       <button type="button" data-f="packed">포장완료</button>
       <button type="button" data-f="pending">내리기 대기</button>
       <button type="button" data-f="done">거래완료</button>
     </div>
   </div>
 
-  <div class="selbar" id="selBar" hidden>
-    <div class="sb-top">
-      <span>☑️ 선택</span><b id="selCnt">0개</b><span class="sp"></span>
-      <button type="button" class="sb-x" id="btnSelOff" aria-label="선택 취소" title="선택 취소">✕</button>
-    </div>
-    <div class="sb-btns">
-      <button type="button" class="sb-b" id="btnSelAll">전체 선택</button>
-      <button type="button" class="sb-b del" id="btnSelDel">🗑 삭제</button>
-      <button type="button" class="sb-b ok" id="btnSelDone">✅ 완료 처리</button>
-    </div>
-  </div>
-
-  <div class="pendbar" id="pendBar" hidden>
-    <div class="pb-title"><span>⚡ 정리 대기</span><b id="pbText"></b></div>
-    <div class="pb-btns">
-      <button type="button" class="pb-b" id="btnCopyPendB" hidden>⚡ 번장 내리기 복사</button>
-      <button type="button" class="pb-b" id="btnCopyPendK" hidden>🥕 당근 내리기 복사</button>
-    </div>
+  <!-- 송장 엑셀 — 보조 도구 · 접어서 작게 -->
+  <div class="kexcel">
+    <button type="button" id="btnCjExcel">📥 CJ 송장 엑셀</button>
+    <button type="button" id="btnInvExcel">🚚 운송장 엑셀</button>
   </div>
 
   <section id="list" class="list" aria-live="polite"></section>
   <p class="foot">매장 직원과 실시간 공유 · 사진은 축소본만 올라가요</p>
 </main>
 
-<!-- ══════════════ 2번 탭 · ⚡ 번개장터 ══════════════ -->
-<main id="viewBunjang" class="wrap" hidden>
-  <section class="stats s3" aria-label="번장 현황">
-    <button type="button" class="stat" data-bstat="all"><b id="bjAll">0</b><span>번장 공유</span></button>
-    <button type="button" class="stat" data-bstat="listed"><b id="bjListed">0</b><span>등록중</span></button>
-    <button type="button" class="stat" data-bstat="pending"><b id="bjPending">0</b><span>내리기 대기</span></button>
-  </section>
-
-  <button type="button" class="bulkbtn" id="btnBulkB">
-    ⚡ 번장 내리기 대기 0건 · 품번 복사
-  </button>
-
-  <div class="exports">
-    <button type="button" class="cj" id="btnCjExcel">📥 CJ 송장 엑셀</button>
-    <button type="button" class="vs" id="btnInvExcel">🚚 운송장 엑셀</button>
-  </div>
-
-  <p class="hint" style="margin:0" data-i18n-html="bjHint">
-    당근에서 저장하면 <b>같은 품번</b>으로 여기에도 올라가요.
-  </p>
-
-  <section id="bjList" class="list"></section>
-  <p class="foot">번장 판매글은 품번·실측·해시태그까지 자동으로</p>
-</main>
-
 <!-- ══════════════ 2번 탭 · 📤 업로드 · 공유 (다운로드·문구·AI모델·완료·삭제) ══════════════ -->
 <main id="viewShare" class="wrap" hidden>
-  <section class="sup">
-    <div class="sup-head">
-      <b>📷 사진 올리기</b>
-      <span class="cnt" id="shUpCnt">0장</span>
+  <!-- 상단 관리 바 — 전체 체크 + 상품 검색 + 미업로드/업로드완료 필터 -->
+  <div class="searchrow">
+    <button type="button" class="selbtn" id="shSelAll" aria-pressed="false" aria-label="전체 체크" title="전체 체크"><span class="selb-i">☑️</span><span class="selb-t">전체</span></button>
+    <div class="qbox">
+      <input id="shQ" class="input" type="search" inputmode="search" autocomplete="off"
+             placeholder="🔍 품번 · 상품명 검색" aria-label="상품 검색" />
+      <button type="button" class="qclear" id="shQClear" hidden aria-label="검색어 지우기">✕</button>
     </div>
-    <div class="shoot">
-      <label class="shot cam">
-        <span class="ico">📸</span>
-        <span class="lb">카메라로 찍기</span>
-        <span class="sub">누르면 바로 카메라</span>
-        <input type="file" id="shCam" accept="image/*" capture="environment" />
-      </label>
-      <label class="shot album">
-        <span class="ico">🖼️</span>
-        <span class="lb">앨범에서 여러 장</span>
-        <span class="sub">한 번에 여러 장</span>
-        <input type="file" id="shAlbum" accept="image/*" multiple />
-      </label>
-    </div>
+  </div>
 
-    <div class="sprev" id="shPrev" hidden></div>
+  <!-- 오늘 올라온 상품만 한 번에 체크 → 피클 업로드 · 업로드 완료 · 삭제 -->
+  <button type="button" class="daybtn" id="shSelToday" aria-pressed="false">
+    <span class="dtx">☑️ 오늘 올린 것 모두 선택</span><b id="shTodayN">0</b>
+  </button>
 
-    <div class="supno">
-      <label class="field">
-        <span class="lb">품번</span>
-        <input id="shNo" class="input num" type="text" inputmode="text" autocomplete="off"
-               maxlength="12" placeholder="A001" aria-label="품번" />
-      </label>
-      <label class="field">
-        <span class="lb">가격 <span class="opt">선택</span></span>
-        <input id="shPrice" class="input num" type="text" inputmode="numeric" autocomplete="off"
-               placeholder="30000" aria-label="가격" />
-      </label>
-    </div>
-    <label class="field" style="margin-top:7px">
-      <span class="lb">한줄메모 <span class="opt">선택</span></span>
-      <input id="shNote" class="input" type="text" autocomplete="off" maxlength="60"
-             placeholder="예: 리바이스 501 데님" aria-label="한줄메모" />
-    </label>
-
-    <button type="button" class="supgo" id="shGo">⬆️ 공유함에 올리기</button>
-    <p class="hint">찍어서 올리면 사장님 폰에 바로 보여요 · 사진은 줄여서 올라가요</p>
-    <button type="button" class="linkbtn" id="shToCapture">📸 찍기 · 분할 탭에서 분할해서 올리기 ›</button>
-  </section>
-
-  <div class="shbar">
-    <div class="seg" id="shFilter" role="tablist" aria-label="사진 공유 필터">
-      <button type="button" data-sf="wait" class="on">미등록만</button>
+  <div class="segwrap">
+    <div class="seg" id="shFilter" role="tablist" aria-label="업로드 필터">
+      <button type="button" data-sf="wait" class="on">미업로드</button>
+      <button type="button" data-sf="done">업로드 완료</button>
       <button type="button" data-sf="all">전체</button>
     </div>
-    <select class="sel" id="shScope" aria-label="사진 저장 범위">
-      <option value="cut" selected>저장: 분할컷만</option>
-      <option value="all">원본+분할</option>
-      <option value="orig">원본만</option>
-    </select>
+  </div>
+
+  <button type="button" class="pickle big-pickle" id="btnPickleUp">🤖 번장 피클 업로드</button>
+
+  <div class="selbar" id="shSelBar" hidden>
+    <div class="sb-top">
+      <span>☑️ 선택</span><b id="shSelCnt">0개</b><span class="sp"></span>
+      <button type="button" class="sb-x" id="shSelOff" aria-label="선택 취소" title="선택 취소">✕</button>
+    </div>
+    <div class="sb-btns">
+      <button type="button" class="sb-b pk" id="shSelPickle"><span class="sb-bj">🤖 번장 </span>피클 업로드</button>
+      <button type="button" class="sb-b ok" id="shSelDone">✅ 업로드 완료</button>
+      <button type="button" class="sb-b del" id="shSelDel">🗑 삭제</button>
+    </div>
   </div>
 
   <p class="hint" id="shCount" style="margin:0"></p>
   <section id="shList" class="list" aria-live="polite"></section>
-  <p class="foot">다운로드 · 문구 복사 · AI 모델 · 완료 · 삭제는 이 탭에서만</p>
 </main>
 
 <!-- ══════════════ 하단 탭 ══════════════ -->
 <!-- ══════════════ 하단 탭 (2개 중심 + 보조 2개) ══════════════ -->
+<!-- ══════════════ 하단 탭 (3개) ══════════════ -->
 <nav class="tabs" aria-label="탭">
   <button type="button" data-tab="capture" class="on" aria-selected="true">
-    <span class="ti" aria-hidden="true">📸</span><span class="tl">찍기 · 분할</span>
+    <span class="ti" aria-hidden="true">📸</span><span class="tl">찍기·분할</span>
   </button>
   <button type="button" data-tab="share" class="sh" aria-selected="false">
-    <span class="ti" aria-hidden="true">📤</span><span class="tl">업로드 · 공유</span>
+    <span class="ti" aria-hidden="true">📤</span><span class="tl">업로드·공유</span>
     <i class="tbadge" id="badgeS" hidden>0</i>
   </button>
   <button type="button" data-tab="karrot" aria-selected="false">
-    <span class="ti" aria-hidden="true">🥕</span><span class="tl">상품관리</span>
+    <span class="ti" aria-hidden="true">🥕</span><span class="tl">상품·출고관리</span>
     <i class="tbadge" id="badgeK" hidden>0</i>
-  </button>
-  <button type="button" data-tab="bunjang" class="bj" aria-selected="false">
-    <span class="ti" aria-hidden="true">⚡</span><span class="tl">번장 송장</span>
-    <i class="tbadge" id="badgeB" hidden>0</i>
   </button>
 </nav>
 
@@ -1115,7 +1325,7 @@
 <main id="viewCapture" class="wrap" hidden>
   <div class="capbar">
     <span class="pill" id="stNo">No.401</span>
-    <span class="capsub" id="stSub">찍고 → 분할 → 저장하면 2번 업로드 탭에 올라가요</span>
+    <span class="capsub" id="stSub">찍고 → 분할 → 저장하면 업로드 탭으로</span>
   </div>
 
   <!-- 1. 사진 -->
@@ -1139,7 +1349,7 @@
       </label>
     </div>
     <div class="pgrid" id="stPGrid"></div>
-    <p class="hint" id="stPHint">사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)</p>
+    <p class="hint" id="stPHint">사진 장수에 맞춰 나눠요 — 1~4장 7컷 · 5장 8컷 · 6장 9컷. 마지막 컷에 품번이 찍혀요.</p>
     <button type="button" class="linkbtn" id="stClear" style="display:none">사진 모두 지우기</button>
   </section>
 
@@ -1152,15 +1362,17 @@
         <span class="s-ico">🤖</span>
         <span class="s-tx">
           <span id="stAiLb">AI 분석 · 저장</span>
-          <small id="stAiSub">분할한 8컷 중 대표 2컷을 분석해 제목·특징·판매 멘트를 채우고 저장해요 (가격은 AI가 정하지 않아요)</small>
+          <small id="stAiSub">대표 2컷으로 제목·멘트를 채워 저장해요 · 가격은 AI가 정하지 않아요</small>
         </span>
       </button>
-      <p class="hint" id="stAiHint">대표 2컷만 OpenAI로 보내요 · 가격·시세는 검색하지 않아요 · 사진·상품 정보 저장은 그대로 폰 안이에요</p>
+      <p class="hint" id="stAiHint">대표 2컷만 OpenAI로 보내요 · 사용료가 나가요</p>
       <p class="status" id="stAiStatus"></p>
+      <!-- AI 분석 바로 아래 — 작게. 누르면 분할하고 그대로 업로드 탭으로 보낸다 -->
+      <button type="button" class="splitmini" id="stSplit">⚡ 1초 자동분할</button>
     </div>
 
     <button type="button" class="mic lg" id="stMic">🎤 말로 입력 — 가단 · 총장 · 가격</button>
-    <p class="hint" id="stMicHint">예: “A001 폴로 니트 가단 56 총장 63 오만원 끝” — 품번·상품명·가단·총장·가격이 한 번에 채워져요</p>
+    <p class="hint" id="stMicHint">예: “A001 폴로 니트 가단 56 총장 63 오만원”</p>
 
     <!-- 말로 입력 바로 아래 — 손으로 적는 가단 · 총장 · 가격 3칸 -->
     <div class="field">
@@ -1196,14 +1408,6 @@
     </div>
 
     <div class="field">
-      <label for="stCollect">수거품번 <span class="opt">예: 263동/12.13월</span></label>
-      <div class="with-btn">
-        <input class="input" id="stCollect" type="text" autocomplete="off" placeholder="263동/12.13월" />
-      </div>
-      <div class="chiprow" id="stCollectChips" style="margin-top:6px"></div>
-    </div>
-
-    <div class="field">
       <label for="stName">상품명 <span class="opt">선택</span></label>
       <input class="input" id="stName" type="text" autocomplete="off" placeholder="예: 리바이스 501 데님" />
     </div>
@@ -1214,13 +1418,6 @@
         <span>마지막 사진 우측 하단에 품번이 찍혀 나가요</span>
       </div>
       <button type="button" class="switch" id="stStampNo" data-on="1">ON</button>
-    </div>
-    <div class="switch-row">
-      <div class="txt">
-        <b>📦 수거품번도 함께</b>
-        <span>품번 아래에 수거품번(263동/12.13월)도 찍어요</span>
-      </div>
-      <button type="button" class="switch" id="stStampCollect" data-on="1">ON</button>
     </div>
 
     <div class="field">
@@ -1246,8 +1443,14 @@
         <option value="1080">1080 · 고화질</option>
       </select>
     </div>
-    <button type="button" class="big" id="stSplit">⚡ 1초 자동 분할</button>
-    <p class="status" id="stSplitStatus">사진을 올리면 바로 분할돼요.</p>
+    <div class="switch-row">
+      <div class="txt">
+        <b>✂️ 누끼 (배경 정리)</b>
+        <span>ON이면 옷 뒤 배경을 흰색으로 지워요 · 끄면 사진 그대로</span>
+      </div>
+      <button type="button" class="switch" id="stNukki" data-on="0">OFF</button>
+    </div>
+    <p class="status" id="stSplitStatus">사진을 올리면 장수에 맞춰 자동으로 분할돼요.</p>
     <div class="rgrid" id="stRGrid"></div>
   </section>
 
@@ -1255,7 +1458,7 @@
   <section class="card">
     <div class="card-head"><h2>4. 저장 · 보내기</h2><span class="cnt" id="stCutsCnt"></span></div>
     <button type="button" class="capgo" id="stSave">⬆️ 저장 · 공유함 보내기</button>
-    <p class="hint" id="stSaveHint">원본 + 분할컷이 한 번에 2번 업로드 탭에 올라가요 · 다운로드·문구 복사·AI 모델·삭제는 그 탭에서</p>
+    <p class="hint" id="stSaveHint">분할컷이 업로드·공유 탭으로 바로 올라가요</p>
     <button type="button" class="linkbtn" id="stBack2">🧹 비우고 다음 상품</button>
   </section>
 
@@ -1284,6 +1487,10 @@
     </div>
 
     <div style="height:10px"></div>
+    <button type="button" class="mbtn" id="btnManualMore">
+      <span class="mi">📖</span>
+      <span class="mt">당근 올리는 법<small>4단계 · 사진 → 분할 → 등록</small></span>
+    </button>
     <button type="button" class="mbtn" id="btnBackup">
       <span class="mi">⬇️</span>
       <span class="mt">JSON 백업 (사진 포함)<small>폰을 바꾸거나 지우기 전에 저장</small></span>
@@ -2377,6 +2584,251 @@
       Object.keys(DICT_V19[lg]).forEach(function (k) { DICT[lg][k] = DICT_V19[lg][k]; });
     });
   })();
+  /* ══ v20 · 3탭 개편 (찍기·분할 / 업로드·공유 / 상품·출고관리) ══ */
+  var DICT_V20 = {
+    th: {
+      "찍기·분할": "ถ่าย·แยก",
+      "업로드·공유": "อัปโหลด·แชร์",
+      "상품·출고관리": "สินค้า·จัดการส่ง",
+      "📸 찍기 <em>분할</em>": "📸 ถ่าย <em>แยก</em>",
+      "찍고 → 분할 → 저장하면 업로드 탭으로": "ถ่าย → แยก → บันทึก แล้วไปแท็บอัปโหลด",
+      "📤 업로드 <em>공유</em>": "📤 อัปโหลด <em>แชร์</em>",
+      "사진 저장 · 문구 복사 · 번장 피클": "บันทึกรูป · คัดลอกข้อความ · พิกเคิลบันจัง",
+      "🥕 상품 <em>출고관리</em>": "🥕 สินค้า <em>จัดการส่ง</em>",
+      "수거·송장·번장 내리기": "รับของ·ใบส่ง·ปิดประกาศบันจัง",
+      "✂️ 누끼 (배경 정리)": "✂️ ตัดพื้นหลัง",
+      "ON이면 옷 뒤 배경을 흰색으로 지워요 · 끄면 사진 그대로": "ON = ลบพื้นหลังเป็นสีขาว · OFF = ใช้รูปเดิม",
+      "사진 장수에 맞춰 나눠요 — 1~4장 7컷 · 5장 8컷 · 6장 9컷. 마지막 컷에 품번이 찍혀요.": "แบ่งตามจำนวนรูป — 1~4 รูป 7 ภาพ · 5 รูป 8 ภาพ · 6 รูป 9 ภาพ · รหัสพิมพ์ที่ภาพสุดท้าย",
+      "4장 7컷 · 5장 8컷 · 6장 9컷 · 마지막 컷에 품번": "4 รูป 7 ภาพ · 5 รูป 8 ภาพ · 6 รูป 9 ภาพ · รหัสที่ภาพสุดท้าย",
+      "⚡ 1초 자동분할": "⚡ แยกอัตโนมัติ 1 วินาที",
+      "사진을 올리면 장수에 맞춰 자동으로 분할돼요.": "เพิ่มรูปแล้วจะแยกให้ตามจำนวนรูป",
+      "{n}장 → {c}컷으로 나눠요. 마지막 컷에 품번이 찍혀요.": "{n} รูป → {c} ภาพ · รหัสพิมพ์ที่ภาพสุดท้าย",
+      "누끼를 켰어요 — 다시 분할할게요.": "เปิดตัดพื้นหลังแล้ว — จะแยกใหม่ให้",
+      "누끼를 껐어요 — 다시 분할할게요.": "ปิดตัดพื้นหลังแล้ว — จะแยกใหม่ให้",
+      "분할했어요 · 업로드 탭으로 보냈어요": "แยกแล้ว · ส่งไปแท็บอัปโหลดแล้ว",
+      "🔍 품번 · 상품명 검색": "🔍 ค้นรหัส · ชื่อสินค้า",
+      "검색어 지우기": "ล้างคำค้น",
+      "전체 체크": "เลือกทั้งหมด",
+      "미업로드": "ยังไม่อัปโหลด",
+      "업로드 완료": "อัปโหลดแล้ว",
+      "⏳ 미업로드": "⏳ ยังไม่อัปโหลด",
+      "✅ 업로드 완료": "✅ อัปโหลดแล้ว",
+      "🤖 번장 업로드 대기": "🤖 รออัปโหลดบันจัง",
+      "🤖 번장 피클 업로드": "🤖 พิกเคิลอัปโหลดบันจัง",
+      "🤖 번장 피클 판매완료": "🤖 พิกเคิลปิดขายบันจัง",
+      "📋 제목 복사": "📋 คัดลอกชื่อ",
+      "📋 가단·총장 복사": "📋 คัดลอกอก·ความยาว",
+      "상품설명": "รายละเอียดสินค้า",
+      "상품설명 ON": "รายละเอียด ON",
+      "상품설명 OFF": "รายละเอียด OFF",
+      "🤖 AI 재분석": "🤖 วิเคราะห์ใหม่",
+      "상세내용": "รายละเอียด",
+      "상세내용을 적어 주세요": "พิมพ์รายละเอียด",
+      "상품설명이 아직 없어요 · ON을 누르거나 🤖 AI 재분석": "ยังไม่มีรายละเอียด · กด ON หรือ 🤖 วิเคราะห์ใหม่",
+      "+ 사진 추가": "+ เพิ่มรูป",
+      "사진 추가": "เพิ่มรูป",
+      "사진을 추가했어요 ✓": "เพิ่มรูปแล้ว ✓",
+      "사진 추가에 실패했어요": "เพิ่มรูปไม่สำเร็จ",
+      "체크한 상품이 없어요 · 상품을 체크해 주세요": "ยังไม่ได้เลือกสินค้า · เลือกสินค้าก่อน",
+      "번장에 올릴 상품을 골라 주세요": "เลือกสินค้าที่จะลงบันจัง",
+      "번장에서 내릴 상품을 골라 주세요": "เลือกสินค้าที่จะปิดบนบันจัง",
+      "🤖 번장 업로드 대기로 표시했어요 · 피클에 붙여넣어 주세요": "🤖 ทำเครื่องหมายรออัปโหลดบันจัง · วางใน Pickle",
+      "{n}개 번장 피클 업로드 요청 문구를 복사했어요": "คัดลอกคำขออัปโหลดบันจัง {n} รายการแล้ว",
+      "{no} 번장 피클 업로드 요청 문구를 복사했어요": "คัดลอกคำขออัปโหลดบันจัง {no} แล้ว",
+      "{n}개 번장 피클 판매완료 요청 문구를 복사했어요": "คัดลอกคำขอปิดขายบันจัง {n} รายการแล้ว",
+      "{n}개를 업로드 완료로 표시했어요": "ทำ {n} รายการเป็นอัปโหลดแล้ว",
+      "{n}개를 지울까요?\n되돌릴 수 없어요.\n{a}": "ลบ {n} รายการไหม?\nกู้คืนไม่ได้\n{a}",
+      "제목이 비어 있어요 · 먼저 적어 주세요": "ชื่อสินค้ายังว่าง · พิมพ์ก่อน",
+      "가단·총장이 비어 있어요 · 먼저 적어 주세요": "อก·ความยาวยังว่าง · พิมพ์ก่อน",
+      "{no} 가단·총장 복사됨 ✓": "คัดลอกอก·ความยาว {no} แล้ว ✓",
+      "{no} 제목 복사됨 ✓": "คัดลอกชื่อ {no} แล้ว ✓",
+      "수거번호": "รหัสรับของ",
+      "수거 날짜": "วันที่รับของ",
+      "완료": "เสร็จ",
+      "수거 완료": "รับของเสร็จ",
+      "송장번호": "เลขพัสดุ",
+      "📷 송장 사진": "📷 รูปใบส่ง",
+      "📮 주소·송장": "📮 ที่อยู่·ใบส่ง",
+      "출고 도구": "เครื่องมือส่งของ",
+      "수거번호를 먼저 적어 주세요": "กรอกรหัสรับของก่อน",
+      "수거 완료 · 포장완료로 처리했어요": "รับของเสร็จ · ทำเป็นแพ็คแล้ว",
+      "수거 완료 · 포장완료 · 번장 내리기 대기": "รับของเสร็จ · แพ็คแล้ว · รอปิดประกาศบันจัง",
+      "송장번호를 저장했어요 · 번장 내리기 대기": "บันทึกเลขพัสดุแล้ว · รอปิดประกาศบันจัง",
+      "번장 내리기 대기로 바꿨어요": "เปลี่ยนเป็นรอปิดประกาศบันจังแล้ว",
+      "번장에 올라간 상품이 없어요": "ไม่มีสินค้าที่ลงบันจัง",
+      "번장 내리기 대기인 상품이 없어요": "ไม่มีสินค้าที่รอปิดประกาศ",
+      "수거·송장이 끝난 상품이 없어요": "ยังไม่มีสินค้าที่รับของ·ออกใบส่งเสร็จ",
+      "송장번호를 8자리 이상 적어 주세요": "กรอกเลขพัสดุอย่างน้อย 8 หลัก",
+      "{no} 수거 완료를 되돌릴까요?": "ยกเลิกสถานะรับของ {no} ใช่ไหม?",
+      "송장번호를 저장했어요": "บันทึกเลขพัสดุแล้ว",
+      "운송장 {no} 인식 ✓ · 번장 내리기 대기": "อ่านเลข {no} แล้ว ✓ · รอปิดประกาศบันจัง",
+      "피클에 붙여넣으면 번장에서 내려줘요": "วางใน Pickle แล้วจะปิดให้บนบันจัง",
+      "AI가 제목·상품설명을 다시 썼어요 · 확인하고 고쳐 주세요": "AI เขียนชื่อ·รายละเอียดใหม่แล้ว · ตรวจและแก้ได้",
+      "🤖 분석 중…": "🤖 กำลังวิเคราะห์…",
+      "{m}개는 필수값이 비어 있어요": "{m} รายการยังกรอกไม่ครบ",
+      "미업로드 {a}건 · 전체 {b}건": "ยังไม่อัปโหลด {a} · ทั้งหมด {b}",
+      "분할 사진을 모두 저장": "บันทึกรูปที่แยกแล้วทั้งหมด",
+      "분할 사진을 모두 카톡 등으로 공유": "แชร์รูปที่แยกแล้วทั้งหมด",
+      "사진을 추가했어요": "เพิ่มรูปแล้ว",
+      "{no} 수거 완료": "{no} รับของเสร็จ",
+      "모두 선택": "เลือกทั้งหมด",
+      "모두 해제": "ยกเลิกการเลือก",
+      "번장 피클 내리기": "พิกเคิลปิดประกาศบันจัง",
+      "피클 내리기": "พิกเคิลปิดประกาศ",
+      "피클 업로드": "พิกเคิลอัปโหลด",
+      "DB 삭제": "ลบจาก DB",
+      "☑️ 오늘 올린 것 모두 선택": "☑️ เลือกทั้งหมดที่ลงวันนี้",
+      "오늘 올린 것 선택 해제": "ยกเลิกการเลือกรายการวันนี้",
+      "오늘 올린 상품이 없어요": "ยังไม่มีสินค้าที่ลงวันนี้",
+      "오늘 올린 {n}개를 골랐어요": "เลือกรายการวันนี้ {n} รายการแล้ว",
+      "📷 당근 캡처": "📷 แคปหน้าจอคารอท",
+      "✅ 완료(판매완료)": "✅ เสร็จ (ขายแล้ว)",
+      "수거 완료 · 포장완료로 처리했어요": "รับของเสร็จ · แพ็คแล้ว",
+      "수거 완료 · 포장완료 · 번장 피클 내리기 대기": "รับของเสร็จ · แพ็คแล้ว · รอพิกเคิลปิดบันจัง",
+      "당근 캡처에서 채웠어요 · 확인하고 ✅ 완료를 눌러 주세요": "เติมจากแคปคารอทแล้ว · ตรวจแล้วกด ✅ เสร็จ",
+      "캡처 읽는 중…": "กำลังอ่านแคป…",
+      "수거번호를 못 읽었어요 · 직접 적어 주세요": "อ่านรหัสรับของไม่ได้ · กรอกเอง",
+      "주소 · 송장번호": "ที่อยู่ · เลขพัสดุ",
+      "📷 포장 사진": "📷 รูปแพ็ค",
+      "🖼 포장 사진 보기": "🖼 ดูรูปแพ็ค",
+      "🥕 당근 내리기 대기": "🥕 รอปิดประกาศคารอท",
+      "🤖 번장 내리기 대기": "🤖 รอปิดประกาศบันจัง",
+      "↩️ 판매중으로": "↩️ กลับเป็นกำลังขาย",
+      "출고 대기": "รอส่ง",
+      "{no} 번장 피클 내리기 요청 문구를 복사했어요": "คัดลอกข้อความขอปิดประกาศ {no} แล้ว",
+      "{n}개 번장 피클 내리기 요청 문구를 복사했어요": "คัดลอกข้อความขอปิดประกาศ {n} รายการแล้ว",
+      "4단계 · 사진 → 분할 → 등록": "4 ขั้น · รูป → แยก → ลง",
+      "<b>아직 등록한 상품이 없어요</b><span>1번 <i>📸 찍기·분할</i>에서 찍어 저장하면<br>출고할 상품이 여기에 모여요.</span>": "<b>ยังไม่มีสินค้าที่ลงไว้</b><span>ถ่ายและบันทึกที่แท็บ <i>📸 ถ่าย·แยก</i><br>สินค้าที่ต้องส่งจะมารวมที่นี่</span>",
+      "상품명": "ชื่อสินค้า",
+      "가격": "ราคา",
+      "가단": "อก",
+      "총장": "ความยาว"
+    },
+    en: {
+      "찍기·분할": "Shoot·Split",
+      "업로드·공유": "Upload·Share",
+      "상품·출고관리": "Items·Shipping",
+      "📸 찍기 <em>분할</em>": "📸 Shoot <em>Split</em>",
+      "찍고 → 분할 → 저장하면 업로드 탭으로": "Shoot → split → save and it goes to Upload",
+      "📤 업로드 <em>공유</em>": "📤 Upload <em>Share</em>",
+      "사진 저장 · 문구 복사 · 번장 피클": "Save photos · copy text · Bunjang Pickle",
+      "🥕 상품 <em>출고관리</em>": "🥕 Items <em>Shipping</em>",
+      "수거·송장·번장 내리기": "Pickup · invoice · delist Bunjang",
+      "✂️ 누끼 (배경 정리)": "✂️ Cut out (clean background)",
+      "ON이면 옷 뒤 배경을 흰색으로 지워요 · 끄면 사진 그대로": "ON whitens the background · OFF keeps the photo as is",
+      "사진 장수에 맞춰 나눠요 — 1~4장 7컷 · 5장 8컷 · 6장 9컷. 마지막 컷에 품번이 찍혀요.": "Split by photo count — 1–4 → 7 cuts · 5 → 8 · 6 → 9. The No. is stamped on the last cut.",
+      "4장 7컷 · 5장 8컷 · 6장 9컷 · 마지막 컷에 품번": "4 → 7 cuts · 5 → 8 · 6 → 9 · No. on the last cut",
+      "⚡ 1초 자동분할": "⚡ Auto-split in 1s",
+      "사진을 올리면 장수에 맞춰 자동으로 분할돼요.": "Photos split automatically to match their count.",
+      "{n}장 → {c}컷으로 나눠요. 마지막 컷에 품번이 찍혀요.": "{n} photos → {c} cuts. The No. is stamped on the last cut.",
+      "누끼를 켰어요 — 다시 분할할게요.": "Cut-out on — splitting again.",
+      "누끼를 껐어요 — 다시 분할할게요.": "Cut-out off — splitting again.",
+      "분할했어요 · 업로드 탭으로 보냈어요": "Split done · sent to Upload",
+      "🔍 품번 · 상품명 검색": "🔍 Item No. · name",
+      "검색어 지우기": "Clear search",
+      "전체 체크": "Check all",
+      "미업로드": "Not uploaded",
+      "업로드 완료": "Uploaded",
+      "⏳ 미업로드": "⏳ Not uploaded",
+      "✅ 업로드 완료": "✅ Uploaded",
+      "🤖 번장 업로드 대기": "🤖 Waiting for Bunjang",
+      "🤖 번장 피클 업로드": "🤖 Bunjang Pickle upload",
+      "🤖 번장 피클 판매완료": "🤖 Bunjang Pickle sold",
+      "📋 제목 복사": "📋 Copy title",
+      "📋 가단·총장 복사": "📋 Copy chest·length",
+      "상품설명": "Description",
+      "상품설명 ON": "Description ON",
+      "상품설명 OFF": "Description OFF",
+      "🤖 AI 재분석": "🤖 AI re-analyse",
+      "상세내용": "Details",
+      "상세내용을 적어 주세요": "Write the details",
+      "상품설명이 아직 없어요 · ON을 누르거나 🤖 AI 재분석": "No description yet · tap ON or 🤖 AI re-analyse",
+      "+ 사진 추가": "+ Add photo",
+      "사진 추가": "Add photo",
+      "사진을 추가했어요 ✓": "Photo added ✓",
+      "사진 추가에 실패했어요": "Could not add the photo",
+      "체크한 상품이 없어요 · 상품을 체크해 주세요": "Nothing checked · check the items first",
+      "번장에 올릴 상품을 골라 주세요": "Choose the items to list on Bunjang",
+      "번장에서 내릴 상품을 골라 주세요": "Choose the items to delist from Bunjang",
+      "🤖 번장 업로드 대기로 표시했어요 · 피클에 붙여넣어 주세요": "🤖 Marked as waiting for Bunjang · paste into Pickle",
+      "{n}개 번장 피클 업로드 요청 문구를 복사했어요": "Copied the Bunjang upload request for {n} items",
+      "{no} 번장 피클 업로드 요청 문구를 복사했어요": "Copied the Bunjang upload request for {no}",
+      "{n}개 번장 피클 판매완료 요청 문구를 복사했어요": "Copied the Bunjang delist request for {n} items",
+      "{n}개를 업로드 완료로 표시했어요": "{n} items marked as uploaded",
+      "{n}개를 지울까요?\n되돌릴 수 없어요.\n{a}": "Delete {n} items?\nThis cannot be undone.\n{a}",
+      "제목이 비어 있어요 · 먼저 적어 주세요": "The title is empty · type it first",
+      "가단·총장이 비어 있어요 · 먼저 적어 주세요": "Chest and length are empty · type them first",
+      "{no} 가단·총장 복사됨 ✓": "{no} chest·length copied ✓",
+      "{no} 제목 복사됨 ✓": "{no} title copied ✓",
+      "수거번호": "Pickup No.",
+      "수거 날짜": "Pickup date",
+      "완료": "Done",
+      "수거 완료": "Pickup done",
+      "송장번호": "Invoice No.",
+      "📷 송장 사진": "📷 Invoice photo",
+      "📮 주소·송장": "📮 Address·invoice",
+      "출고 도구": "Shipping tools",
+      "수거번호를 먼저 적어 주세요": "Enter the pickup No. first",
+      "수거 완료 · 포장완료로 처리했어요": "Pickup done · marked as packed",
+      "수거 완료 · 포장완료 · 번장 내리기 대기": "Pickup done · packed · Bunjang to delist",
+      "송장번호를 저장했어요 · 번장 내리기 대기": "Invoice saved · Bunjang to delist",
+      "번장 내리기 대기로 바꿨어요": "Moved to Bunjang delist",
+      "번장에 올라간 상품이 없어요": "No items on Bunjang",
+      "번장 내리기 대기인 상품이 없어요": "No items waiting to be delisted",
+      "수거·송장이 끝난 상품이 없어요": "No items finished with pickup/invoice",
+      "송장번호를 8자리 이상 적어 주세요": "Enter at least 8 digits",
+      "{no} 수거 완료를 되돌릴까요?": "Undo the pickup for {no}?",
+      "송장번호를 저장했어요": "Invoice No. saved",
+      "운송장 {no} 인식 ✓ · 번장 내리기 대기": "Invoice {no} read ✓ · Bunjang to delist",
+      "피클에 붙여넣으면 번장에서 내려줘요": "Paste into Pickle and it delists on Bunjang",
+      "AI가 제목·상품설명을 다시 썼어요 · 확인하고 고쳐 주세요": "AI rewrote the title and description · check and edit",
+      "🤖 분석 중…": "🤖 Analysing…",
+      "{m}개는 필수값이 비어 있어요": "{m} still missing required values",
+      "미업로드 {a}건 · 전체 {b}건": "{a} not uploaded · {b} total",
+      "분할 사진을 모두 저장": "Save all split photos",
+      "분할 사진을 모두 카톡 등으로 공유": "Share all split photos",
+      "사진을 추가했어요": "Photo added",
+      "{no} 수거 완료": "{no} pickup done",
+      "모두 선택": "Select all",
+      "모두 해제": "Clear selection",
+      "번장 피클 내리기": "Pickle delist on Bunjang",
+      "피클 내리기": "Pickle delist",
+      "피클 업로드": "Pickle upload",
+      "DB 삭제": "Delete from DB",
+      "☑️ 오늘 올린 것 모두 선택": "☑️ Select all uploaded today",
+      "오늘 올린 것 선택 해제": "Clear today's selection",
+      "오늘 올린 상품이 없어요": "Nothing uploaded today",
+      "오늘 올린 {n}개를 골랐어요": "Selected {n} uploaded today",
+      "📷 당근 캡처": "📷 Karrot capture",
+      "✅ 완료(판매완료)": "✅ Done (sold)",
+      "수거 완료 · 포장완료로 처리했어요": "Pickup done · packed",
+      "수거 완료 · 포장완료 · 번장 피클 내리기 대기": "Pickup done · packed · Pickle will delist on Bunjang",
+      "당근 캡처에서 채웠어요 · 확인하고 ✅ 완료를 눌러 주세요": "Filled from the Karrot capture · check it and tap ✅ Done",
+      "캡처 읽는 중…": "Reading the capture…",
+      "수거번호를 못 읽었어요 · 직접 적어 주세요": "Could not read the pickup No. · type it in",
+      "주소 · 송장번호": "Address · invoice No.",
+      "📷 포장 사진": "📷 Pack photo",
+      "🖼 포장 사진 보기": "🖼 View pack photo",
+      "🥕 당근 내리기 대기": "🥕 Karrot to delist",
+      "🤖 번장 내리기 대기": "🤖 Bunjang to delist",
+      "↩️ 판매중으로": "↩️ Back on sale",
+      "출고 대기": "To ship",
+      "{no} 번장 피클 내리기 요청 문구를 복사했어요": "{no} Bunjang delist request copied",
+      "{n}개 번장 피클 내리기 요청 문구를 복사했어요": "{n} Bunjang delist requests copied",
+      "4단계 · 사진 → 분할 → 등록": "4 steps · photos → split → list",
+      "<b>아직 등록한 상품이 없어요</b><span>1번 <i>📸 찍기·분할</i>에서 찍어 저장하면<br>출고할 상품이 여기에 모여요.</span>": "<b>No items yet</b><span>Shoot and save in <i>📸 Capture · split</i><br>and the items to ship gather here.</span>",
+      "상품명": "Item name",
+      "가격": "Price",
+      "가단": "Chest",
+      "총장": "Length"
+    },
+  };
+  (function () {
+    Object.keys(DICT_V20).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V20[lg]).forEach(function (k) { DICT[lg][k] = DICT_V20[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -2511,7 +2963,7 @@
       if (state.tab === 'capture') {
         $('stSub').textContent = editingId ? T('품번·실측 고치고 다시 저장') : T('찍고 → 분할 → 저장하면 2번 업로드 탭에 올라가요');
         $('stSave').textContent = editingId ? T('💾 수정 저장') : T('⬆️ 저장 · 공유함 보내기');
-        renderPhotos(); renderCollectChips(); paintStamps(); paintChannels(); paintHeadNo(); syncInch();
+        renderPhotos(); paintStamps(); paintChannels(); paintHeadNo(); syncInch();
         renderCuts(); renderSaveLabels(); refreshStatus(); paintAIStatus(aiMsg, aiMsgKind); renderPfxChips();
       }
       usageInfo();
@@ -2559,6 +3011,12 @@
   }
   function todayISO() {
     var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : String(n); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  /* 수거 날짜 기본값 — 내일(익일) */
+  function tomorrowISO() {
+    var d = new Date(Date.now() + 86400000);
     var p = function (n) { return n < 10 ? '0' + n : String(n); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
@@ -3201,8 +3659,10 @@
     return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
   }
 
-  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'new', share: 'wait', scope: 'cut', sel: false };
+  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', sort: 'new', share: 'wait', scope: 'cut', sel: false, shQ: '' };
   var selPick = {};        /* {id:1} — ☑️ 여러 개 고르는 중인 상품 */
+  var sharePick = {};      /* {id:1} — 2번 탭에서 체크한 상품 */
+  var kfOpen = {};         /* {id:1} — 3번 탭 카드의 '번장 송장' 접힘을 펼쳐 둔 상품 */
 
   /* 검색 — 품번·상품명·수거품번·멘트/내용·가격·상태까지 한 칸에서 */
   function statusWords(it) {
@@ -3245,173 +3705,189 @@
     return true;
   }
 
-  /* ══════════════════ 상품 카드 (1번 탭) ══════════════════ */
+  /* ══════════════════ 상품 카드 (3번 탭 · 당근 출고 중심) ══════════════════ */
+  /* 사진 바로 옆에 당근 수거번호 · 수거 날짜(기본 내일) · 📷 당근 캡처 · ✅ 완료.
+     번장 송장(주소·송장번호·사진 인식)은 카드 아래 접힌 칸으로 내려 화면을 가볍게 둔다. */
   function card(it) {
     var s = statusOf(it);
-    var el = h('article', 'card st-' + s);
+    var el = h('article', 'card kcard st-' + s);
     el.dataset.id = it.id;
-    if (state.sel) {
-      /* ☑️ 여러 개 고르는 중 — 카드 왼쪽 위 동그라미(카드 아무 곳이나 눌러도 된다) */
-      var on = !!selPick[it.id];
-      el.classList.add('selmode');
-      el.classList.toggle('picked', on);
-      var ckb = h('button', 'ck' + (on ? ' on' : ''), on ? '✓' : '');
-      ckb.type = 'button';
-      ckb.setAttribute('aria-label', T('{no} 고르기', { no: it.no || '' }));
-      ckb.setAttribute('aria-pressed', on ? 'true' : 'false');
-      ckb.addEventListener('click', function (e) { e.stopPropagation(); selToggle(it.id); });
-      el.appendChild(ckb);
-    }
+    /* ☑️ 카드마다 체크 동그라미 — 고른 상품을 번장 피클 내리기·DB 삭제로 한 번에 */
+    var onP = !!selPick[it.id];
+    el.classList.toggle('picked', onP);
+    var ckb = h('button', 'ck' + (onP ? ' on' : ''), onP ? '✓' : '');
+    ckb.type = 'button';
+    ckb.setAttribute('aria-label', T('{no} 고르기', { no: it.no || '' }));
+    ckb.setAttribute('aria-pressed', onP ? 'true' : 'false');
+    ckb.addEventListener('click', function (e) { e.stopPropagation(); selToggle(it.id); });
+    el.appendChild(ckb);
 
-    /* 사진 + 품번 + 이름 + 가격 */
-    var head = h('div', 'c-head');
-    var thumb = h('button', 'thumb');
+    /* ── 사진 + (오른쪽) 상품명 · 수거번호 · 수거 날짜 · 완료 ── */
+    var top = h('div', 'kc-top');
+    var thumb = h('button', 'kthumb');
     thumb.type = 'button';
     thumb.setAttribute('aria-label', T('{no} 사진 크게 보기', { no: it.no || '' }));
     if (it.photoKey || it.thumb) {
       var im = h('img');
       im.alt = '';
-      im.loading = 'lazy';            /* 상품이 많이 쌓여도 사진은 보이는 만큼만 읽는다 */
+      im.loading = 'lazy';
       im.decoding = 'async';
       setPhoto(im, it.photoKey, it.thumb);
       thumb.appendChild(im);
-      thumb.addEventListener('click', function () { openDetail(it); });
     } else {
       thumb.textContent = '👕';
-      thumb.addEventListener('click', function () { openDetail(it); });
     }
     thumb.appendChild(h('span', 'thumb-no', it.no || '-'));
+    thumb.addEventListener('click', function () { openDetail(it); });
 
-    var info = h('div', 'c-info');
-    var l1 = h('div', 'c-l1');
-    l1.appendChild(h('span', 'no', it.no ? noLabel(it.no) : '품번 없음'));
-    if (it.collect) l1.appendChild(h('span', 'collect', it.collect));
-    info.appendChild(l1);
-    info.appendChild(h('div', 'c-name', it.name || '상품명 없음'));
-    var l3 = h('div', 'c-l3');
-    l3.appendChild(h('span', 'price', fmtPrice(it.price)));
-    l3.appendChild(h('span', 'pill2 ' + pillClass(it), pillText(it)));
-    info.appendChild(l3);
-    /* 📅 등록/수정 날짜 — 날짜별 정렬과 함께 보이게 */
-    var cdate = h('div', 'c-date');
-    cdate.textContent = '📅 ' + fmtDay(it.createdAt) + ' ' + T('등록');
-    if (it.updatedAt && it.createdAt && (+it.updatedAt - +it.createdAt) > 60000) {
-      cdate.textContent += ' · ' + fmtDay(it.updatedAt) + ' ' + T('수정');
+    var right = h('div', 'kc-r');
+    var nm = h('div', 'kc-name');
+    nm.appendChild(h('b', null, it.name || T('상품명 없음')));
+    if (s === 'pending') {
+      nm.appendChild(h('span', 'kpill pending', T(it.pend === 'k' ? '🥕 당근 내리기 대기' : '🤖 번장 내리기 대기')));
+    } else if (s === 'done') {
+      nm.appendChild(h('span', 'kpill done', T('거래완료')));
+    } else if (it.packed) {
+      nm.appendChild(h('span', 'kpill packed', T('포장완료')));
     }
-    info.appendChild(cdate);
-    head.append(thumb, info);
-    el.appendChild(head);
+    right.appendChild(nm);
 
-    /* 채널 (공유 관리) */
-    var chrow = h('div', 'chrow');
-    var ck = h('button', 'ch' + (it.k ? ' on' : '') + (it.pend === 'k' ? ' pending' : ''), '🥕 당근');
-    ck.type = 'button';
-    ck.setAttribute('aria-pressed', it.k ? 'true' : 'false');
-    ck.title = '당근 등록 켜기/끄기';
-    ck.addEventListener('click', function () { toggleChannel(it, 'k'); });
-    var cb = h('button', 'ch bj' + (it.b ? ' on' : '') + (it.pend === 'b' ? ' pending' : ''), '⚡ 번장');
-    cb.type = 'button';
-    cb.setAttribute('aria-pressed', it.b ? 'true' : 'false');
-    cb.title = '번개장터 등록 켜기/끄기';
-    cb.addEventListener('click', function () { toggleChannel(it, 'b'); });
-    chrow.append(ck, cb, h('span', 'sp'));
-
-    var ed = h('button', 'mini', '✏️');
-    ed.type = 'button';
-    ed.title = '수정';
-    ed.setAttribute('aria-label', '수정');
-    ed.addEventListener('click', function () { openStudio(it); });
-    var del = h('button', 'mini', '🗑');
-    del.type = 'button';
-    del.title = '삭제';
-    del.setAttribute('aria-label', '삭제');
-    del.addEventListener('click', function () { removeItem(it); });
-    chrow.append(ed, del);
-    el.appendChild(chrow);
-
-    /* 포장 + 날짜 + 포장사진 */
-    var prow = h('div', 'prow');
-    var pk = h('button', 'packbtn' + (it.packed ? ' on' : ''), it.packed ? '✅ 포장완료' : '⬜ 미포장');
-    pk.type = 'button';
-    pk.addEventListener('click', function () {
-      if (it.packed) { it.packed = false; it.packDate = ''; }
-      else { it.packed = true; it.packDate = todayISO(); }
+    /* 1줄 — 당근 수거번호 + 📷 당근 캡처(캡처 사진에서 번호·날짜를 읽어 채운다) */
+    var r1 = h('div', 'krow');
+    var kIn = document.createElement('input');
+    kIn.className = 'k-in';
+    kIn.type = 'text';
+    kIn.autocomplete = 'off';
+    kIn.value = it.collect || '';
+    kIn.placeholder = T('당근 수거번호');
+    kIn.setAttribute('aria-label', T('당근 수거번호') + ' ' + (it.no || ''));
+    kIn.addEventListener('change', function () {
+      it.collect = this.value.trim();
       it.updatedAt = Date.now();
       saveItems();
       render();
-      toast(it.packed ? '포장완료 · 오늘 날짜로 기록했어요' : '미포장으로 되돌렸어요');
     });
-    prow.appendChild(pk);
-    if (it.packed) {
-      var dt = document.createElement('input');
-      dt.type = 'date';
-      dt.className = 'date';
-      dt.value = it.packDate || '';
-      dt.setAttribute('aria-label', '포장날짜');
-      dt.addEventListener('change', function () {
-        it.packDate = dt.value || '';
-        it.updatedAt = Date.now();
-        saveItems();
-      });
-      prow.appendChild(dt);
-    }
-    var ph = h('button', 'pthumb' + ((it.packKey || it.packThumb) ? ' has' : ''));
-    ph.type = 'button';
-    if (it.packKey || it.packThumb) {
-      var pim = h('img');
-      pim.alt = '포장·수거 사진';
-      pim.loading = 'lazy';
-      pim.decoding = 'async';
-      setPhoto(pim, it.packKey, it.packThumb);
-      ph.appendChild(pim);
-      ph.setAttribute('aria-label', '포장·수거 사진 크게 보기');
-      ph.addEventListener('click', function () { zoomPhoto(it.packKey, { packOf: it, thumb: it.packThumb }); });
-    } else {
-      ph.textContent = '📷';
-      ph.setAttribute('aria-label', '포장·수거 사진 추가');
-      ph.title = '포장·수거 사진';
-      ph.addEventListener('click', function () { pickPackPhoto(it); });
-    }
-    prow.appendChild(ph);
-    el.appendChild(prow);
+    var cam = h('button', 'k-cam', '📷');
+    cam.type = 'button';
+    cam.title = T('📷 당근 캡처');
+    cam.setAttribute('aria-label', T('📷 당근 캡처') + ' ' + (it.no || ''));
+    r1.append(kIn, cam);
 
-    /* 판매완료 · 정리 */
-    var arow = h('div', 'arow');
+    /* 2줄 — 수거 날짜(기본 내일) + ✅ 완료(판매완료) */
+    var r2 = h('div', 'krow');
+    var kDt = document.createElement('input');
+    kDt.className = 'k-dt';
+    kDt.type = 'date';
+    kDt.value = it.packed ? (it.packDate || todayISO()) : tomorrowISO();
+    kDt.setAttribute('aria-label', T('수거 날짜') + ' ' + (it.no || ''));
+    kDt.addEventListener('change', function () {
+      if (!it.packed) return;             /* 아직 완료 전이면 완료할 때 이 값을 쓴다 */
+      it.packDate = this.value || '';
+      it.updatedAt = Date.now();
+      saveItems();
+    });
+    var go = h('button', 'k-go' + (it.packed ? ' on' : ''), it.packed ? T('✅ 수거 완료') : T('✅ 완료'));
+    go.type = 'button';
+    go.title = T('✅ 완료(판매완료)');
+    go.addEventListener('click', function () { pickupDone(it, kIn.value, kDt.value); });
+    r2.append(kDt, go);
+    cam.addEventListener('click', function () { ocrCollect(it, kIn, kDt); });
+
+    right.append(r1, r2);
+    top.append(thumb, right);
+    el.appendChild(top);
+
+    /* ── 접힘 — 🚚 번장 송장 (송장번호 · 송장 사진 · 주소 · 포장 사진 · 당근/번장) ── */
+    var fold = h('div', 'kc-fold');
+    var fb = h('button', 'kf-btn');
+    fb.type = 'button';
+    fb.appendChild(h('span', 'kf-i', '🚚'));
+    fb.appendChild(h('span', 'kf-t', T('번장 송장')));
+    fb.appendChild(h('i', 'kf-n', it.invNo ? it.invNo : T('주소 · 송장번호')));
+    fb.appendChild(h('span', 'arw', '▾'));
+    var body = h('div', 'kf-body');
+    var open = !!kfOpen[it.id];
+    body.hidden = !open;
+    fb.classList.toggle('open', open);
+    fb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    fb.addEventListener('click', function () {
+      var nowOpen = body.hidden;
+      body.hidden = !nowOpen;
+      fb.classList.toggle('open', nowOpen);
+      fb.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+      kfOpen[it.id] = nowOpen ? 1 : 0;
+    });
+
+    /* 내리기 대기 — 내린 뒤 한 번에 거래완료로 */
     if (s === 'pending') {
-      var un = h('button', 'act wide done', T('✓ {ch} 내림 완료', { ch: T(it.pend === 'b' ? '번장' : '당근') }));
-      un.type = 'button';
-      un.addEventListener('click', function () {
+      var dnRow = h('div', 'kf-row2');
+      var doneB = h('button', 'kf-b ok', T('✓ {ch} 내림 완료', { ch: T(it.pend === 'k' ? '당근' : '번장') }));
+      doneB.type = 'button';
+      doneB.addEventListener('click', function () {
         if (it.pend) it[it.pend] = false;
         it.pend = null;
         it.done = true;
         it.updatedAt = Date.now();
         saveItems();
         render();
-        toast('내림 완료 · 거래완료로 처리했어요');
+        toast(T('내림 완료 · 거래완료로 처리했어요'));
       });
-      arow.appendChild(un);
-    } else {
-      var sk = h('button', 'act k', it.soldOn === 'k' ? '🥕 당근 판매됨' : '🥕 당근 판매완료');
-      sk.type = 'button';
-      sk.disabled = s === 'done';
-      sk.addEventListener('click', function () { markSold(it, 'k'); });
-      var sb = h('button', 'act b', it.soldOn === 'b' ? '⚡ 번장 판매됨' : '⚡ 번장 판매완료');
-      sb.type = 'button';
-      sb.disabled = s === 'done';
-      sb.addEventListener('click', function () { markSold(it, 'b'); });
-      arow.append(sk, sb);
+      var undB = h('button', 'kf-b', T('↩️ 판매중으로'));
+      undB.type = 'button';
+      undB.addEventListener('click', function () {
+        it.pend = null;
+        it.done = false;
+        it.updatedAt = Date.now();
+        saveItems();
+        render();
+        toast(T('판매중으로 되돌렸어요'));
+      });
+      dnRow.append(doneB, undB);
+      body.appendChild(dnRow);
     }
-    el.appendChild(arow);
 
-    var arow2 = h('div', 'arow');
-    var ph2 = h('button', 'act', '📸 사진·분할');
-    ph2.type = 'button';
-    ph2.addEventListener('click', function () { openStudio(it); });
-    arow2.appendChild(ph2);
+    var fr1 = h('div', 'kf-row');
+    var invI = document.createElement('input');
+    invI.type = 'text';
+    invI.value = it.invNo || '';
+    invI.placeholder = T('송장번호');
+    invI.setAttribute('inputmode', 'numeric');
+    invI.setAttribute('aria-label', T('송장번호') + ' ' + (it.no || ''));
+    invI.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); });
+    invI.addEventListener('change', function () { saveInvNo(it, this.value); });
+    var invP = h('button', 'kf-b', T('📷 송장 사진'));
+    invP.type = 'button';
+    invP.addEventListener('click', function () { ocrInvoice(it); });
+    fr1.append(invI, invP);
+
+    var fr2 = h('div', 'kf-row2');
+    var adb = h('button', 'kf-b', T('📮 주소·송장'));
+    adb.type = 'button';
+    adb.addEventListener('click', function () { openAddr(it); });
+    var phb = h('button', 'kf-b', (it.packKey || it.packThumb) ? T('🖼 포장 사진 보기') : T('📷 포장 사진'));
+    phb.type = 'button';
+    phb.addEventListener('click', function () {
+      if (it.packKey || it.packThumb) zoomPhoto(it.packKey, { packOf: it, thumb: it.packThumb });
+      else pickPackPhoto(it);
+    });
+    fr2.append(adb, phb);
+
+    var fr3 = h('div', 'kf-row2');
+    var ckbK = h('button', 'kf-ch' + (it.k ? ' on' : '') + (it.pend === 'k' ? ' pending' : ''), '🥕 ' + T('당근'));
+    ckbK.type = 'button';
+    ckbK.setAttribute('aria-pressed', it.k ? 'true' : 'false');
+    ckbK.addEventListener('click', function () { toggleChannel(it, 'k'); });
+    var ckbB = h('button', 'kf-ch bj' + (it.b ? ' on' : '') + (it.pend === 'b' ? ' pending' : ''), '⚡ ' + T('번장'));
+    ckbB.type = 'button';
+    ckbB.setAttribute('aria-pressed', it.b ? 'true' : 'false');
+    ckbB.addEventListener('click', function () { toggleChannel(it, 'b'); });
+    fr3.append(ckbK, ckbB);
+
+    body.append(fr1, fr2, fr3);
     if (s === 'done') {
-      var undo = h('button', 'act ghost', '↩️ 되돌리기');
-      undo.type = 'button';
-      undo.addEventListener('click', function () {
+      var undoB = h('button', 'kf-b', '↩️ ' + T('되돌리기'));
+      undoB.type = 'button';
+      undoB.addEventListener('click', function () {
         it.done = false;
         if (it.soldOn) { it[it.soldOn] = true; }
         it.soldOn = null;
@@ -3419,18 +3895,26 @@
         it.updatedAt = Date.now();
         saveItems();
         render();
-        toast('판매중으로 되돌렸어요');
+        toast(T('판매중으로 되돌렸어요'));
       });
-      arow2.appendChild(undo);
-    } else {
-      var cp = h('button', 'act', '📋 판매글 복사');
-      cp.type = 'button';
-      cp.addEventListener('click', function () { copyText(itemPost(it, 'k'), T('{no} 판매글 복사됨 ✓', { no: noLabel(it.no) })); });
-      arow2.appendChild(cp);
+      body.appendChild(undoB);
     }
-    el.appendChild(arow2);
+
+    var fEdit = h('button', 'kf-ic', '✏️');
+    fEdit.type = 'button';
+    fEdit.title = T('수정');
+    fEdit.setAttribute('aria-label', T('수정'));
+    fEdit.addEventListener('click', function () { openStudio(it); });
+    var fDel = h('button', 'kf-ic', '🗑');
+    fDel.type = 'button';
+    fDel.title = T('삭제');
+    fDel.setAttribute('aria-label', T('삭제'));
+    fDel.addEventListener('click', function () { removeItem(it); });
+
+    fold.append(fb, fEdit, fDel);
+    el.append(fold, body);
+
     el.addEventListener('click', function (e) {
-      if (state.sel) { e.preventDefault(); selToggle(it.id); return; }   /* 고르는 중에는 카드 전체가 체크 */
       var tgt = e.target;
       if (tgt && tgt.closest && tgt.closest('button,input,select,textarea,a,label')) return;
       openDetail(it);
@@ -3470,6 +3954,130 @@
     render();
   }
 
+  /* ── 수거 완료 — 수거번호 + 수거 날짜를 저장하고 포장완료 · 번장 피클 내리기 대기로 ── */
+  function pickupDone(it, collect, date) {
+    var no = String(collect || '').trim();
+    if (!no) {
+      toast(T('수거번호를 먼저 적어 주세요'));
+      var fence = document.querySelector('#list .kcard[data-id="' + it.id + '"] .k-in');
+      if (fence) { try { fence.focus(); } catch (e) {} }
+      return;
+    }
+    if (it.packed) {
+      if (!window.confirm(T('{no} 수거 완료를 되돌릴까요?', { no: noLabel(it.no) || '' }))) return;
+      it.packed = false;
+      it.packDate = '';
+      it.updatedAt = Date.now();
+      saveItems();
+      render();
+      toast(T('미포장으로 되돌렸어요'));
+      return;
+    }
+    it.collect = no;
+    it.packed = true;
+    it.packDate = String(date || '').trim() || tomorrowISO();
+    var onBunjang = it.b && it.soldOn !== 'b';
+    if (onBunjang && it.pend !== 'k') {
+      it.pend = 'b';
+      it.done = false;
+    }
+    it.updatedAt = Date.now();
+    saveItems();
+    render();
+    toast(onBunjang ? T('수거 완료 · 포장완료 · 번장 피클 내리기 대기') : T('수거 완료 · 포장완료로 처리했어요'));
+  }
+
+  /* ── 📷 당근 캡처 — 캡처 사진에서 수거번호·수거 날짜를 읽어 칸에 채운다 ── */
+  var COLLECT_SYS = '당근마켓 거래 캡처(수거 안내 화면)에서 수거번호와 수거 날짜를 읽는다.\n' +
+    '수거번호는 "263동/12.16일"처럼 건물·동 이름과 날짜/요일이 붙은 짧은 글이다(판매글 제목·가격·닉네임은 쓰지 않는다).\n' +
+    '수거 날짜는 YYYY-MM-DD 형식으로 바꾼다. 올해로 채운다.\n' +
+    '찾은 것만 채우고 없으면 빈칸으로 둔다.\n' +
+    '형식: {"collect":"","date":""}';
+  function ocrCollect(it, kIn, kDt) {
+    if (!readAIKey()) {
+      toast(T('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요'));
+      openSheet('moreSheet');
+      return;
+    }
+    var id = it.id;
+    pickImageFile(function (file) {
+      toast(T('캡처 읽는 중…'));
+      shrinkFile(file, 1200, 0.8).then(function (b) { return b ? blobToDataURL(b) : ''; })
+        .then(function (u) {
+          if (!u) throw new Error('no-image');
+          return aiVisionJson(u, COLLECT_SYS);
+        })
+        .then(function (out) {
+          var cur = items.filter(function (x) { return x.id === id; })[0];
+          if (!cur) return;
+          var c = String((out && (out.collect || out.pickupNo)) || '').trim();
+          var d = String((out && (out.date || out.pickupDate)) || '').trim();
+          var okD = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+          if (!c && !okD) { toast(T('수거번호를 못 읽었어요 · 직접 적어 주세요')); return; }
+          if (c) cur.collect = c.slice(0, 40);
+          if (okD && cur.packed) cur.packDate = okD;
+          cur.updatedAt = Date.now();
+          saveItems();
+          render();
+          var cardEl = document.querySelector('#list .kcard[data-id="' + id + '"]');
+          var ni = cardEl && cardEl.querySelector('.k-in');
+          var nd = cardEl && cardEl.querySelector('.k-dt');
+          if (ni && c) ni.value = cur.collect;
+          if (nd && okD) nd.value = okD;
+          toast(T('당근 캡처에서 채웠어요 · 확인하고 ✅ 완료를 눌러 주세요'));
+        })
+        .catch(function (err) { toast(aiErrMsg(err, '수거번호를 못 읽었어요 · 직접 적어 주세요')); });
+    });
+  }
+
+  /* ── 송장번호 저장 — 8자리 이상이면 번장 내리기 대기로 ── */
+  function saveInvNo(it, v) {
+    var no = String(v || '').replace(/[^0-9]/g, '');
+    it.invNo = no;
+    it.updatedAt = Date.now();
+    var pend = false;
+    if (no.length >= 8 && it.b && it.soldOn !== 'b' && !it.done && it.pend !== 'k') {
+      it.pend = 'b';
+      pend = true;
+    }
+    saveItems();
+    render();
+    if (pend) toast(T('송장번호를 저장했어요 · 번장 내리기 대기'));
+    else if (no.length >= 8) toast(T('송장번호를 저장했어요'));
+    else if (no) toast(T('송장번호를 8자리 이상 적어 주세요'));
+  }
+
+  /* ── 🤖 번장 피클 내리기 — 고른 상품(없으면 내리기 대기 전부)을 피클에 내리기 요청 ── */
+  function pickleSaleTargets() {
+    var picked = items.filter(function (x) { return !!selPick[x.id] && !x.done; });
+    if (picked.length) return picked;
+    return items.filter(function (x) { return x.pend === 'b'; });
+  }
+  function pickleSaleText(list) {
+    var lines = ['번개장터에서 아래 상품을 판매완료 처리하고 내려줘:'];
+    list.forEach(function (x) {
+      var bits = [];
+      if (x.invNo) bits.push('송장 ' + x.invNo);
+      if (x.collect) bits.push('수거 ' + x.collect);
+      lines.push('- No-' + (String(x.no || '').trim() || '-') + (x.name ? ' ' + x.name : '') +
+        (bits.length ? ' · ' + bits.join(' · ') : ''));
+    });
+    lines.push('내린 뒤에 알려줘.');
+    return lines.join('\n');
+  }
+  function pickleSale(list, one) {
+    list = (list || []).filter(function (x) { return x; });
+    var picked = Object.keys(selPick).length > 0;
+    if (!list.length) {
+      toast(picked ? T('번장에서 내릴 상품을 골라 주세요') : T('번장 내리기 대기인 상품이 없어요'));
+      return;
+    }
+    copyText(pickleSaleText(list), one
+      ? T('{no} 번장 피클 내리기 요청 문구를 복사했어요', { no: noLabel(list[0].no) || '' })
+      : T('{n}개 번장 피클 내리기 요청 문구를 복사했어요', { n: list.length }));
+    setTimeout(function () { toast(T('피클에 붙여넣으면 번장에서 내려줘요')); }, 2200);
+  }
+
   function removeItem(it) {
     if (!confirm(T('{no} 을(를) 지울까요?', { no: noLabel(it.no) + (it.name ? ' ' + it.name : '') }))) return;
     if (it.photoKey) idbDel(it.photoKey);
@@ -3481,11 +4089,14 @@
   }
 
   /* ══════════════════ ☑️ 여러 개 선택 → 한 번에 처리 ══════════════════ */
-  function selMode(on) {
-    state.sel = !!on;
-    selPick = {};
+  /* ☑️ 전체 — 화면에 보이는 상품을 모두 체크/해제 */
+  function selAllToggle() {
+    var rows = sortedItems().filter(match);
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!selPick[x.id]; });
+    if (allOn) selPick = {};
+    else rows.forEach(function (x) { selPick[x.id] = 1; });
+    lastRenderSig = '';
     render();
-    if (state.sel) toast('처리할 상품을 눌러 고르세요');
   }
   function selToggle(id) {
     if (selPick[id]) delete selPick[id];
@@ -3570,75 +4181,40 @@
     }
     return parts.join('\u0002');
   }
-  /* ☑️ 선택 바 글씨·버튼 상태 */
+  /* ☑️ 상단 관리 바 글씨·버튼 상태 (모두 선택 · 번장 피클 내리기 · DB 삭제) */
   function paintSelBar() {
     var n = Object.keys(selPick).length;
-    var on = !!state.sel;
-    var b = $('btnSel');
-    if (b) {
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.title = on ? T('선택 취소') : T('여러 개 선택');
-    }
-    var bar = $('selBar');
-    if (bar) bar.hidden = !on;
-    if (!on) return;
-    $('selCnt').textContent = T('{n}개 선택', { n: n });
     var rows = sortedItems().filter(match);
     var allOn = rows.length > 0 && rows.every(function (x) { return !!selPick[x.id]; });
-    $('btnSelAll').textContent = allOn ? T('전체 해제') : T('전체 선택');
-    $('btnSelDone').disabled = !n;
-    $('btnSelDel').disabled = !n;
+    var b = $('btnSel');
+    if (b) {
+      b.classList.toggle('on', allOn);
+      b.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+      b.title = allOn ? T('모두 해제') : T('모두 선택');
+    }
+    var lb = $('btnSelLb');
+    if (lb) lb.textContent = allOn ? T('모두 해제') : T('모두 선택');
+    /* DB 삭제 — 고른 게 있을 때만 숫자를 보여 준다 */
+    var dn = $('dbSelN');
+    if (dn) { dn.hidden = !n; dn.textContent = String(n); }
+    /* 🤖 번장 피클 내리기 — 고른 게 있으면 고른 것, 없으면 내리기 대기 전부 */
+    var pn = $('pbSaleN');
+    if (pn) {
+      var cnt = n ? selRows().filter(function (x) { return !x.done; }).length : items.filter(function (x) { return x.pend === 'b'; }).length;
+      pn.hidden = !cnt;
+      pn.textContent = String(cnt);
+    }
   }
   function render() {
     var sig = renderSig();
     if (sig === lastRenderSig) { paintSelBar(); return; }
     lastRenderSig = sig;
     var all = items;
-    var both = all.filter(function (x) { return x.k && x.b && !x.done; }).length;
-    var unpacked = all.filter(function (x) { return !x.packed && statusOf(x) !== 'done'; }).length;
-    var pendB = all.filter(function (x) { return x.pend === 'b'; });
     var pendK = all.filter(function (x) { return x.pend === 'k'; });
-    var pendN = pendB.length + pendK.length;
 
-    $('stAll').textContent = String(all.length);
-    $('stBoth').textContent = String(both);
-    $('stUnpacked').textContent = String(unpacked);
-    $('stPending').textContent = String(pendN);
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-stat]'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-stat') === state.filter);
-    });
     Array.prototype.forEach.call(document.querySelectorAll('#filterRow [data-f]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-f') === state.filter);
     });
-
-    /* 정리 대기 바 */
-    var bar = $('pendBar');
-    bar.hidden = !pendN;
-    if (pendN) {
-      var parts = [];
-      if (pendB.length) parts.push(T('번장 {n}건', { n: pendB.length }));
-      if (pendK.length) parts.push(T('당근 {n}건', { n: pendK.length }));
-      $('pbText').textContent = parts.join(' · ') + T(' 내리면 끝나요');
-      $('btnCopyPendB').hidden = !pendB.length;
-      $('btnCopyPendK').hidden = !pendK.length;
-    }
-
-    /* 수거동 칩 */
-    var dongBox = $('dongRow');
-    dongBox.textContent = '';
-    var counts = {};
-    all.forEach(function (x) {
-      var d = dongOf(x);
-      if (d) counts[d] = (counts[d] || 0) + 1;
-    });
-    var names = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, 'ko', { numeric: true }); });
-    if (state.dong !== 'all' && names.indexOf(state.dong) === -1) state.dong = 'all';
-    if (names.length) {
-      dongBox.appendChild(dongChip('all', '수거 전체', all.filter(dongOf).length));
-      names.forEach(function (d) { dongBox.appendChild(dongChip(d, d, counts[d])); });
-    }
 
     /* 목록 */
     var list = $('list');
@@ -3647,7 +4223,7 @@
     if (!rows.length) {
       var emp = h('div', 'empty');
       if (!all.length) {
-        emp.innerHTML = T('<b>아직 등록한 상품이 없어요</b><span>위 <i>📸 사진 찍어 올리기</i>를 눌러<br>찍고 → 분할 → 저장하면 당근·번장에<br>같은 품번으로 같이 올라가요.</span>');
+        emp.innerHTML = T('<b>아직 등록한 상품이 없어요</b><span>1번 <i>📸 찍기·분할</i>에서 찍어 저장하면<br>출고할 상품이 여기에 모여요.</span>');
       } else {
         emp.innerHTML = T('<b>조건에 맞는 상품이 없어요</b><span>검색어나 필터를 바꿔 보세요.</span>');
       }
@@ -3657,15 +4233,13 @@
     }
 
     paintSelBar();
-    renderBunjang();
 
-    /* 탭 배지 */
+    /* 탭 배지 — 내리기 대기(당근) 건수 */
     var bk = $('badgeK');
-    bk.hidden = !pendK.length;
-    bk.textContent = String(pendK.length);
-    var bb = $('badgeB');
-    bb.hidden = !pendB.length;
-    bb.textContent = String(pendB.length);
+    if (bk) {
+      bk.hidden = !pendK.length;
+      bk.textContent = String(pendK.length);
+    }
   }
 
   function dongChip(key, label, num) {
@@ -3678,134 +4252,6 @@
       render();
     });
     return b;
-  }
-
-  /* ══════════════════ 2번 탭 · 번개장터 ══════════════════ */
-  function bjItems() {
-    return sortedItems().filter(function (x) { return x.b || x.pend === 'b' || x.soldOn === 'b'; });
-  }
-  function renderBunjang() {
-    var list = bjItems();
-    var listed = list.filter(function (x) { return x.b && x.pend !== 'b'; }).length;
-    var pend = items.filter(function (x) { return x.pend === 'b'; }).length;
-    $('bjAll').textContent = String(list.length);
-    $('bjListed').textContent = String(listed);
-    $('bjPending').textContent = String(pend);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-bstat]'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-bstat') === state.bstat);
-    });
-    var bulk = $('btnBulkB');
-    bulk.textContent = T('⚡ 번장 내리기 대기 {n}건 · 품번 복사', { n: pend });
-    bulk.disabled = !pend;
-    bulk.style.opacity = pend ? '1' : '.5';
-
-    var box = $('bjList');
-    box.textContent = '';
-    var rows = list.filter(function (x) {
-      if (state.bstat === 'listed') return x.b && x.pend !== 'b';
-      if (state.bstat === 'pending') return x.pend === 'b';
-      return true;
-    });
-    if (!rows.length) {
-      var emp = h('div', 'empty');
-      emp.innerHTML = list.length
-        ? T('<b>조건에 맞는 상품이 없어요</b><span>필터를 바꿔 보세요.</span>')
-        : T('<b>아직 번장에 공유된 상품이 없어요</b><span>당근에서 사진을 찍어 저장하면<br>같은 품번으로 여기에도 올라가요.</span>');
-      box.appendChild(emp);
-      return;
-    }
-    rows.forEach(function (it) { box.appendChild(bjCard(it)); });
-  }
-
-  function bjCard(it) {
-    var s = statusOf(it);
-    var el = h('article', 'card st-' + s);
-    var head = h('div', 'c-head');
-    var thumb = h('button', 'thumb');
-    thumb.type = 'button';
-    thumb.setAttribute('aria-label', T('{no} 사진', { no: it.no || '' }));
-    if (it.photoKey || it.thumb) {
-      var im = h('img'); im.alt = ''; setPhoto(im, it.photoKey, it.thumb); thumb.appendChild(im);
-      thumb.addEventListener('click', function () { zoomPhoto(it.photoKey, { thumb: it.thumb }); });
-    } else thumb.textContent = '👕';
-    thumb.appendChild(h('span', 'thumb-no', it.no || '-'));
-
-    var info = h('div', 'c-info');
-    var l1 = h('div', 'c-l1');
-    l1.appendChild(h('span', 'no', noLabel(it.no) || '품번 없음'));
-    if (it.collect) l1.appendChild(h('span', 'collect', it.collect));
-    info.appendChild(l1);
-    info.appendChild(h('div', 'c-name', it.name || '상품명 없음'));
-    var l3 = h('div', 'c-l3');
-    l3.appendChild(h('span', 'price', fmtPrice(it.price)));
-    l3.appendChild(h('span', 'pill2 ' + pillClass(it), pillText(it)));
-    info.appendChild(l3);
-    head.append(thumb, info);
-    el.appendChild(head);
-
-    var line = h('div', 'hint');
-    line.style.margin = '7px 0 0';
-    var ktxt = T(it.soldOn === 'k' || (it.pend === 'b') ? '🥕 당근 판매완료' : (it.k ? '🥕 당근 판매중' : '🥕 당근 미등록'));
-    var btxt = T(it.b ? '⚡ 번장 등록중' : (it.soldOn === 'b' ? '⚡ 번장 판매완료' : '⚡ 번장 미등록'));
-    line.textContent = ktxt + ' · ' + btxt;
-    el.appendChild(line);
-
-    /* 구매자 주소 · 송장 */
-    var ad = h('div', 'bjaddr');
-    var al = h('div', 'al');
-    if (it.buyer || it.phone || it.addr || it.zip) {
-      al.appendChild(document.createTextNode('📮 '));
-      al.appendChild(h('b', null, it.buyer || '-'));
-      al.appendChild(document.createTextNode(' ' + [it.zip, it.addr].filter(Boolean).join(' ') + (it.invNo ? ' · 🚚 ' + it.invNo : '')));
-    } else {
-      al.appendChild(h('span', 'no-addr', '📮 ' + T('주소를 넣어 주세요')));
-    }
-    ad.appendChild(al);
-    el.appendChild(ad);
-
-    var arow = h('div', 'arow');
-    var cp = h('button', 'act b', '📋 번장 판매글 복사');
-    cp.type = 'button';
-    cp.addEventListener('click', function () { copyText(itemPost(it, 'b'), T('{no} 번장 판매글 복사됨 ✓', { no: noLabel(it.no) })); });
-    var tg = h('button', 'act' + (it.b ? ' done' : ''),
-      it.b ? (it.pend === 'b' ? '⚡ 내리기 전' : '✓ 번장 등록됨') : '등록 완료로 표시');
-    tg.type = 'button';
-    tg.addEventListener('click', function () {
-      it.b = !it.b;
-      if (it.b) { it.done = false; if (it.pend === 'b') it.pend = null; }
-      it.updatedAt = Date.now();
-      saveItems(); render();
-      toast(it.b ? '⚡ 번장 등록중으로 표시했어요' : '⚡ 번장 등록 해제했어요');
-    });
-    arow.append(cp, tg);
-    el.appendChild(arow);
-
-    var arow3 = h('div', 'arow');
-    var ab = h('button', 'act', '📮 ' + T('📮 주소') + ((it.buyer || it.addr) ? ' ✓' : ''));
-    ab.type = 'button';
-    ab.addEventListener('click', function () { openAddr(it); });
-    arow3.appendChild(ab);
-    el.appendChild(arow3);
-
-    if (it.pend === 'b') {
-      var un = h('button', 'act wide done', '✓ 번장 내림 완료');
-      un.type = 'button';
-      un.style.marginTop = '6px';
-      un.style.width = '100%';
-      un.addEventListener('click', function () {
-        it.b = false; it.pend = null; it.done = true;
-        it.updatedAt = Date.now();
-        saveItems(); render();
-        toast('번장 내림 완료 · 거래완료로 처리했어요');
-      });
-      el.appendChild(un);
-    }
-    el.addEventListener('click', function (e) {
-      var tgt = e.target;
-      if (tgt && tgt.closest && tgt.closest('button,input,select,textarea,a,label')) return;
-      openDetail(it);
-    });
-    return el;
   }
 
   /* ══════════════════ 판매글 ══════════════════ */
@@ -3962,7 +4408,10 @@
   var busy = false;
   var pendingSplit = false;
   var editingId = null;
-  var chK = true, chB = true, stampNo = true, stampCollect = true;
+  var chK = true, chB = true, stampNo = true;
+  var LS_NUKKI = 'dkpw_nukki_v1';
+  var nukkiOn = false;          /* ✂️ 누끼 — 켜면 배경을 흰색으로 정리해서 분할한다(폰에 기억) */
+  try { nukkiOn = localStorage.getItem(LS_NUKKI) === '1'; } catch (e) {}
   var postEdited = false;
   var aiBody = '';        /* AI가 쓴 판매글 본문 (상품 정보와 함께 저장·공유) */
   var splitTimer = null;
@@ -3996,10 +4445,8 @@
   function paintStamps() {
     $('stStampNo').textContent = stampNo ? 'ON' : 'OFF';
     $('stStampNo').setAttribute('data-on', stampNo ? '1' : '0');
-    $('stStampCollect').textContent = stampCollect ? 'ON' : 'OFF';
-    $('stStampCollect').setAttribute('data-on', stampCollect ? '1' : '0');
-    $('stStampCollect').disabled = !stampNo;
-    $('stStampCollect').style.opacity = stampNo ? '1' : '.45';
+    $('stNukki').textContent = nukkiOn ? 'ON' : 'OFF';
+    $('stNukki').setAttribute('data-on', nukkiOn ? '1' : '0');
   }
   function paintHeadNo() { $('stNo').textContent = noLabel(getNo()) || 'No.'; }
   var lastStatus = { msg: '', kind: '', vars: null };
@@ -4023,7 +4470,6 @@
 
     $('stSub').textContent = T(item ? '품번·실측 고치고 다시 저장' : '찍고 → 분할 → 저장하면 2번 업로드 탭에 올라가요');
     $('stNoInput').value = item ? (item.no || '') : (meta.nextNo || 'A001');
-    $('stCollect').value = item ? (item.collect || '') : (meta.lastCollect || '');
     $('stName').value = item ? (item.name || '') : '';
     $('stPrice').value = item ? (item.price || '') : '';
     $('stChest').value = item ? (item.chest || '') : '';
@@ -4036,7 +4482,6 @@
     chK = item ? !!item.k : true;
     chB = item ? (item.b !== undefined ? !!item.b : true) : true;
     stampNo = meta.stampNo !== false;
-    stampCollect = meta.stampCollect !== false;
     paintChannels();
     paintStamps();
     paintHeadNo();
@@ -4046,8 +4491,7 @@
     renderPost();
     renderSaveLabels();
     renderPfxChips();
-    status(item ? '사진을 새로 넣으면 다시 분할돼요.' : '사진을 올리면 바로 분할돼요.');
-    renderCollectChips();
+    status(item ? '사진을 새로 넣으면 다시 분할돼요.' : '사진을 올리면 장수에 맞춰 자동으로 분할돼요.');
     $('stSave').textContent = T(item ? '💾 수정 저장' : '⬆️ 저장 · 공유함 보내기');
 
     setTab('capture');
@@ -4141,26 +4585,8 @@
     box.appendChild(bz);
   }
 
-  function renderCollectChips() {
-    var box = $('stCollectChips');
-    box.textContent = '';
-    var list = (meta.recentCollects || []).filter(Boolean).slice(0, 4);
-    if (!list.length) { box.style.display = 'none'; return; }
-    box.style.display = '';
-    list.forEach(function (v) {
-      var b = h('button', 'chip', v);
-      b.type = 'button';
-      b.addEventListener('click', function () {
-        $('stCollect').value = v;
-        if (photos.length) t0Split('auto');
-      });
-      box.appendChild(b);
-    });
-  }
-
   /* ── 사진 추가 ── */
   var MAX_PHOTOS = 6;
-  var MAX_CUTS = 8;      /* ⚡ 1초 자동 분할 결과는 항상 8매 (원본 컷 먼저 + 남는 칸은 확대 분할) */
   async function addFiles(fileList) {
     var list = Array.prototype.slice.call(fileList || []).filter(function (f) {
       return f && (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.test(f.name || ''));
@@ -4209,10 +4635,8 @@
     $('stPhotoCnt').textContent = T('{n}장', { n: photos.length });
     $('stClear').style.display = photos.length ? 'inline-block' : 'none';
     $('stPHint').textContent = !photos.length
-      ? T('사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)')
-      : (photos.length === 1
-        ? T('1장으로 전체 1컷 + 확대 7컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.')
-        : T('{n}장은 전체 컷 {n}장 + 확대 {c}컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.', { n: photos.length, c: MAX_CUTS - photos.length }));
+      ? T('4장 7컷 · 5장 8컷 · 6장 9컷 · 마지막 컷에 품번')
+      : T('{n}장 → {c}컷으로 나눠요. 마지막 컷에 품번이 찍혀요.', { n: photos.length, c: cutTarget(photos.length) });
   }
 
   /* ── 분할 (당근 3:4) ── */
@@ -4259,24 +4683,93 @@
     { at: 0, label: 'detail', rg: { x0: 0.30, y0: 0.56, x1: 0.70, y1: 0.86 } },  /* 원단·조직 */
     { at: 0, label: 'detail', rg: { x0: 0.16, y0: 0.72, x1: 0.84, y1: 0.99 } }   /* 밑단 박음질 */
   ];
+  /* ── 분할 컷 수: 올린 사진 장수에 맞춰 나뉜다 ─────────────────────
+     1~4장 → 7컷 (원본 1~4 + 확대 6~3) · 5장 → 8컷 (원본 5 + 확대 3) · 6장 → 9컷 (원본 6 + 확대 3)
+     마지막 컷 우측 하단에 품번이 찍힌다. */
+  function cutTarget(n) {
+    if (!n || n < 1) return 0;
+    if (n >= 6) return 9;
+    if (n === 5) return 8;
+    return 7;
+  }
   function planCuts(imgs) {
     var specs = [];
     var n = imgs.length;
     if (!n) return specs;
+    var target = cutTarget(n);
     /* ① 원본 전체 컷 — 올린 순서 그대로 (1번 전체, 2번 뒷면, 나머지 디테일) */
-    var origN = Math.min(n, MAX_CUTS);
+    var origN = Math.min(n, target);
     for (var i = 0; i < origN; i++) {
       /* 1번은 전체, 2번은 뒷면, 3번부터는 '원본 3'처럼 몇 번째로 올린 사진인지 보이게 */
       var olb = i === 0 ? LABELS.full : (i === 1 ? LABELS.back : ('원본 ' + (i + 1)));
-      specs.push({ img: imgs[i], label: olb, mode: 'fit' });
+      specs.push({ img: imgs[i], at: i, label: olb, mode: 'fit' });
     }
     /* ② 남는 칸은 확대 분할 */
-    for (var z = 0; specs.length < MAX_CUTS && z < ZOOMS.length; z++) {
+    for (var z = 0; specs.length < target && z < ZOOMS.length; z++) {
       var zz = ZOOMS[z];
       if (zz.at >= n) continue;                    /* 그 사진이 없으면 건너뛰고 다른 확대컷으로 */
-      specs.push({ img: imgs[zz.at], label: LABELS[zz.label], mode: 'crop', rg: zz.rg });
+      specs.push({ img: imgs[zz.at], at: zz.at, label: LABELS[zz.label], mode: 'crop', rg: zz.rg });
     }
-    return specs.slice(0, MAX_CUTS);
+    return specs.slice(0, target);
+  }
+
+  /* ── 누끼(배경 정리): 테두리에서 이어진 배경색만 흰색으로 지운다 ──
+     사진은 폰 밖으로 나가지 않는다(브라우저 캔버스에서만 처리). 사진을 한 번만 처리해 두고
+     모든 컷이 그 결과를 나눠 쓴다. */
+  function bgCleanCanvas(img) {
+    var w0 = img.width || img.naturalWidth || 0;
+    var h0 = img.height || img.naturalHeight || 0;
+    if (!w0 || !h0) return img;
+    var maxSide = 1400;
+    var sc = Math.min(1, maxSide / Math.max(w0, h0));
+    var w = Math.max(1, Math.round(w0 * sc)), h2 = Math.max(1, Math.round(h0 * sc));
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h2;
+    var cx = cv.getContext('2d', { willReadFrequently: true });
+    if (!cx) return img;
+    cx.drawImage(img, 0, 0, w, h2);
+    var data;
+    try { data = cx.getImageData(0, 0, w, h2); } catch (e) { return img; }
+    var px = data.data;
+
+    /* 1) 테두리 둘레에서 배경색 중앙값을 찾는다 */
+    var n = w * h2, i, x, y;
+    var sr = [], sg = [], sb = [];
+    function sample(xx, yy) {
+      var p = (yy * w + xx) << 2;
+      sr.push(px[p]); sg.push(px[p + 1]); sb.push(px[p + 2]);
+    }
+    var stX = Math.max(1, Math.round(w / 60)), stY = Math.max(1, Math.round(h2 / 60));
+    for (x = 0; x < w; x += stX) { sample(x, 0); sample(x, h2 - 1); }
+    for (y = 0; y < h2; y += stY) { sample(0, y); sample(w - 1, y); }
+    function med(a) { a.sort(function (m, k) { return m - k; }); return a[a.length >> 1] || 0; }
+    var mr = med(sr), mg = med(sg), mb = med(sb);
+
+    /* 2) 테두리에서 이어진 같은 색만 지운다(옷 안쪽은 건드리지 않는다) */
+    var tol = 30;
+    var queue = new Int32Array(n);
+    var seen = new Uint8Array(n);
+    var head = 0, tail = 0;
+    function push(idx) {
+      if (seen[idx]) return;
+      var p = idx << 2;
+      if (Math.abs(px[p] - mr) > tol || Math.abs(px[p + 1] - mg) > tol || Math.abs(px[p + 2] - mb) > tol) return;
+      seen[idx] = 1; queue[tail++] = idx;
+    }
+    for (x = 0; x < w; x++) { push(x); push((h2 - 1) * w + x); }
+    for (y = 0; y < h2; y++) { push(y * w); push(y * w + (w - 1)); }
+    while (head < tail) {
+      i = queue[head++];
+      var pp = i << 2;
+      px[pp] = 255; px[pp + 1] = 255; px[pp + 2] = 255;
+      x = i % w;
+      if (x > 0) push(i - 1);
+      if (x < w - 1) push(i + 1);
+      if (i >= w) push(i - w);
+      if (i + w < n) push(i + w);
+    }
+    try { cx.putImageData(data, 0, 0); } catch (e) { return img; }
+    return cv;
   }
 
   function roundRect(ctx, x, y, w, hh, r) {
@@ -4342,9 +4835,17 @@
     if (!imgs.length) return [];
     var size = cutSize();
     var specs = planCuts(imgs);
+    /* 누끼 ON — 사진마다 한 번만 배경을 지우고 모든 컷이 나눠 쓴다 */
+    var cleaned = null;
+    if (nukkiOn) {
+      cleaned = [];
+      for (var ci = 0; ci < imgs.length; ci++) {
+        cleaned.push(bgCleanCanvas(imgs[ci]));
+        await new Promise(function (r) { setTimeout(r, 0); });
+      }
+    }
     var detailN = 0;
     var no = getNo();
-    var collect = $('stCollect').value.trim();
     var out = [];
     for (var k = 0; k < specs.length; k++) {
       var spec = specs[k];
@@ -4355,13 +4856,14 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       try { ctx.filter = CUT_LOOK; } catch (e) {}
-      if (spec.mode === 'fit') drawFit(ctx, spec.img, size.w, size.h);
-      else drawCrop(ctx, spec.img, spec.rg, size.w, size.h);
+      var src = (cleaned && cleaned[spec.at]) || spec.img;
+      if (spec.mode === 'fit') drawFit(ctx, src, size.w, size.h);
+      else drawCrop(ctx, src, spec.rg, size.w, size.h);
       ctx.filter = 'none';
       var label = spec.label;
       if (label === LABELS.detail) { detailN += 1; label = LABELS.detail + ' ' + detailN; }
       if (k === specs.length - 1 && stampNo) {
-        stampCut(ctx, size.w, size.h, no, stampCollect ? collect : '');
+        stampCut(ctx, size.w, size.h, no, '');
       }
       out.push({
         src: cv.toDataURL('image/jpeg', q),
@@ -4373,6 +4875,8 @@
     return out;
   }
 
+  /* shop = '버튼으로 누른 분할' — 분할이 끝나면 그대로 품번·상품명을 저장하고
+     2번 업로드·공유 탭(공유함)으로 보낸다. (자동 재분할은 화면만 다시 그린다) */
   async function t0Split(reason) {
     if (!photos.length) {
       if (reason === 'auto') return;
@@ -4380,12 +4884,14 @@
       toast('사진을 먼저 올려 주세요');
       return;
     }
-    if (busy) { pendingSplit = true; return; }
+    /* 분할 중에 또 눌렀다 — 버튼으로 누른 분할이면 끝난 뒤 저장까지 이어 간다 */
+    if (busy) { pendingSplit = (reason === 'shop' || pendingSplit === 'shop') ? 'shop' : 'auto'; return; }
     busy = true;
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     $('stSplit').disabled = true;
     $('stSplit').textContent = T('⚡ 분할 중…');
     if (reason !== 'auto') status('분할 중…');
+    var okSplit = false;
     try {
       var res = await buildCuts(0.86);
       var ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
@@ -4399,13 +4905,19 @@
         ? '✓ {sec}초 만에 {n}컷 완성 · 마지막 컷에 {stamp} 찍힘'
         : '분할할 사진이 없어요.', res.length ? 'ok' : 'warn',
         { sec: sec, n: res.length, stamp: stampNo ? noLabel(getNo()) : T('품번 없음') });
+      okSplit = !!res.length;
     } catch (e) {
       status('분할에 실패했어요. 사진을 다시 올려 주세요.', 'warn');
     } finally {
       busy = false;
       $('stSplit').disabled = false;
-      $('stSplit').textContent = T('⚡ 1초 자동 분할');
-      if (pendingSplit) { pendingSplit = false; t0Split('auto'); }
+      $('stSplit').textContent = T('⚡ 1초 자동분할');
+      if (pendingSplit) { var pr = pendingSplit; pendingSplit = null; t0Split(pr); }
+    }
+    /* 버튼으로 누른 분할 → 바로 업로드 탭으로 */
+    if (okSplit && reason === 'shop') {
+      toast('분할했어요 · 업로드 탭으로 보냈어요');
+      saveStudio();
     }
   }
 
@@ -4425,8 +4937,8 @@
       pic.appendChild(h('span', 'rnum', (i + 1) + '/' + cuts.length));
       card2.appendChild(pic);
       if (last && stampNo) {
-        var col = $('stCollect').value.trim();
-        card2.appendChild(h('div', 'rno', T('🏷 {stamp} 찍힘', { stamp: (noLabel(getNo()) || T('품번')) + (stampCollect && col ? ' · ' + col : '') })));
+        var col = '';
+        card2.appendChild(h('div', 'rno', T('🏷 {stamp} 찍힘', { stamp: (noLabel(getNo()) || T('품번')) + col })));
       }
       g.appendChild(card2);
     });
@@ -4808,7 +5320,7 @@
     var target = isEdit ? items.filter(function (x) { return x.id === editingId; })[0] : null;
     var fields = {
       no: no,
-      collect: $('stCollect').value.trim(),
+      collect: (target ? target.collect : '') || '',
       name: $('stName').value.trim(),
       price: parsePrice($('stPrice').value),
       chest: $('stChest').value.trim(),
@@ -4853,14 +5365,7 @@
       meta.prefix = noParts(fields.no).p || '';
       if (!aiNoteAuto) meta.note = fields.note;   /* AI가 쓴 멘트는 다음 상품으로 이어지지 않게 */
       meta.stampNo = stampNo;
-      meta.stampCollect = stampCollect;
       meta.quality = $('stQuality').value;
-      if (fields.collect) {
-        meta.lastCollect = fields.collect;
-        var rc = (meta.recentCollects || []).filter(function (v) { return v !== fields.collect; });
-        rc.unshift(fields.collect);
-        meta.recentCollects = rc.slice(0, 4);
-      }
       saveItems();
       saveMeta();
       render();
@@ -4886,17 +5391,21 @@
       var needShare = isEdit ? (!keepPhoto && photos.length > 0) : true;
       if (!needShare) return null;
 
-      /* 2) 원본 + 분할컷을 공유함(2번 업로드 탭)에 함께 올리기 */
-      if (sync.mode !== 'live' || share.mode !== 'live') {
+      /* 2) 분할컷을 공유함(2번 업로드 탭)에 올리기 — 2번 탭을 열지 않았어도 바로 올라가게 */
+      if (sync.mode === 'live' && share.mode !== 'live') listenShare();
+      if (sync.mode !== 'live') {
         /* 상품관리에는 저장됐으니, 다시 누르면 이 상품을 고치는 것으로 (중복 등록 방지) */
         if (savedNew) { editingId = savedNew; btnText = T('💾 수정 저장'); $('stSave').textContent = btnText; }
         toast('인터넷이 없어 공유함에는 못 올렸어요 · 사진은 찍기 탭에 그대로 있어요');
         return null;
       }
       btn.textContent = T('공유함에 올리는 중…');
+      /* 업로드 탭에는 분할컷만 올린다 — 원본까지 올리면 카드 사진이 두 번씩 보인다 */
       var list = [];
-      photos.forEach(function (p) { list.push({ src: p.src, kind: 'orig' }); });
       cuts.forEach(function (c) { list.push({ src: c.src, kind: 'cut' }); });
+      if (!list.length) {
+        photos.forEach(function (p) { list.push({ src: p.src, kind: 'cut' }); });   /* 분할 전이면 원본을 분할컷 대신 */
+      }
       if (!list.length) return null;
       return shareWrite(fields, list, function (txt) { btn.textContent = txt; }).then(function () {
         wentShare = true;
@@ -4999,8 +5508,8 @@
     share.items.slice().sort(function (a, b) { return (+b.ts || 0) - (+a.ts || 0); }).forEach(function (x) { look(x.no); });
   }
 
-  /* ══════════════════ 탭 (📸 찍기·분할 ↔ 📤 업로드·공유 중심) ══════════════════ */
-  var VIEWS = { capture: 'viewCapture', share: 'viewShare', karrot: 'viewKarrot', bunjang: 'viewBunjang' };
+  /* ══════════════════ 탭 (📸 찍기·분할 → 📤 업로드·공유 → 🥕 상품·출고관리) ══════════════════ */
+  var VIEWS = { capture: 'viewCapture', share: 'viewShare', karrot: 'viewKarrot' };
   function setTab(tab) {
     state.tab = VIEWS[tab] ? tab : 'capture';
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== state.tab; });
@@ -5009,16 +5518,13 @@
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (state.tab === 'bunjang') {
-      $('brandTitle').innerHTML = T('⚡ 번개장터 <em>송장</em>');
-      $('brandSub').textContent = T('CJ 송장 · 운송장 엑셀 · 내리기 대기');
-    } else if (state.tab === 'share') {
+    if (state.tab === 'share') {
       $('brandTitle').innerHTML = T('📤 업로드 <em>공유</em>');
-      $('brandSub').textContent = T('사진 저장 · 문구 복사 · AI 모델 · 삭제');
+      $('brandSub').textContent = T('사진 저장 · 문구 복사 · 번장 피클');
       openShareTab();
     } else if (state.tab === 'karrot') {
-      $('brandTitle').innerHTML = T('🥕 당근 <em>상품관리</em>');
-      $('brandSub').textContent = T('찍으면 1초 분할 · 번장은 같은 품번으로');
+      $('brandTitle').innerHTML = T('🥕 상품 <em>출고관리</em>');
+      $('brandSub').textContent = T('수거·송장·번장 내리기');
     } else {
       $('brandTitle').innerHTML = T('📸 찍기 <em>분할</em>');
       $('brandSub').textContent = T('찍고 → 분할 → 저장하면 업로드 탭으로');
@@ -5566,20 +6072,14 @@
     ar.appendChild(ed);
     box.appendChild(ar);
 
-    var ar2 = h('div', 'row2');
-    var cp = h('button', '', '📋 ' + T('당근 판매글 복사'));
-    cp.type = 'button';
-    cp.addEventListener('click', function () {
-      copyText(itemPost(it, 'k'), T('{no} 판매글 복사됨 ✓', { no: noLabel(it.no) }));
-    });
-    ar2.appendChild(cp);
-    if (it.b || it.pend === 'b' || it.soldOn === 'b') {
+    if (it.b || it.pend === 'b' || it.soldOn === 'b' || it.invNo) {
+      var ar2 = h('div', 'row2');
       var ab = h('button', 'on', '📮 ' + T('주소·송장'));
       ab.type = 'button';
       ab.addEventListener('click', function () { detailSave(); openAddr(it); });
       ar2.appendChild(ab);
+      box.appendChild(ar2);
     }
-    box.appendChild(ar2);
   }
 
   /* ══════════════════ 🎤 음성 입력 (Whisper → AI 칸 나누기) ══════════════════ */
@@ -5621,7 +6121,6 @@
     studio: {
       fields: [
         { k: 'no', id: 'stNoInput', clean: 'alnum' },
-        { k: 'collect', id: 'stCollect' },
         { k: 'name', id: 'stName' },
         { k: 'chest', id: 'stChest', clean: 'num' },
         { k: 'len', id: 'stLen', clean: 'num' },
@@ -5631,23 +6130,14 @@
       ],
       sys: MIC_SYS_BASE + '\n상품명(name)은 옷 이름을 한국어로 적는다. 태국어로 말해도 한국어 상품명으로 번역한다(예: เสื้อโปโล → 폴로 니트).\n' +
         '멘트(note)는 상태·특징을 짧게. 판매글 본문(desc)은 길게 말했을 때만 2~5줄.\n' +
-        '수거번호(collect)는 "263동/12.14월" 형식, 품번(no)은 영문+숫자(A001 · V001) 형식이다. 숫자만 말해도 앞글자를 붙이지 말고 그대로 적는다.\n' +
+        '품번(no)은 영문+숫자(A001 · V001) 형식이다. 숫자만 말해도 앞글자를 붙이지 말고 그대로 적는다.\n' +
         '말에 품번이 없으면 no는 ""(빈칸)로 둔다 — 앱이 지금 칸에 있는 번호를 그대로 둔다.\n' +
-        '형식: {"no":"","collect":"","name":"","chest":"","len":"","price":"","note":"","desc":""}',
+        '형식: {"no":"","name":"","chest":"","len":"","price":"","note":"","desc":""}',
       after: function () {
         paintHeadNo(); syncInch(); renderPost();
         /* 말로 품번이 바뀌었으면 마지막 컷의 품번도 다시 찍는다 */
         if (photos.length && stampNo) scheduleSplit();
       }
-    },
-    studioCollect: {
-      fields: [
-        { k: 'collect', id: 'stCollect' },
-        { k: 'no', id: 'stNoInput', clean: 'alnum' }
-      ],
-      sys: MIC_SYS_BASE + '\n수거번호(collect)는 "263동/12.14월" 형식. 품번(no)은 영문+숫자(A001 · V001) 형식.\n' +
-        '형식: {"collect":"","no":""}',
-      after: function () { paintHeadNo(); renderPost(); renderCollectChips(); }
     },
     studioDesc: {
       fields: [{ k: 'desc', desc: true }],
@@ -6313,11 +6803,13 @@
           if (!cur) return;
           if (no.length < 8) { toast('운송장번호를 못 읽었어요 · 다시 찍어 주세요'); return; }
           cur.invNo = no;
+          var pend = false;
+          if (cur.b && cur.soldOn !== 'b' && !cur.done && cur.pend !== 'k') { cur.pend = 'b'; pend = true; }
           cur.updatedAt = Date.now();
           saveItems();
           if (asId === id) renderAddr();
           render();
-          toast('운송장 {no} 인식 ✓', { no: no });
+          toast(pend ? '운송장 {no} 인식 ✓ · 번장 내리기 대기' : '운송장 {no} 인식 ✓', { no: no });
         })
         .catch(function (err) { toast(aiErrMsg(err, '운송장번호를 못 읽었어요 · 다시 찍어 주세요')); });
     });
@@ -6462,7 +6954,6 @@
   var SHARE_SEND_MAX = 10;                  /* 📤 카톡 공유로 한 번에 보낼 수 있는 최대 장수 (안드로이드는 그 위로는 창이 안 열린다) */
   var SHARE_CAP = 120 * 1024;               /* 사진 한 장 120KB 이하 (1문서 1MB 제한을 넘지 않게 사진은 서브문서로) */
   var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, rows: {}, first: true };
-  var shareUp = { files: [], urls: [], busy: false, noTouched: false };
 
   function shareColRef() { return sync.fs.collection(sync.db, 'shops', 'dream', 'share'); }
   function shareDocRef(id) { return sync.fs.doc(sync.db, 'shops', 'dream', 'share', id); }
@@ -6485,6 +6976,7 @@
             name: o.name || '', chest: o.chest || '', len: o.len || '', desc: o.desc || '',
             ts: +o.ts || 0, at: +o.at || 0, uid: o.uid || '', n: +o.n || 0,
             done: !!o.done, doneAt: +o.doneAt || 0, aiAt: +o.aiAt || 0, aiSex: o.aiSex || '',
+            bjq: +o.bjq || 0,
             ths: Array.isArray(o.ths) ? o.ths.filter(Boolean) : []
           });
         });
@@ -6496,6 +6988,8 @@
         var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
         share.items = arr;
         Object.keys(share.photos).forEach(function (id) { if (!seen[id]) delete share.photos[id]; });
+        /* 사라진 상품은 체크에서도 뺀다 */
+        Object.keys(sharePick).forEach(function (id) { if (!seen[id]) delete sharePick[id]; });
         renderShare(true);
         paintShareBadge();
         if (!share.first && fresh.length && state.tab !== 'share') {
@@ -6520,14 +7014,7 @@
     b.textContent = String(wait);
   }
 
-  function shareAutoNo() {
-    var base = String(meta.nextNo || '').trim();
-    if (noParts(base).digits) return base;
-    return nextNoOf(base || 'A001');
-  }
-
   function openShareTab() {
-    if (!shareUp.noTouched || !$('shNo').value) $('shNo').value = shareAutoNo();
     if (sync.mode === 'live') listenShare();
     else if (sync.mode !== 'connecting') startSync();
     renderShare(true);
@@ -6546,14 +7033,210 @@
     return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + hm;
   }
 
+  /* ── 2면 목록 — 검색 · 미업로드/업로드완료 필터 · 체크 ── */
+  function shareQuery(x) {
+    var q = String(state.shQ || '').trim().toLowerCase();
+    if (!q) return true;
+    var m = shareItem(x) || {};
+    var hay = [x.no, noLabel(x.no), x.name, x.note, x.desc, sharePriceOf(x) ? String(sharePriceOf(x)) : '',
+      m.collect, m.name].filter(Boolean).join(' ').toLowerCase();
+    if (hay.indexOf(q) >= 0) return true;
+    /* 30,000 / 30000 처럼 쉼표·원을 붙여 쳐도 찾는다 */
+    var q2 = q.replace(/[,\s원]/g, '');
+    return !!q2 && hay.replace(/[,\s원]/g, '').indexOf(q2) >= 0;
+  }
+  function shareRowsVisible() {
+    return share.items.filter(function (x) {
+      if (state.share === 'wait' && x.done) return false;
+      if (state.share === 'done' && !x.done) return false;
+      return shareQuery(x);
+    });
+  }
+  /* ☑️ 전체 체크 · 선택 바 */
+  function shareSelPaint() {
+    var n = Object.keys(sharePick).length;
+    var bar = $('shSelBar');
+    if (bar) bar.hidden = !n;
+    /* 고른 게 있으면 위 큰 피클 버튼은 숨긴다 — 같은 이름 버튼이 두 번 보이지 않게 */
+    var pu = $('btnPickleUp');
+    if (pu) pu.hidden = n > 0;
+    if (n && $('shSelCnt')) $('shSelCnt').textContent = T('{n}개 선택', { n: n });
+    var all = shareRowsVisible();
+    var allOn = all.length > 0 && all.every(function (x) { return !!sharePick[x.id]; });
+    var b = $('shSelAll');
+    if (b) {
+      b.classList.toggle('on', allOn);
+      b.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+      b.title = allOn ? T('전체 해제') : T('전체 선택');
+    }
+    /* ☑️ 오늘 올린 것 — 오늘 올라온 상품 수와 골라져 있는지 */
+    var todays = shareTodayItems();
+    var tn = $('shTodayN');
+    if (tn) tn.textContent = String(todays.length);
+    var tb = $('shSelToday');
+    if (tb) {
+      var tOn = todays.length > 0 && todays.every(function (x) { return !!sharePick[x.id]; });
+      tb.classList.toggle('on', tOn);
+      tb.setAttribute('aria-pressed', tOn ? 'true' : 'false');
+      tb.disabled = !todays.length;
+      tb.title = tOn ? T('오늘 올린 것 선택 해제') : T('☑️ 오늘 올린 것 모두 선택');
+    }
+  }
+  /* 오늘(오늘 날짜) 올라온 상품 */
+  function isTodayTs(ts) {
+    if (!ts) return false;
+    var d = new Date(ts), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function shareTodayItems() {
+    return share.items.filter(function (x) { return isTodayTs(+x.ts || +x.at); });
+  }
+  /* ☑️ 오늘 올린 것 모두 선택 — 오늘 올라온 상품만 한 번에 체크(다시 누르면 해제) */
+  function shareSelToday() {
+    var todays = shareTodayItems();
+    if (!todays.length) { toast(T('오늘 올린 상품이 없어요')); return; }
+    var allOn = todays.every(function (x) { return !!sharePick[x.id]; });
+    if (allOn) {
+      todays.forEach(function (x) { delete sharePick[x.id]; });
+    } else {
+      state.share = 'all';             /* 오늘 올린 것이 한눈에 보이도록 전체로 */
+      todays.forEach(function (x) { sharePick[x.id] = 1; });
+    }
+    share.sig = '';
+    renderShare(true);
+    if (!allOn) toast(T('오늘 올린 {n}개를 골랐어요'), { n: todays.length });
+  }
+  function shareSelToggle(id) {
+    if (sharePick[id]) delete sharePick[id];
+    else sharePick[id] = 1;
+    var card = document.querySelector('#shList .scard[data-id="' + id + '"]');
+    if (card) {
+      var on = !!sharePick[id];
+      card.classList.toggle('picked', on);
+      var ck = card.querySelector('.ckc');
+      if (ck) {
+        ck.classList.toggle('on', on);
+        ck.textContent = on ? '✓' : '';
+        ck.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    shareSelPaint();
+  }
+  function shareSelAll() {
+    var rows = shareRowsVisible();
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!sharePick[x.id]; });
+    if (allOn) rows.forEach(function (x) { delete sharePick[x.id]; });
+    else rows.forEach(function (x) { sharePick[x.id] = 1; });
+    share.sig = '';
+    renderShare(true);
+  }
+  function sharePicked() {
+    return share.items.filter(function (x) { return !!sharePick[x.id]; });
+  }
+  /* 체크한 상품을 한 번에 업로드 완료로 */
+  function shareBulkDone() {
+    var rows = sharePicked().filter(function (x) { return !x.done; });
+    if (!rows.length) { toast('체크한 상품이 없어요 · 상품을 체크해 주세요'); return; }
+    if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
+    var ok = rows.filter(function (x) { return !shareMissing(x).length; });
+    var blocked = rows.length - ok.length;
+    if (!ok.length) {
+      toast('가격 · 가단 · 총장 · 상품명 · 내용을 채운 뒤에 완료할 수 있어요');
+      return;
+    }
+    var now = Date.now();
+    var chain = Promise.resolve();
+    ok.forEach(function (x) {
+      chain = chain.then(function () {
+        return sync.fs.setDoc(shareDocRef(x.id), { done: true, doneAt: now, at: now, by: sync.uid }, { merge: true });
+      });
+    });
+    chain.then(function () {
+      sharePick = {};
+      share.sig = '';
+      renderShare(true);
+      toast(T('{n}개를 업로드 완료로 표시했어요', { n: ok.length }) +
+        (blocked ? T(' · {m}개는 필수값이 비어 있어요', { m: blocked }) : ''));
+    }, function () { toast('바꾸지 못했어요 · 잠시 뒤 다시 눌러 주세요'); });
+  }
+  /* 체크한 상품을 한 번에 삭제 (되돌릴 수 없으니 몇 개·어느 품번인지 보여 주고 한 번 더 묻는다) */
+  function shareBulkDelete() {
+    var rows = sharePicked();
+    if (!rows.length) { toast('체크한 상품이 없어요 · 상품을 체크해 주세요'); return; }
+    if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
+    var nos = rows.map(function (x) { return noLabel(x.no) || '-'; });
+    var list = nos.slice(0, 6).join(', ') + (nos.length > 6 ? ' …' : '');
+    if (!window.confirm(T('{n}개를 지울까요?\n되돌릴 수 없어요.\n{a}', { n: rows.length, a: list }))) return;
+    var chain = Promise.resolve();
+    rows.forEach(function (x) {
+      chain = chain.then(function () {
+        return sync.fs.getDocs(sharePhotoColRef(x.id)).then(function (qs) {
+          var ops = [];
+          qs.forEach(function (d) { ops.push(sync.fs.deleteDoc(d.ref)); });
+          return Promise.all(ops);
+        }).catch(function () {}).then(function () {
+          return sync.fs.deleteDoc(shareDocRef(x.id));
+        }).then(function () {
+          delete share.photos[x.id];
+          delete share.rows[x.id];
+        }).catch(function () {});
+      });
+    });
+    chain.then(function () {
+      sharePick = {};
+      share.sig = '';
+      renderShare(true);
+      toast('{n}개를 지웠어요', { n: rows.length });
+    });
+  }
+
+  /* ── 🤖 번장 피클 업로드 — 체크한(또는 한 상품) 상품을 '번장 업로드 대기'로 저장하고
+     피클에 붙여넣을 요청 문구를 복사한다 ── */
+  function sharePickleText(list) {
+    var lines = ['번개장터에 아래 상품을 올려줘:'];
+    list.forEach(function (x) {
+      var nm = shareNameOf(x) || '';
+      var pr = sharePriceOf(x) ? sharePriceOf(x).toLocaleString('en-US') + '원' : '';
+      var m = [];
+      if (numOk(shareChestOf(x))) m.push('가단 ' + fmtCm(shareChestOf(x)));
+      if (numOk(shareLenOf(x))) m.push('총장 ' + fmtCm(shareLenOf(x)));
+      lines.push('- No-' + (String(x.no || '').trim() || '-') + (nm ? ' ' + nm : '') +
+        (m.length ? ' (' + m.join(' · ') + ')' : '') + (pr ? ' · ' + pr : ''));
+    });
+    lines.push('사진은 공유함(업로드·공유 탭)의 분할컷을 그대로 쓰고, 올린 뒤 알려줘.');
+    return lines.join('\n');
+  }
+  function sharePickleUpload(list, one) {
+    if (share.mode !== 'live' || !sync.fs) { toast('공용 저장소에 연결된 뒤에 할 수 있어요'); return; }
+    list = (list || []).filter(function (x) { return x && x.id; });
+    if (!list.length) { toast('체크한 상품이 없어요 · 상품을 체크해 주세요'); return; }
+    var now = Date.now();
+    var chain = Promise.resolve();
+    list.forEach(function (x) {
+      chain = chain.then(function () {
+        return shareEditSave(x, { bjq: now }).catch(function () {});
+      });
+    });
+    var text = sharePickleText(list);
+    chain.then(function () {
+      share.sig = '';
+      renderShare(true);
+      copyText(text, one
+        ? T('{no} 번장 피클 업로드 요청 문구를 복사했어요', { no: noLabel(list[0].no) || '' })
+        : T('{n}개 번장 피클 업로드 요청 문구를 복사했어요', { n: list.length }));
+      setTimeout(function () { toast(T('🤖 번장 업로드 대기로 표시했어요 · 피클에 붙여넣어 주세요')); }, 2200);
+    }, function () { toast('바꾸지 못했어요 · 잠시 뒤 다시 눌러 주세요'); });
+  }
+
   function renderShare(force) {
     var box = $('shList');
     if (!box) return;
-    var rows = share.items.filter(function (x) { return state.share === 'all' ? true : !x.done; });
-    var sig = JSON.stringify([curLang, state.share, share.mode, rows.map(function (x) {
-      return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n, (x.ths || []).length, x.aiAt || 0];
+    var rows = shareRowsVisible();
+    var sig = JSON.stringify([curLang, state.share, state.shQ, share.mode, rows.map(function (x) {
+      return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n,
+        (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0];
     })]);
-    if (!force && sig === share.sig) return;
+    if (!force && sig === share.sig) { shareSelPaint(); return; }
     share.sig = sig;
 
     /* 다시 그려도 입력 중인 칸의 커서를 잃지 않게 */
@@ -6567,7 +7250,9 @@
       b.classList.toggle('on', b.getAttribute('data-sf') === state.share);
     });
     var wait = share.items.filter(function (x) { return !x.done; }).length;
-    $('shCount').textContent = share.items.length ? T('대기 {a}건 · 전체 {b}건', { a: wait, b: share.items.length }) : '';
+    $('shCount').textContent = share.items.length
+      ? T('미업로드 {a}건 · 전체 {b}건', { a: wait, b: share.items.length })
+      : '';
 
     box.textContent = '';
     if (share.mode !== 'live') {
@@ -6578,14 +7263,16 @@
       rc.addEventListener('click', function () { startSync(); });
       nc.appendChild(rc);
       box.appendChild(nc);
+      shareSelPaint();
       return;
     }
     if (!rows.length) {
       var emp = h('div', 'empty');
       emp.innerHTML = share.items.length
-        ? T('<b>대기 중인 사진이 없어요</b><span>전체를 누르면 올린 사진을 모두 볼 수 있어요.</span>')
-        : T('<b>아직 공유된 사진이 없어요</b><span>1번 찍기 탭에서 사진을 찍어 올리면<br>여기에 바로 올라와요.</span>');
+        ? T('<b>조건에 맞는 상품이 없어요</b><span>검색어나 필터를 바꿔 보세요.</span>')
+        : T('<b>아직 올린 상품이 없어요</b><span>1번 찍기·분할 탭에서 분할해 저장하면<br>여기로 바로 올라와요.</span>');
       box.appendChild(emp);
+      shareSelPaint();
       return;
     }
     rows.forEach(function (x) { box.appendChild(shareCard(x)); });
@@ -6603,18 +7290,20 @@
         } catch (e) {}
       }
     }
+    shareSelPaint();
   }
 
-  /* 카드 안에서 바로 고치는 칸 (품번·가격·가단·총장 → 저장하면 공용 저장소에 바로 반영) */
-  function shareField(x, key, label, numeric) {
-    var f = h('label', 'f');
-    f.appendChild(h('b', null, label));
+  /* 카드 안에서 바로 고치는 칸 (품번·제목·가격·가단·총장 → 저장하면 공용 저장소에 바로 반영) */
+  function shareField(x, key, label, numeric, cls, ph) {
+    var f = h('label', 'f' + (cls ? ' ' + cls : ''));
+    if (label) f.appendChild(h('b', null, label));
     var inp = document.createElement('input');
     inp.type = 'text';
     inp.autocomplete = 'off';
     inp.setAttribute('inputmode', numeric === 'int' ? 'numeric' : (numeric === 'num' ? 'decimal' : 'text'));
     inp.setAttribute('data-k', key);
-    inp.setAttribute('aria-label', label + ' ' + (x.no || ''));
+    inp.setAttribute('aria-label', (label ? label + ' ' : '') + (x.no || ''));
+    if (ph) inp.placeholder = ph;
     var val = key === 'price' ? (x.price || '') : (x[key] || '');
     inp.value = val === 0 ? '' : String(val);
     var timer = null, note = null;
@@ -6624,7 +7313,7 @@
       if (key === 'no') this.value = raw.replace(/[^0-9A-Za-z_\-]/g, '').slice(0, 12);
       else if (numeric === 'int') this.value = raw.replace(/[^0-9]/g, '');
       else if (numeric === 'num') this.value = raw.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-      else this.value = raw.slice(0, 120);            /* 상품명·멘트는 글자 그대로 */
+      else this.value = raw.slice(0, 120);            /* 상품명은 글자 그대로 */
       put(key === 'price' ? parsePrice(this.value) : this.value.trim());
       shareSneedPaint(x);          /* 치는 동안에도 ⛔ 안내가 바로 따라온다 */
     });
@@ -6649,36 +7338,29 @@
     return f;
   }
 
-  function shareCard(x) {
-    var el = h('article', 'scard' + (x.done ? ' done' : ''));
-    el.dataset.id = x.id;
+  /* 카드에 보여줄 사진 — 원본은 빼고 분할컷(+추가한 사진·AI컷)만 깔끔하게 */
+  function shareShowRows(x) {
+    var rows = share.rows[x.id];
+    if (!rows || !rows.length) return null;
+    var keep = rows.filter(function (r) { return r.kind !== 'orig'; });
+    return keep.length ? keep : rows;
+  }
+  function shareStripData(x) {
+    var rows = shareShowRows(x);
+    if (rows) return rows.map(function (r) { return r.d; });
+    return (x.ths || []).slice(0, SHARE_THUMBS);
+  }
 
-    var top = h('div', 'stop');
-    top.appendChild(h('b', 'sno', x.no ? noLabel(x.no) : '품번 없음'));
-    top.appendChild(h('span', 'sbadge ' + (x.done ? 'ok' : 'wait'), x.done ? '✅ 당근·번장 올림완료' : '⏳ 대기'));
-    var sp = h('span', 'sp');
-    var sb = h('button', 'mini', '📲');
-    sb.type = 'button';
-    sb.title = '📲 공유';
-    sb.setAttribute('aria-label', '📲 공유');
-    sb.addEventListener('click', function () { shareSend(x); });
-    var db = h('button', 'mini', '🗑');
-    db.type = 'button';
-    db.title = '삭제';
-    db.setAttribute('aria-label', '삭제');
-    db.addEventListener('click', function () { shareDelete(x); });
-    top.append(sp, sb, db);
-    el.appendChild(top);
-
+  /* 사진 줄 — 분할컷만 (원본은 카드에 보이지 않게) + 끝에 + 사진 추가 */
+  function shareBuildStrip(x) {
     var strip = h('div', 'sstrip');
-    var ths = x.ths || [];
-    var show = ths.slice(0, SHARE_THUMBS);
-    if (!show.length) {
-      var ph = h('div', 'sth');
-      ph.textContent = '📷';
-      strip.appendChild(ph);
+    var ths = shareStripData(x);
+    if (!ths.length) {
+      var ph0 = h('div', 'sth');
+      ph0.textContent = '📷';
+      strip.appendChild(ph0);
     }
-    show.forEach(function (src, i) {
+    ths.forEach(function (src, i) {
       var b = h('button', 'sth');
       b.type = 'button';
       b.setAttribute('aria-label', T('{no} 사진 {i} 크게 보기', { no: x.no || '', i: i + 1 }));
@@ -6692,43 +7374,76 @@
       strip.appendChild(b);
     });
     /* 썸네일이 모자란 카드(예전에 올린 사진)도 모든 사진에 닿을 수 있게 — 마지막 칸이 나머지를 연다 */
-    if ((x.n || 0) > show.length) {
+    if ((x.n || 0) > ths.length) {
       var mb = h('button', 'sth');
       mb.type = 'button';
-      mb.setAttribute('aria-label', T('{n}장 더 보기', { n: x.n - show.length }));
-      mb.appendChild(h('span', 'more', '+' + (x.n - show.length)));
-      mb.addEventListener('click', function () { shareZoom(x, show.length); });
+      mb.setAttribute('aria-label', T('{n}장 더 보기', { n: x.n - ths.length }));
+      mb.appendChild(h('span', 'more', '+' + (x.n - ths.length)));
+      mb.addEventListener('click', function () { shareZoom(x, ths.length); });
       strip.appendChild(mb);
     }
-    el.appendChild(strip);
+    var addB = h('button', 'sth add', '+');
+    addB.type = 'button';
+    addB.title = T('+ 사진 추가');
+    addB.setAttribute('aria-label', T('사진 추가'));
+    addB.addEventListener('click', function () { shareAddPhoto(x); });
+    strip.appendChild(addB);
+    return strip;
+  }
+  /* 그 카드의 사진 줄만 다시 — 사진을 다 받아 왔을 때 원본을 걷어내고 새로 그린다 */
+  function sharePaintStrip(x) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    if (!card) return;
+    var old = card.querySelector('.sstrip');
+    if (old) { old.parentNode.replaceChild(shareBuildStrip(x), old); }
+  }
 
-    var info = h('div', 'sinfo');
-    var l1 = document.createElement('div');
-    if (x.price) {
-      l1.appendChild(h('b', null, fmtPrice(x.price)));
-      l1.appendChild(document.createTextNode(' · '));
-    }
-    l1.appendChild(document.createTextNode(shareTime(x.ts) + (x.n ? ' · ' + T('{n}장', { n: x.n }) : '')));
-    info.appendChild(l1);
-    if (x.note) info.appendChild(h('div', null, x.note));
-    el.appendChild(info);
+  function shareCard(x) {
+    var el = h('article', 'scard' + (x.done ? ' done' : '') + (sharePick[x.id] ? ' picked' : ''));
+    el.dataset.id = x.id;
 
-    /* 품번 · 가격 · 가단 · 총장 — 여기서 바로 고치면 공용 저장소·문구에 바로 반영 */
-    var ed = h('div', 'sedit');
-    ed.appendChild(shareField(x, 'no', T('품번'), 'text'));
-    ed.appendChild(shareField(x, 'price', T('가격'), 'int'));
-    ed.appendChild(shareField(x, 'chest', T('가단'), 'num'));
-    ed.appendChild(shareField(x, 'len', T('총장'), 'num'));
-    el.appendChild(ed);
-    /* 제목 · 내용(멘트) — AI가 채운 제목·멘트도 여기서 고친다 */
-    var ed2 = h('div', 'sedit');
-    ed2.appendChild(shareField(x, 'name', T('상품명'), 'text'));
-    ed2.appendChild(shareField(x, 'note', T('멘트'), 'text'));
-    el.appendChild(ed2);
+    /* 위 — 체크 · 품번 · 상태 · 시간 · 삭제 */
+    var top = h('div', 'stop');
+    var onPick = !!sharePick[x.id];
+    var ck = h('button', 'ckc' + (onPick ? ' on' : ''), onPick ? '✓' : '');
+    ck.type = 'button';
+    ck.setAttribute('aria-pressed', onPick ? 'true' : 'false');
+    ck.setAttribute('aria-label', T('{no} 고르기', { no: noLabel(x.no) || '' }));
+    ck.addEventListener('click', function () { shareSelToggle(x.id); });
+    top.appendChild(ck);
+    top.appendChild(h('b', 'sno', x.no ? noLabel(x.no) : T('품번 없음')));
+    top.appendChild(h('span', 'sbadge ' + (x.done ? 'ok' : 'wait'), x.done ? T('✅ 업로드 완료') : T('⏳ 미업로드')));
+    if (x.bjq) top.appendChild(h('span', 'sbadge bjq', T('🤖 번장 업로드 대기')));
+    top.appendChild(h('span', 'stm', shareTime(x.ts) + (x.n ? ' · ' + T('{n}장', { n: x.n }) : '')));
+    var db = h('button', 'mini', '🗑');
+    db.type = 'button';
+    db.title = T('삭제');
+    db.setAttribute('aria-label', T('삭제'));
+    db.addEventListener('click', function () { shareDelete(x); });
+    top.appendChild(db);
+    el.appendChild(top);
+
+    /* 1줄 — 품번 · 상품제목 · 가격 */
+    var l1 = h('div', 'sline1');
+    l1.appendChild(shareField(x, 'no', '', 'text', 'no', '105'));
+    l1.appendChild(shareField(x, 'name', '', 'text', 'title', T('상품명')));
+    l1.appendChild(shareField(x, 'price', '', 'int', 'price', T('가격')));
+    el.appendChild(l1);
+
+    /* 2줄 — 가단 · 총장 · 가격 */
+    var l2 = h('div', 'sline2');
+    l2.appendChild(shareField(x, 'chest', T('가단'), 'num', '', '55'));
+    l2.appendChild(shareField(x, 'len', T('총장'), 'num', '', '70'));
+    var ro = h('span', 'f ro');
+    ro.appendChild(h('b', null, T('가격')));
+    ro.appendChild(h('i', null, sharePriceOf(x) ? fmtPrice(sharePriceOf(x)) : T('가격 없음')));
+    l2.appendChild(ro);
+    el.appendChild(l2);
+
     /* 방금 ⛔로 짚은 칸은 다시 그려진 카드에서도 빨갛게 */
     var bp = blockPaint[x.id];
     if (bp && (Date.now() - bp.at) < 2800) {
-      Array.prototype.forEach.call(el.querySelectorAll('.sedit .f'), function (f) {
+      Array.prototype.forEach.call(el.querySelectorAll('.sline1 .f, .sline2 .f'), function (f) {
         var inp = f.querySelector('input[data-k]');
         if (inp && bp.keys.indexOf(inp.getAttribute('data-k')) >= 0) f.classList.add('need');
       });
@@ -6740,49 +7455,85 @@
     }
     el.appendChild(h('div', 'seditnote'));
 
+    /* 분할된 사진 목록 + 끝에 + 사진 추가 */
+    el.appendChild(shareBuildStrip(x));
+
+    /* 저장 — 바로 파일 저장 / 카톡 공유 */
     var acts = h('div', 'sacts');
     var sv = h('button', 'sact save', T('⬇️ 전체 저장'));
     sv.type = 'button';
-    sv.title = T('저장 범위의 사진을 모두 저장');
+    sv.title = T('분할 사진을 모두 저장');
     sv.addEventListener('click', function () { shareSaveAll(x, sv); });
     shareSavePaint(x, sv);           /* 한 장씩 저장 중이던 카드는 '⬇️ 2/6 저장'으로 이어서 */
     var sh = h('button', 'sact share', T('📤 카톡 공유'));
     sh.type = 'button';
-    sh.title = T('저장 범위의 사진을 모두 카톡 등으로 공유');
+    sh.title = T('분할 사진을 모두 카톡 등으로 공유');
     sh.addEventListener('click', function () { shareSend(x, sh); });
-    /* ⬇️ ZIP — 8컷을 파일 하나로. 폰이 여러 장 다운로드를 막아도 한 번에 받는다 */
-    var zp = h('button', 'sact zip', T('⬇️ ZIP'));
-    zp.type = 'button';
-    zp.title = T('8컷을 ZIP 하나로 저장');
-    zp.setAttribute('aria-label', T('⬇️ ZIP'));
-    zp.addEventListener('click', function () { shareSaveZip(x, zp); });
+    acts.append(sv, sh);
+    el.appendChild(acts);
+
+    /* 복사 2개 — 제목(당근) · 가단·총장(품번 포함) */
+    var cpRow = h('div', 'scopy2');
+    var cpT = h('button', null, T('📋 제목 복사'));
+    cpT.type = 'button';
+    cpT.addEventListener('click', function () { shareCopyTitle(x); });
+    var cpM = h('button', null, T('📋 가단·총장 복사'));
+    cpM.type = 'button';
+    cpM.addEventListener('click', function () { shareCopyMeas(x); });
+    cpRow.append(cpT, cpM);
+    el.appendChild(cpRow);
+
+    /* 상품설명 — 접혀 있다가 ON 또는 🤖 AI 재분석으로 열린다 */
+    var open = !!descOpen[x.id];
+    var desc = h('div', 'sdesc');
+    var bar = h('div', 'sd-bar');
+    var tog = h('button', 'sd-tog' + (open ? ' on' : ''), open ? T('상품설명 ON') : T('상품설명 OFF'));
+    tog.type = 'button';
+    tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    tog.addEventListener('click', function () {
+      descOpen[x.id] = !descOpen[x.id];
+      share.sig = '';
+      renderShare(true);
+    });
+    var aiBtn2 = h('button', 'sd-ai', T('🤖 AI 재분석'));
+    aiBtn2.type = 'button';
+    aiBtn2.addEventListener('click', function () { aiReanalyzeShare(x, aiBtn2); });
+    bar.append(tog, aiBtn2);
+    desc.appendChild(bar);
+    if (open) {
+      var body = h('div', 'sd-body');
+      var txt = shareBodyOf(x);
+      if (txt) {
+        var ta = document.createElement('textarea');
+        ta.setAttribute('data-k', 'desc');
+        ta.placeholder = T('상세내용을 적어 주세요');
+        ta.value = txt;
+        ta.addEventListener('input', function () { x.desc = this.value; });
+        ta.addEventListener('change', function () {
+          var v = this.value;
+          shareEditSave(x, { desc: v }).then(function () {
+            share.sig = '';
+          }, function () { toast('저장하지 못했어요'); });
+        });
+        body.appendChild(ta);
+      } else {
+        body.appendChild(h('p', 'sd-empty', T('상품설명이 아직 없어요 · ON을 누르거나 🤖 AI 재분석')));
+      }
+      desc.appendChild(body);
+    }
+    el.appendChild(desc);
+
+    /* 🤖 번장 피클 업로드 · 완료 */
+    var bot = h('div', 'sbot');
+    var pk = h('button', 'pickle', T('🤖 번장 피클 업로드'));
+    pk.type = 'button';
+    pk.addEventListener('click', function () { sharePickleUpload([x], true); });
     var ok = h('button', 'sact ok' + (x.done ? ' on' : ''), x.done ? '✅ 완료' : '⬜ 완료');
     ok.type = 'button';
     ok.setAttribute('aria-pressed', x.done ? 'true' : 'false');
     ok.addEventListener('click', function () { shareToggleDone(x); });
-    acts.append(sv, zp, sh, ok);
-    el.appendChild(acts);
-
-    /* 📋 제목만 / 📋 내용(가단·총장·멘트)만 — 가장 크게 */
-    var cpRow = h('div', 'scopy');
-    var cpT = h('button', null, T('📋 제목 복사'));
-    cpT.type = 'button';
-    cpT.addEventListener('click', function () { shareCopyTitle(x); });
-    var cpD = h('button', null, T('📋 내용 복사'));
-    cpD.type = 'button';
-    cpD.addEventListener('click', function () { shareCopyBody(x); });
-    cpRow.append(cpT, cpD);
-    el.appendChild(cpRow);
-
-    var acts2 = h('div', 'sacts2');
-    var cpK = h('button', 'sact k', '🥕 당근 문구');
-    cpK.type = 'button';
-    cpK.addEventListener('click', function () { shareCopyText(x, 'k'); });
-    var cpB = h('button', 'sact b', '⚡ 번장 문구');
-    cpB.type = 'button';
-    cpB.addEventListener('click', function () { shareCopyText(x, 'b'); });
-    acts2.append(cpK, cpB);
-    el.appendChild(acts2);
+    bot.append(pk, ok);
+    el.appendChild(bot);
 
     /* ✨ 첫 장면 AI 모델 — 필요할 때만 눌러서 만든다 */
     var aiBtn = h('button', 'sact ai', '✨ 첫 장면 AI 모델 생성');
@@ -6816,6 +7567,50 @@
     panel.append(r1, go, h('p', 'hint', '자동은 큰 옷·남성복이 아니면 예쁜 여성 모델(숏컷 제외)로 만들어요 · OpenAI 사용료가 나가요'));
     el.appendChild(panel);
     return el;
+  }
+  var descOpen = {};      /* {cardId: 1} — 상품설명 펼침 */
+
+  /* ── + 사진 추가 — 이 카드 사진 끝에 바로 이어 붙이고 공용 저장소에도 올린다 ── */
+  function shareAddPhoto(x) {
+    if (share.mode !== 'live' || !sync.fs) { toast('공용 저장소에 연결된 뒤에 할 수 있어요'); return; }
+    pickImageFile(function (file) { shareAddPhotoFile(x, file); });
+  }
+  function shareAddPhotoFile(x, file) {
+    if (!file) return;
+    toast('사진 저장 중…');
+    loadImage(URL.createObjectURL(file)).then(function (img) {
+      var u = img.src;
+      return shareShrinkBlob(img).then(function (b) {
+        URL.revokeObjectURL(u);
+        if (!b) throw new Error('img');
+        return blobToDataURL(b).then(function (d) {
+          return shrinkToBlob(img, 300, 0.55).then(function (tb) {
+            return tb ? blobToDataURL(tb).then(function (t) { return { d: d, th: t || '' }; })
+                      : { d: d, th: '' };
+          }).catch(function () { return { d: d, th: '' }; });
+        });
+      });
+    }).then(function (rec) {
+      /* 다음 번호 = 지금 사진 중 가장 큰 i + 1 (분할컷 뒤에 붙는다) */
+      return shareRows(x).catch(function () { return []; }).then(function (rows) {
+        var maxI = 0;
+        (rows || []).forEach(function (r) { if (+r.i > maxI) maxI = +r.i; });
+        var idx = maxI + 1;
+        return sync.fs.setDoc(sharePhotoDocRef(x.id, idx), { d: rec.d, i: idx, kind: 'add', at: Date.now() })
+          .then(function () {
+            var n = (rows || []).length ? rows.length + 1 : (+x.n || 0) + 1;
+            var ths = (x.ths || []).slice();
+            if (rec.th && ths.length < SHARE_THUMBS) ths.push(rec.th);
+            return shareEditSave(x, { n: n, ths: ths });
+          });
+      });
+    }).then(function () {
+      delete share.rows[x.id];
+      delete share.photos[x.id];
+      share.sig = '';
+      renderShare(true);
+      toast('사진을 추가했어요 ✓');
+    }).catch(function () { toast('사진 추가에 실패했어요'); });
   }
 
   /* 문구 — 당근은 짧게, 번장은 제목·해시태그까지 (둘 다 항상 한국어) */
@@ -6919,7 +7714,7 @@
     blockPaint[x.id] = { keys: keys, at: Date.now() };
     if (!card) return;
     var first = null;
-    Array.prototype.forEach.call(card.querySelectorAll('.sedit .f'), function (f) {
+    Array.prototype.forEach.call(card.querySelectorAll('.sline1 .f, .sline2 .f'), function (f) {
       var inp = f.querySelector('input[data-k]');
       var on = !!(inp && keys.indexOf(inp.getAttribute('data-k')) >= 0);
       f.classList.remove('need');
@@ -6951,22 +7746,112 @@
     if (shareBlocked(x)) return;
     copyText(shareText(x, ch), T(ch === 'b' ? '{no} 번장 문구 복사됨 ✓' : '{no} 당근 문구 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
-  /* 📋 내용 복사 — 한줄특징 + 판매 멘트 + 가단·총장(cm/인치) + 가격 (제목·해시태그는 빼고) */
-  function shareBodyText(x) {
-    var lines = [], meas = shareMeas(x), price = sharePriceOf(x);
-    var body = shareBodyOf(x), note = shareNoteOf(x);
-    if (note) lines.push(note);
-    if (body) { if (lines.length) lines.push(''); lines.push(body); }
-    if (meas.length) { if (lines.length) lines.push(''); meas.forEach(function (m) { lines.push(m); }); }
-    if (price) lines.push(price.toLocaleString('en-US') + '원');
-    return lines.join('\n').trim();
-  }
+  /* 📋 제목 복사 — 상품번호 없이 제목만 (당근 제목 칸에 그대로) */
   function shareCopyTitle(x) {
-    copyText(shareTitle(x), T('{no} 제목 복사됨 ✓', { no: noLabel(x.no) || '' }));
+    var name = shareNameOf(x);
+    if (!name) {
+      toast('제목이 비어 있어요 · 먼저 적어 주세요');
+      shareNeedPaint(x, [{ k: 'name', t: '상품명' }]);
+      return;
+    }
+    copyText(name, T('{no} 제목 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
-  function shareCopyBody(x) {
-    if (shareBlocked(x)) return;
-    copyText(shareBodyText(x), T('{no} 내용 복사됨 ✓', { no: noLabel(x.no) || '' }));
+  /* 📋 가단·총장 복사 — 맨 위에 품번, 그다음 가단·총장(cm/inch) */
+  function shareMeasText(x) {
+    var lines = [];
+    var no = String(x.no || '').trim();
+    var chest = shareChestOf(x), len = shareLenOf(x);
+    if (no) lines.push(no);
+    if (numOk(chest)) lines.push('가슴단면 ' + fmtCm(chest) + 'cm (' + toInch(chest) + '")');
+    if (numOk(len)) lines.push('총장 ' + fmtCm(len) + 'cm (' + toInch(len) + '")');
+    return lines.join('\n');
+  }
+  function shareCopyMeas(x) {
+    var chest = shareChestOf(x), len = shareLenOf(x);
+    if (!numOk(chest) && !numOk(len)) {
+      toast('가단·총장이 비어 있어요 · 먼저 적어 주세요');
+      shareNeedPaint(x, [{ k: 'chest', t: '가단' }, { k: 'len', t: '총장' }]);
+      return;
+    }
+    copyText(shareMeasText(x), T('{no} 가단·총장 복사됨 ✓', { no: noLabel(x.no) || '' }));
+  }
+  /* 🤖 AI 재분석 — 카드의 분할컷으로 제목·상세내용을 다시 쓴다 (가격은 건드리지 않는다) */
+  function aiReanalyzeShare(x, btn) {
+    var key = readAIKey();
+    if (!key) {
+      toast('⋯ 메뉴에서 OpenAI API 키를 먼저 넣어 주세요');
+      openSheet('moreSheet');
+      setTimeout(function () { try { $('aiKeyInput').focus(); } catch (e) {} }, 260);
+      return;
+    }
+    if (share.mode !== 'live' || !sync.fs) { toast('인터넷이 연결된 뒤에 할 수 있어요'); return; }
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = T('🤖 분석 중…');
+    descOpen[x.id] = 1;
+    shareRows(x).then(function (rows) {
+      var pick = (shareShowRows(x) || rows || []).slice(0, AI_MAX_IMGS);
+      if (!pick.length) throw new Error('no-image');
+      return Promise.all(pick.map(function (r) { return aiSmallURL(r.d); })).then(function (urls) {
+        var imgs = urls.filter(Boolean);
+        if (!imgs.length) throw new Error('no-image');
+        var content = [{
+          type: 'text',
+          text: '이 옷 사진으로 제목·특징·판매 멘트를 만들어 줘. 가격은 쓰지 마.' +
+            (shareNameOf(x) ? '\n이미 채워 둔 상품명(참고만): ' + shareNameOf(x) : '') +
+            (numOk(shareChestOf(x)) || numOk(shareLenOf(x)) ? '\n실측은 이미 적어 두었으니 숫자는 쓰지 마.' : '')
+        }];
+        imgs.forEach(function (u) { content.push({ type: 'image_url', image_url: { url: u, detail: 'low' } }); });
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
+        return fetch(AI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+          body: JSON.stringify({
+            model: AI_MODEL,
+            response_format: { type: 'json_object' },
+            temperature: 0.5,
+            max_tokens: 400,
+            messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: content }]
+          }),
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (res) {
+          if (!res.ok) { var e = new Error('http-' + res.status); e.status = res.status; throw e; }
+          return res.json();
+        }).finally(function () { if (timer) clearTimeout(timer); });
+      });
+    }).then(function (data) {
+      var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      var out = null;
+      try { out = raw ? JSON.parse(raw) : null; } catch (e) { out = null; }
+      if (!out || (!out.title && !out.note && !out.desc)) throw new Error('empty');
+      var patch = {};
+      var title = String(out.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      var summary = String(out.summary || out.features || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      var body = String(out.note || out.desc || '').replace(/\r/g, '').trim();
+      if (title) patch.name = title;
+      if (summary) patch.note = summary;
+      if (body) patch.desc = body;
+      patch.aiAt = Date.now();
+      return shareEditSave(x, patch);
+    }).then(function () {
+      share.sig = '';
+      renderShare(true);
+      toast('AI가 제목·상품설명을 다시 썼어요 · 확인하고 고쳐 주세요');
+    }).catch(function (err) {
+      var st = err && err.status;
+      var msg = 'AI 분석에 실패했어요 · 잠시 뒤 다시 눌러 주세요';
+      if (st === 401 || st === 403) msg = 'API 키가 맞지 않아요 · ⋯ 메뉴에서 확인해 주세요';
+      else if (st === 429) msg = '요청이 많아요 · 잠시 뒤 다시 눌러 주세요';
+      else if (err && err.name === 'AbortError') msg = 'OpenAI 응답이 늦어요 · 잠시 뒤 다시 눌러 주세요';
+      else if (err && (err.message === 'Failed to fetch' || err.message === 'Load failed' || err.name === 'TypeError')) msg = 'API 키가 맞지 않거나 인터넷이 끊겼어요 · ⋯ 메뉴에서 키를 확인해 주세요';
+      else if (err && err.message === 'no-image') msg = '사진이 없어요 · 사진을 먼저 확인해 주세요';
+      else if (err && err.message === 'empty') msg = 'AI가 제목·상세내용을 못 만들었어요 · 다시 눌러 주세요';
+      toast(msg);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = old;
+    });
   }
 
   /* ── 사진 (원본 → 분할컷 → AI 모델컷 순서) ── */
@@ -7030,6 +7915,7 @@
     sharePre.busy = true;
     shareRows(x).then(function () {
       sharePre.busy = false;
+      if (state.tab === 'share') sharePaintStrip(x);
       sharePreNext();
     }, function () {
       sharePre.busy = false;
@@ -7037,16 +7923,12 @@
       sharePreNext();
     });
   }
+  /* 저장할 사진 — 1면에서 만든 분할컷(+사장님이 추가한 사진·AI컷)만. 원본은 넣지 않는다
+     (원본까지 저장하면 같은 사진이 두 번씩 저장된다). 분할컷이 없는 옛 카드만 원본으로 대신한다. */
   function shareScopeRows(rows) {
     rows = rows || [];
-    if (state.scope === 'orig') return rows.filter(function (r) { return r.kind === 'orig'; });
-    if (state.scope === 'cut') {
-      var cut = rows.filter(function (r) { return r.kind === 'cut'; });
-      if (cut.length) return cut;                 /* 1초 분할한 상품 → 기본으로 8컷만 */
-      var org = rows.filter(function (r) { return r.kind === 'orig'; });
-      return org.length ? org : rows;             /* 분할컷이 없는 카드(공유함에 바로 올린 사진)는 원본으로 */
-    }
-    return rows;
+    var keep = rows.filter(function (r) { return r.kind !== 'orig'; });
+    return keep.length ? keep : rows;
   }
   function sharePhotoName(no, row, n) {
     var base = String(no || 'photo');
@@ -7168,7 +8050,7 @@
       tip = T('누를 때마다 한 장씩 저장 · 남은 {n}장', { n: ss.list.length - ss.i });
     } else {
       lab = T('⬇️ 전체 저장');
-      tip = T('저장 범위의 사진을 모두 저장');
+      tip = T('분할 사진을 모두 저장');
     }
     b.textContent = lab;
     b.setAttribute('aria-label', lab);
@@ -7196,7 +8078,7 @@
   }
   function shareSaveBegin(x, btn, rows) {
     var pick = shareScopeRows(rows || []);
-    if (!pick.length) { toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
+    if (!pick.length) { toast('저장할 사진이 없어요 · 사진을 먼저 확인해 주세요'); return; }
     var list = pick.map(function (r) { return r.d; });
     var names = shareNamesFor(x.no, pick);
     if (list.length === 1) {                     /* 저장 범위에 1장뿐 — 바로 */
@@ -7230,49 +8112,6 @@
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
     });
   }
-  /* ⬇️ ZIP — 저장 범위의 사진을 파일 하나로 묶어 한 번에 내려받는다.
-     크롬·삼성 인터넷·아이폰 모두 '여러 파일 다운로드 금지'를 피해 가는 가장 확실한 길이다. */
-  var shareZipBusy = {};
-  function shareZipPaint(x, btn, busy) {
-    shareZipBusy[x.id] = !!busy;
-    var b = btn || document.querySelector('#shList .scard[data-id="' + x.id + '"] .sacts .zip');
-    if (!b) return;
-    b.disabled = !!busy;
-    b.textContent = busy ? T('ZIP 만드는 중…') : T('⬇️ ZIP');
-  }
-  function shareSaveZip(x, btn) {
-    if (shareZipBusy[x.id]) return;
-    function go(rows) {
-      var pick = shareScopeRows(rows || []);
-      if (!pick.length) { shareZipPaint(x, btn, false); toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
-      var names = shareNamesFor(x.no, pick);
-      var files = [];
-      for (var i = 0; i < pick.length; i++) {
-        var bytes = dataUrlBytes(pick[i].d);
-        if (!bytes.length) continue;
-        files.push({ name: (names[i] || ('photo_' + (i + 1))) + '.jpg', bytes: bytes });
-      }
-      if (!files.length) { shareZipPaint(x, btn, false); toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요'); return; }
-      try {
-        var url = URL.createObjectURL(buildZip(files));
-        triggerDownload(url, String(x.no || 'photo') + '_karrot_' + files.length + 'cuts.zip');
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 90000);
-        var total = files.reduce(function (s, f) { return s + f.bytes.length; }, 0);
-        toast('{n}장 ZIP 저장 ({mb}MB) → 다운로드 폴더', { n: files.length, mb: (total / 1048576).toFixed(1) });
-      } catch (e) {
-        toast('ZIP 저장이 막혔어요. 한 장씩 저장을 써 주세요');
-      }
-      shareZipPaint(x, btn, false);
-    }
-    var rows = share.rows[x.id];
-    shareZipPaint(x, btn, true);
-    if (rows) { go(rows); return; }
-    toast('사진 불러오는 중…');
-    shareRows(x).then(function (r) { go(r); }, function () {
-      shareZipPaint(x, btn, false);
-      toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
-    });
-  }
   /* 📤 카톡 공유 — 누른 그 순간(사용자 제스처) 안에서 끝나야 폰이 공유 창을 연다.
      기다리면(await/.then) 제스처가 만료돼 '공유 창이 안 열렸어요'가 뜨므로,
      미리 받아 둔 share.rows만 쓰고 사진은 동기적으로 File로 만든다. */
@@ -7296,7 +8135,7 @@
     try {
       var p = navigator.share({ files: sent });
       if (pick.length > sent.length) {
-        toast('{n}장까지 공유했어요 · 나머지는 저장 범위를 분할컷만으로 바꿔 보세요', { n: sent.length });
+        toast('{n}장까지 함께 보냈어요 · 나머지는 ⬇️ 전체 저장으로', { n: sent.length });
       } else {
         toast('{n}장 공유 창을 열었어요 · 카톡에서 사진 저장', { n: sent.length });
       }
@@ -7416,14 +8255,14 @@
     var box = $('zoomBox');
     zoomState.x = x;
     zoomState.i = Math.max(0, i || 0);
-    zoomState.rows = share.rows[x.id] || [];
+    zoomState.rows = shareShowRows(x) || [];
     zoomState.names = zoomState.rows.length ? shareNamesFor(x.no, zoomState.rows) : [];
     shareZoomPaint();
     box.classList.add('on');
     syncLock();
-    shareRows(x).then(function (rows) {
+    shareRows(x).then(function () {
       if (zoomState.x !== x) return;
-      zoomState.rows = rows || [];
+      zoomState.rows = shareShowRows(x) || [];
       zoomState.names = shareNamesFor(x.no, zoomState.rows);
       shareZoomPaint();
     }, function () {});
@@ -7451,6 +8290,9 @@
     }).then(function () {
       delete share.photos[x.id];
       delete share.rows[x.id];
+      delete sharePick[x.id];
+      share.sig = '';
+      renderShare(true);
       toast('삭제했어요');
     }, function () {
       toast('삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요');
@@ -7678,7 +8520,20 @@
     });
   }
 
-  /* ── 공용 저장소에 상품 하나 올리기 (원본·분할컷 함께) ── */
+  /* 사진 한 장을 120KB 이하 JPEG로 (화질·크기를 낮춰 가며) */
+  function shareShrinkBlob(img) {
+    function attempt(side, q) {
+      return shrinkToBlob(img, side, q).then(function (b) {
+        if (!b) return null;
+        if (b.size <= SHARE_CAP) return b;
+        if (q > 0.46) return attempt(side, Math.round((q - 0.09) * 100) / 100);
+        if (side > 780) return attempt(Math.round(side * 0.84), 0.6);
+        return b;
+      });
+    }
+    return attempt(1200, 0.72);
+  }
+  /* ── 공용 저장소에 상품 하나 올리기 (분할컷만) ── */
   function sharePrepOne(src, wantThumb) {
     return loadImage(src).then(function (img) {
       return shareShrinkBlob(img).then(function (b) {
@@ -7738,148 +8593,6 @@
     });
   }
 
-  /* ── 올리기 ── */
-  function shareUpCount() { $('shUpCnt').textContent = T('{n}장', { n: shareUp.files.length }); }
-  function paintShareGo() {
-    var b = $('shGo');
-    if (!b) return;
-    var n = shareUp.files.length;
-    b.disabled = shareUp.busy || !n;
-    if (!shareUp.busy) b.textContent = T('⬆️ 공유함에 올리기') + (n ? ' · ' + T('{n}장', { n: n }) : '');
-  }
-  function renderShareUp() {
-    var box = $('shPrev');
-    if (!box) return;
-    box.textContent = '';
-    box.hidden = !shareUp.files.length;
-    shareUp.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-    shareUp.urls = [];
-    shareUp.files.forEach(function (f, i) {
-      var u = URL.createObjectURL(f);
-      shareUp.urls.push(u);
-      var pv = h('div', 'pv');
-      var im = document.createElement('img');
-      im.alt = '';
-      im.src = u;
-      var x = h('button', 'x', '✕');
-      x.type = 'button';
-      x.setAttribute('aria-label', T('사진 {n} 지우기', { n: i + 1 }));
-      x.addEventListener('click', function () { shareUp.files.splice(i, 1); renderShareUp(); });
-      pv.append(im, x);
-      box.appendChild(pv);
-    });
-    shareUpCount();
-    paintShareGo();
-  }
-  function shareAddFiles(files) {
-    var arr = Array.prototype.slice.call(files || []);
-    if (!arr.length) return;
-    var room = SHARE_MAX - shareUp.files.length;
-    if (room <= 0) { toast('사진은 최대 {n}장까지예요', { n: SHARE_MAX }); return; }
-    if (arr.length > room) { toast('최대 {n}장까지 담겨요', { n: SHARE_MAX }); arr = arr.slice(0, room); }
-    arr.forEach(function (f) {
-      if (f && /^image\//.test(f.type || 'image/')) shareUp.files.push(f);
-    });
-    renderShareUp();
-  }
-  /* 사진 한 장을 120KB 이하 JPEG로 (화질·크기를 낮춰 가며) */
-  function shareShrinkBlob(img) {
-    function attempt(side, q) {
-      return shrinkToBlob(img, side, q).then(function (b) {
-        if (!b) return null;
-        if (b.size <= SHARE_CAP) return b;
-        if (q > 0.46) return attempt(side, Math.round((q - 0.09) * 100) / 100);
-        if (side > 780) return attempt(Math.round(side * 0.84), 0.6);
-        return b;
-      });
-    }
-    return attempt(1200, 0.72);
-  }
-  function sharePrepare(files) {
-    var out = [], skipped = 0;
-    var chain = Promise.resolve();
-    files.forEach(function (f, i) {
-      chain = chain.then(function () {
-        return fileToDataURL(f, 1400).then(loadImage).then(function (img) {
-          return shareShrinkBlob(img).then(function (blob) {
-            if (!blob) throw new Error('img');
-            return blobToDataURL(blob).then(function (d) {
-              var rec = { d: d };
-              var keep = i < SHARE_THUMBS;
-              var th = keep ? shrinkToBlob(img, 300, 0.55).then(function (tb) {
-                return tb ? blobToDataURL(tb).then(function (t) { rec.th = t || ''; }, function () {}) : null;
-              }).catch(function () {}) : Promise.resolve();
-              return th.then(function () { out.push(rec); });
-            });
-          });
-        }).catch(function () { skipped++; });
-      });
-    });
-    return chain.then(function () { return { photos: out, skipped: skipped }; });
-  }
-  function shareUpload() {
-    if (shareUp.busy) return;
-    if (sync.mode !== 'live' || share.mode !== 'live') {
-      toast('인터넷이 없어 지금은 올릴 수 없어요');
-      startSync();
-      return;
-    }
-    if (!shareUp.files.length) { toast('사진을 먼저 올려 주세요'); return; }
-    var no = String($('shNo').value || '').replace(/[^0-9A-Za-z_-]/g, '').trim();
-    if (!no) { $('shNo').focus(); toast('품번을 적어 주세요'); return; }
-    var price = parsePrice($('shPrice').value);
-    var note = String($('shNote').value || '').trim();
-    var files = shareUp.files.slice();
-    var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    var dup = share.items.some(function (x) { return String(x.no || '').trim() === no; });
-    var got = 0;
-    var go = $('shGo');
-    shareUp.busy = true;
-    paintShareGo();
-    go.textContent = T('사진 준비 중…');
-    toast('사진 준비 중…');
-
-    sharePrepare(files).then(function (prep) {
-      var photos = prep.photos;
-      got = photos.length;
-      if (prep.skipped) toast('{n}장은 열 수 없어서 뻤어요', { n: prep.skipped });
-      if (!photos.length) throw new Error('empty');
-      var ths = photos.map(function (p) { return p.th; }).filter(Boolean).slice(0, SHARE_THUMBS);
-      var item = {
-        no: no, price: price, note: note, name: '', chest: '', len: '', desc: '',
-        ts: Date.now(), at: Date.now(), uid: sync.uid,
-        n: photos.length, done: false, doneAt: 0, ths: ths
-      };
-      return sync.fs.setDoc(shareDocRef(id), item).then(function () {
-        var chain = Promise.resolve();
-        photos.forEach(function (p, i) {
-          chain = chain.then(function () {
-            go.textContent = T('올리는 중 {a}/{b}', { a: i + 1, b: photos.length });
-            return sync.fs.setDoc(sharePhotoDocRef(id, i), { d: p.d, i: i, kind: 'orig', at: item.ts });
-          });
-        });
-        return chain;
-      });
-    }).then(function () {
-      shareUp.files = [];
-      shareUp.noTouched = false;
-      $('shPrice').value = '';
-      $('shNote').value = '';
-      renderShareUp();
-      $('shNo').value = nextNoOf(no) || shareAutoNo();
-      delete share.rows[id];
-      share.sig = '';
-      toast('공유함에 올렸어요 ✓ {n}장', { n: got || files.length });
-      if (dup) setTimeout(function () { toast('{no} 은 공유함에 이미 있어요', { no: noLabel(no) }); }, 2200);
-    }).catch(function () {
-      try { sync.fs.deleteDoc(shareDocRef(id)).catch(function () {}); } catch (e) {}
-      toast('올리지 못했어요 · 인터넷을 확인해 주세요');
-    }).then(function () {
-      shareUp.busy = false;
-      paintShareGo();
-    });
-  }
-
   /* ══════════════════ 이벤트 ══════════════════ */
   function bind() {
     /* 언어 전환 */
@@ -7903,9 +8616,6 @@
         state.filter = b.getAttribute('data-f');
         render();
       });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-bstat]'), function (b) {
-      b.addEventListener('click', function () { state.bstat = b.getAttribute('data-bstat'); renderBunjang(); });
     });
 
     var q = $('q');
@@ -7933,19 +8643,16 @@
       });
     }
 
-    /* ☑️ 여러 개 선택 → 한 번에 거래완료·삭제 */
-    if ($('btnSel')) $('btnSel').addEventListener('click', function () { selMode(!state.sel); });
-    if ($('btnSelOff')) $('btnSelOff').addEventListener('click', function () { selMode(false); });
-    if ($('btnSelAll')) $('btnSelAll').addEventListener('click', selAll);
-    if ($('btnSelDone')) $('btnSelDone').addEventListener('click', selDone);
-    if ($('btnSelDel')) $('btnSelDel').addEventListener('click', selDelete);
+    /* ☑️ 상단 관리 바 — 모두 선택 · 번장 피클 내리기 · DB 삭제 */
+    if ($('btnSel')) $('btnSel').addEventListener('click', selAllToggle);
+    if ($('btnDbDel')) $('btnDbDel').addEventListener('click', selDelete);
 
-    $('btnNew').addEventListener('click', function () { openStudio(null); });
-    $('shToCapture').addEventListener('click', function () { openStudio(null); });
+    if ($('btnNew')) $('btnNew').addEventListener('click', function () { openStudio(null); });
 
     /* 정렬 (품번순) */
-    /* 매뉴얼 */
-    $('btnManual').addEventListener('click', openManual);
+    /* 매뉴얼 — ⋯ 더보기 안에서 연다 */
+    if ($('btnManual')) $('btnManual').addEventListener('click', openManual);
+    if ($('btnManualMore')) $('btnManualMore').addEventListener('click', function () { closeSheet('moreSheet'); setTimeout(openManual, 220); });
 
     /* 🎤 음성 입력 */
     $('stMic').addEventListener('click', function () { micStart('studio'); });
@@ -7975,20 +8682,10 @@
       micParse(tx);
     });
 
-    /* 📥 번장 엑셀 */
+    /* 📥 번장 출고 도구 — 엑셀 · 피클 내리기 */
     $('btnCjExcel').addEventListener('click', makeCjInvoice);
     $('btnInvExcel').addEventListener('click', makeInvExcel);
-
-    /* 정리 대기 복사 */
-    $('btnCopyPendB').addEventListener('click', function () {
-      copyText(pendText('b'), '번장 내리기 대기 품번 복사됨 ✓ 피클에 붙여넣기');
-    });
-    $('btnCopyPendK').addEventListener('click', function () {
-      copyText(pendText('k'), '당근 내리기 대기 품번 복사됨 ✓');
-    });
-    $('btnBulkB').addEventListener('click', function () {
-      copyText(pendText('b'), '번장 내리기 대기 품번 복사됨 ✓ 피클에 붙여넣기');
-    });
+    if ($('btnPickleSale')) $('btnPickleSale').addEventListener('click', function () { pickleSale(pickleSaleTargets(), false); });
 
     /* 더보기 */
     $('btnMore').addEventListener('click', function () { usageInfo(); paintAIKey(); openSheet('moreSheet'); });
@@ -8058,25 +8755,36 @@
       }, function () {});
     });
 
-    /* 📤 사진 공유 */
-    $('shCam').addEventListener('change', function () { shareAddFiles(this.files); this.value = ''; });
-    $('shAlbum').addEventListener('change', function () { shareAddFiles(this.files); this.value = ''; });
-    $('shGo').addEventListener('click', shareUpload);
-    $('shNo').addEventListener('input', function () {
-      var v = this.value.replace(/[^0-9A-Za-z_-]/g, '').slice(0, 12).toUpperCase();
-      if (v !== this.value) this.value = v;
-      shareUp.noTouched = true;
-    });
-    $('shPrice').addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); });
-    $('shScope').addEventListener('change', function () {
-      state.scope = this.value === 'orig' || this.value === 'cut' ? this.value : 'all';
-    });
+    /* 📤 업로드·공유 탭 — 전체 체크 · 검색 · 필터 · 일괄 처리 */
     Array.prototype.forEach.call(document.querySelectorAll('#shFilter [data-sf]'), function (b) {
       b.addEventListener('click', function () {
         state.share = b.getAttribute('data-sf');
         renderShare(true);
       });
     });
+    if ($('shSelAll')) $('shSelAll').addEventListener('click', shareSelAll);
+    if ($('shSelToday')) $('shSelToday').addEventListener('click', shareSelToday);
+    if ($('shSelOff')) $('shSelOff').addEventListener('click', function () { sharePick = {}; share.sig = ''; renderShare(true); });
+    if ($('shSelDone')) $('shSelDone').addEventListener('click', shareBulkDone);
+    if ($('shSelDel')) $('shSelDel').addEventListener('click', shareBulkDelete);
+    if ($('shSelPickle')) $('shSelPickle').addEventListener('click', function () { sharePickleUpload(sharePicked(), false); });
+    if ($('btnPickleUp')) $('btnPickleUp').addEventListener('click', function () { sharePickleUpload(sharePicked(), false); });
+    var shQ = $('shQ');
+    if (shQ) {
+      var shQTimer = null;
+      var paintShQClear = function () { var c = $('shQClear'); if (c) c.hidden = !shQ.value; };
+      shQ.addEventListener('input', function () {
+        state.shQ = shQ.value;
+        paintShQClear();
+        clearTimeout(shQTimer);
+        shQTimer = setTimeout(function () { shQTimer = null; renderShare(true); }, 120);
+      });
+      paintShQClear();
+      if ($('shQClear')) $('shQClear').addEventListener('click', function () {
+        shQ.value = ''; state.shQ = ''; paintShQClear(); renderShare(true);
+        try { shQ.focus(); } catch (e) {}
+      });
+    }
 
     /* 찍기 · 분할 탭 */
     $('stBack2').addEventListener('click', function () {
@@ -8110,13 +8818,6 @@
       toast('다음 품번 {no}', { no: noLabel(getNo()) || '' });
       if (photos.length) t0Split('auto');
     });
-    $('stCollect').addEventListener('input', function () {
-      renderPost();
-      if (cuts.length) {
-        renderCuts();
-        if (stampNo && stampCollect) scheduleSplit();
-      }
-    });
     ['stName', 'stPrice'].forEach(function (id) {
       $(id).addEventListener('input', function () {
         if (id === 'stPrice') this.value = this.value.replace(/[^0-9]/g, '');
@@ -8136,14 +8837,18 @@
       paintStamps();
       if (photos.length) t0Split('auto');
     });
-    $('stStampCollect').addEventListener('click', function () {
-      stampCollect = !stampCollect;
+    $('stNukki').addEventListener('click', function () {
+      nukkiOn = !nukkiOn;
+      try { localStorage.setItem(LS_NUKKI, nukkiOn ? '1' : '0'); } catch (e) {}
       paintStamps();
-      if (photos.length) t0Split('auto');
+      if (photos.length) {
+        status(nukkiOn ? '누끼를 켰어요 — 다시 분할할게요.' : '누끼를 껐어요 — 다시 분할할게요.');
+        t0Split('auto');
+      }
     });
     $('stChK').addEventListener('click', function () { chK = !chK; paintChannels(); });
     $('stChB').addEventListener('click', function () { chB = !chB; paintChannels(); });
-    $('stSplit').addEventListener('click', function () { t0Split(); });
+    $('stSplit').addEventListener('click', function () { t0Split('shop'); });
     $('stQuality').addEventListener('change', function () {
       meta.quality = this.value;
       saveMeta();
@@ -8186,9 +8891,6 @@
   applyLang(document.body);
   paintSync();
   paintAIKey();
-  $('shNo').value = shareAutoNo();
-  shareUpCount();
-  paintShareGo();
   renderPfxChips();
   renderShare(true);
   setTab(state.tab);

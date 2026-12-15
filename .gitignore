@@ -1,0 +1,8 @@
+# GitHub Pages 는 main 브랜치 루트를 그대로 올린다.
+# 그래서 시안 캡처·테스트 스크립트·원본 아이콘 같은 개발용 파일은 커밋하지 않는다.
+_test/
+preview*/
+icon-source.png
+*.py
+__pycache__/
+.DS_Store
