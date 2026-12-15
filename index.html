@@ -120,6 +120,17 @@
   .input:focus{outline:none;border-color:var(--accent);background:var(--card)}
   .input::placeholder{color:var(--dim)}
   input[type=search]{-webkit-appearance:none}
+  /* 🔍 검색창 + ✕ 지우기 + 날짜 정렬 */
+  .searchrow{display:flex;align-items:center;gap:6px;min-width:0}
+  .qbox{position:relative;flex:1 1 auto;min-width:0}
+  .qbox .input{padding-right:34px}
+  .qclear{
+    position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--sub);
+    font-size:11px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
+  }
+  .qclear:active{background:var(--line2);color:#fff}
+  .ksort{flex:none;width:auto;max-width:124px;font-size:12px;font-weight:800;padding:9px 6px}
   .chiprow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
   .chiprow::-webkit-scrollbar{display:none}
   .chip{
@@ -186,6 +197,7 @@
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
   }
   .c-l3{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
+  .c-date{font-size:10.5px;font-weight:700;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .price{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
   .pill2{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;margin-left:auto;max-width:60%;overflow:hidden;text-overflow:ellipsis}
   .pill2.on{background:var(--green-soft);color:var(--green)}
@@ -806,6 +818,11 @@
   }
   .sedit .f input:focus{outline:none}
   .sedit .f input::placeholder{color:var(--dim);font-weight:600;font-size:12px}
+  /* 비어 있는 필수칸 — 빨갛게 짚어 준다 */
+  .sedit .f.need{border-color:var(--red);background:var(--red-soft);animation:sneed .45s ease-in-out 2}
+  .sedit .f.need b{color:var(--red)}
+  @keyframes sneed{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+  .sneed{font-size:11px;font-weight:800;color:var(--red);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
   .seditnote{font-size:10.5px;font-weight:800;color:var(--green);text-align:right;margin-top:2px;min-height:13px}
   .seditnote.warn{color:var(--red)}
   .sacts{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px;margin-top:7px}
@@ -886,8 +903,16 @@
   </section>
 
   <div class="searchrow">
-    <input id="q" class="input" type="search" inputmode="search" autocomplete="off"
-           placeholder="🔍 품번 · 상품명 · 수거품번" aria-label="검색" />
+    <div class="qbox">
+      <input id="q" class="input" type="search" inputmode="search" autocomplete="off"
+             placeholder="🔍 품번 · 상품명 · 멘트 · 가격 · 상태" aria-label="검색" />
+      <button type="button" class="qclear" id="qClear" hidden aria-label="검색어 지우기">✕</button>
+    </div>
+    <select class="sel ksort" id="kSort" aria-label="정렬">
+      <option value="new" selected>📅 최신순</option>
+      <option value="old">📅 오래된순</option>
+      <option value="no">🔢 품번순</option>
+    </select>
   </div>
 
   <div class="chiprow" id="dongRow" aria-label="수거동"></div>
@@ -1053,7 +1078,7 @@
       </label>
     </div>
     <div class="pgrid" id="stPGrid"></div>
-    <p class="hint" id="stPHint">사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)</p>
+    <p class="hint" id="stPHint">사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)</p>
     <button type="button" class="linkbtn" id="stClear" style="display:none">사진 모두 지우기</button>
   </section>
 
@@ -1065,11 +1090,11 @@
       <button type="button" class="savebtn primary" id="stAi">
         <span class="s-ico">🤖</span>
         <span class="s-tx">
-          <span id="stAiLb">AI 상품명·판매글 쓰기</span>
-          <small>사진으로 브랜드·추천가·판매글 자동 작성 (선택)</small>
+          <span id="stAiLb">AI 분석 · 저장</span>
+          <small id="stAiSub">분할한 8컷 중 대표 2컷을 분석해 제목·특징·판매 멘트를 채우고 저장해요 (가격은 AI가 정하지 않아요)</small>
         </span>
       </button>
-      <p class="hint" id="stAiHint">누르면 사진 1~2장이 OpenAI로 전송돼요 · 사진·상품 정보 저장은 그대로 폰 안이에요</p>
+      <p class="hint" id="stAiHint">대표 2컷만 OpenAI로 보내요 · 가격·시세는 검색하지 않아요 · 사진·상품 정보 저장은 그대로 폰 안이에요</p>
       <p class="status" id="stAiStatus"></p>
     </div>
 
@@ -2039,12 +2064,13 @@
       Object.keys(DICT_V9[lg]).forEach(function (k) { DICT[lg][k] = DICT_V9[lg][k]; });
     });
   })();
-  /* ── v14 · 1초 분할 6매 · 전체 저장(ZIP)·카톡 공유·한 장씩 넘기기 ── */
+  /* ── v14 · 1초 분할 8매 · 전체 저장(ZIP)·카톡 공유·한 장씩 넘기기 ── */
   var DICT_V14 = {
     th: {
-      "사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)": "อัปแค่ 1 รูปก็ได้ 6 ภาพ · ถ่ายด้านหลัง/รายละเอียดเพิ่ม จะใช้รูปนั้นเติมให้ (6 ภาพเสมอ)",
-      "1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.": "1 รูปได้ ทั้งหมด·บน·ล่าง·รายละเอียด 3 = 6 ภาพ · ภาพสุดท้ายมีรหัส",
-      "{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.": "{n} รูปได้ 6 ภาพ · ภาพสุดท้ายมีรหัส",
+      "사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)": "อัปแค่ 1 รูปก็ได้ 8 ภาพ · รูปที่อัปจะอยู่ข้างหน้าเป็นภาพเต็มทีละรูป ที่เหลือเติมด้วยภาพซูมบน·ล่าง·รายละเอียด (8 ภาพเสมอ)",
+      "1장으로 전체 1컷 + 확대 7컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.": "1 รูปได้ ภาพเต็ม 1 + ภาพซูม 7 = 8 ภาพ · ภาพสุดท้ายมีรหัส",
+      "{n}장은 전체 컷 {n}장 + 확대 {c}컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.": "{n} รูปเป็นภาพเต็ม {n} + ซูม {c} = 8 ภาพ · ภาพสุดท้ายมีรหัส",
+      "{n}장으로 8컷 · 마지막 컷에 품번이 찍혀요.": "{n} รูปได้ 8 ภาพ · ภาพสุดท้ายมีรหัส",
       "⬇️ 전체 저장": "⬇️ เซฟทั้งหมด",
       "📤 카톡 공유": "📤 แชร์ KakaoTalk",
       "저장 범위의 사진을 모두 저장": "เซฟรูปทั้งหมดตามขอบเขตที่เลือก",
@@ -2069,9 +2095,10 @@
       "저장이 안 되면 사진을 길게 눌러 저장해 주세요": "ถ้าเซฟไม่ได้ กดรูปค้างไว้เพื่อเซฟ"
     },
     en: {
-      "사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)": "One photo still gives 6 cuts · add back and detail shots to fill the rest (always 6)",
-      "1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.": "One photo: full, upper, lower + 3 detail cuts = 6 · the No. is stamped on the last cut.",
-      "{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.": "{n} photos → 6 cuts · the No. is stamped on the last cut.",
+      "사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)": "One photo still gives 8 cuts · uploaded photos come first as full shots, the rest are upper/lower/detail zooms (always 8)",
+      "1장으로 전체 1컷 + 확대 7컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.": "One photo: 1 full + 7 zooms = 8 · the No. is stamped on the last cut.",
+      "{n}장은 전체 컷 {n}장 + 확대 {c}컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.": "{n} photos → {n} full + {c} zooms = 8 · the No. is stamped on the last",
+      "{n}장으로 8컷 · 마지막 컷에 품번이 찍혀요.": "{n} photos → 8 cuts · the No. is stamped on the last",
       "⬇️ 전체 저장": "⬇️ Save all",
       "📤 카톡 공유": "📤 Share to KakaoTalk",
       "저장 범위의 사진을 모두 저장": "Save every photo in the selected range",
@@ -2156,6 +2183,80 @@
     Object.keys(DICT_V16).forEach(function (lg) {
       if (!DICT[lg]) DICT[lg] = {};
       Object.keys(DICT_V16[lg]).forEach(function (k) { DICT[lg][k] = DICT_V16[lg][k]; });
+    });
+  })();
+  /* v17 — AI 분석·저장(가격 검색 없음) · 오픈마켓 필수값 · 검색/날짜 정렬 */
+  var DICT_V17 = {
+    th: {
+      "AI 분석 · 저장": "วิเคราะห์ AI · บันทึก",
+      "분할한 8컷 중 대표 2컷을 분석해 제목·특징·판매 멘트를 채우고 저장해요 (가격은 AI가 정하지 않아요)": "วิเคราะห์ 2 ภาพหลักจาก 8 ภาพ เติมชื่อ·จุดเด่น·ข้อความขาย แล้วบันทึก (AI ไม่กำหนดราคา)",
+      "대표 2컷만 OpenAI로 보내요 · 가격·시세는 검색하지 않아요 · 사진·상품 정보 저장은 그대로 폰 안이에요": "ส่งแค่ 2 ภาพให้ OpenAI · ไม่ค้นราคา · รูปและข้อมูลยังอยู่ในเครื่อง",
+      "🤖 8컷 분석 중…": "🤖 กำลังวิเคราะห์ 8 ภาพ…",
+      "대표 2컷만 OpenAI(gpt-4o-mini)로 보내요 · 가격은 검색하지 않아요 · OpenAI 사용료가 나가요": "ส่งแค่ 2 ภาพให้ OpenAI (gpt-4o-mini) · ไม่ค้นราคา · มีค่าใช้จ่าย OpenAI",
+      "AI가 채웠어요 · 가격은 직접 넣어 주세요": "AI เติมให้แล้ว · ใส่ราคาเอง",
+      "AI가 채웠어요 · 품번을 적고 저장을 눌러 주세요": "AI เติมให้แล้ว · ใส่รหัสแล้วกดบันทึก",
+      "AI가 채웠어요 · 저장할게요": "AI เติมให้แล้ว · กำลังบันทึก",
+      "AI 분석에 실패했어요 · 잠시 뒤 다시 눌러 주세요": "วิเคราะห์ไม่สำเร็จ · ลองใหม่ภายหลัง",
+      "AI가 제목·판매 멘트를 못 만들었어요 · 다른 사진으로 다시 눌러 주세요": "AI สร้างชื่อ·ข้อความขายไม่ได้ · ลองรูปอื่น",
+      "먼저 채워 주세요": "กรอกก่อน",
+      "{f}을 먼저 채워 주세요": "กรอก{f}ก่อน",
+      "{f}를 먼저 채워 주세요": "กรอก{f}ก่อน",
+      "채워야 올릴 수 있어요": "ต้องกรอกก่อนลงประกาศ",
+      "가격": "ราคา",
+      "가단": "อก",
+      "총장": "ความยาว",
+      "상품명": "ชื่อสินค้า",
+      "내용(멘트)": "รายละเอียด (ข้อความ)",
+      "멘트": "ข้อความขาย",
+      "⛔ ": "⛔ ",
+      "🔍 품번 · 상품명 · 멘트 · 가격 · 상태": "🔍 รหัส · ชื่อ · ข้อความ · ราคา · สถานะ",
+      "검색어 지우기": "ล้างคำค้น",
+      "정렬": "เรียงลำดับ",
+      "📅 최신순": "📅 ใหม่สุด",
+      "📅 오래된순": "📅 เก่าสุด",
+      "🔢 품번순": "🔢 ตามรหัส",
+      "등록": "ลง",
+      "수정": "แก้",
+      "판매완료": "ขายแล้ว",
+      "원본 2": "ต้นฉบับ 2", "원본 3": "ต้นฉบับ 3", "원본 4": "ต้นฉบับ 4", "원본 5": "ต้นฉบับ 5", "원본 6": "ต้นฉบับ 6"
+    },
+    en: {
+      "AI 분석 · 저장": "AI analyse · save",
+      "분할한 8컷 중 대표 2컷을 분석해 제목·특징·판매 멘트를 채우고 저장해요 (가격은 AI가 정하지 않아요)": "Reads 2 key cuts of the 8, fills the title, features and sales note, then saves (AI never sets the price)",
+      "대표 2컷만 OpenAI로 보내요 · 가격·시세는 검색하지 않아요 · 사진·상품 정보 저장은 그대로 폰 안이에요": "Only 2 key cuts go to OpenAI · no price lookup · photos and item data stay on this phone",
+      "🤖 8컷 분석 중…": "🤖 Reading the 8 cuts…",
+      "대표 2컷만 OpenAI(gpt-4o-mini)로 보내요 · 가격은 검색하지 않아요 · OpenAI 사용료가 나가요": "Sends only 2 key cuts to OpenAI (gpt-4o-mini) · no price lookup · uses your OpenAI credit",
+      "AI가 채웠어요 · 가격은 직접 넣어 주세요": "AI filled it in · enter the price yourself",
+      "AI가 채웠어요 · 품번을 적고 저장을 눌러 주세요": "AI filled it in · enter the item No. and tap save",
+      "AI가 채웠어요 · 저장할게요": "AI filled it in · saving",
+      "AI 분석에 실패했어요 · 잠시 뒤 다시 눌러 주세요": "Analysis failed · try again in a moment",
+      "AI가 제목·판매 멘트를 못 만들었어요 · 다른 사진으로 다시 눌러 주세요": "AI could not write the title or note · try another photo",
+      "먼저 채워 주세요": "fill this in first",
+      "{f}을 먼저 채워 주세요": "Fill in {f} first",
+      "{f}를 먼저 채워 주세요": "Fill in {f} first",
+      "채워야 올릴 수 있어요": "needed before listing",
+      "가격": "Price",
+      "가단": "Chest",
+      "총장": "Length",
+      "상품명": "Name",
+      "내용(멘트)": "Body (note)",
+      "멘트": "Note",
+      "🔍 품번 · 상품명 · 멘트 · 가격 · 상태": "🔍 No. · name · note · price · status",
+      "검색어 지우기": "Clear search",
+      "정렬": "Sort",
+      "📅 최신순": "📅 Newest",
+      "📅 오래된순": "📅 Oldest",
+      "🔢 품번순": "🔢 By item No.",
+      "등록": "added",
+      "수정": "edited",
+      "판매완료": "Sold",
+      "원본 2": "Original 2", "원본 3": "Original 3", "원본 4": "Original 4", "원본 5": "Original 5", "원본 6": "Original 6"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V17).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V17[lg]).forEach(function (k) { DICT[lg][k] = DICT_V17[lg][k]; });
     });
   })();
   var REV = { th: {}, en: {} };
@@ -2943,7 +3044,18 @@
   function sortedItems() {
     var arr = items.slice();
     if (state.sort === 'new') {
-      return arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      return arr.sort(function (a, b) {
+        var d = (+b.createdAt || 0) - (+a.createdAt || 0);
+        if (d) return d;
+        return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
+      });
+    }
+    if (state.sort === 'old') {
+      return arr.sort(function (a, b) {
+        var d = (+a.createdAt || 0) - (+b.createdAt || 0);
+        if (d) return d;
+        return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
+      });
     }
     return arr.sort(function (a, b) {
       var ka = noSortKey(a), kb = noSortKey(b);
@@ -2954,6 +3066,14 @@
       return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
     });
   }
+  /* 날짜 표기 — MM/DD HH:MM (상품관리 카드·정렬 확인용) */
+  function fmtDay(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    var p = function (x) { return x < 10 ? '0' + x : String(x); };
+    return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   /* 품번에서 숫자만 뽑아 정렬 키로 (401-1 → 401) */
   function noSortKey(it) {
     var m = String(it.no || '').match(/\d+/);
@@ -2963,8 +3083,21 @@
     return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
   }
 
-  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no', share: 'wait', scope: 'cut' };
+  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'new', share: 'wait', scope: 'cut' };
 
+  /* 검색 — 품번·상품명·수거품번·멘트/내용·가격·상태까지 한 칸에서 */
+  function statusWords(it) {
+    var s = statusOf(it), w = [pillText(it)];
+    if (s === 'on') w.push(T('판매중'));
+    else if (s === 'none') w.push(T('미등록'));
+    else if (s === 'done') w.push(T('거래완료'));
+    else if (s === 'sold') w.push(T('판매완료'));
+    else if (s === 'pending') w.push(T('내리기 대기'));
+    w.push(it.packed ? T('포장완료') : T('미포장'));
+    if (it.k) w.push(T('당근'));
+    if (it.b) w.push(T('번장'));
+    return w.join(' ');
+  }
   function match(it) {
     var f = state.filter;
     var s = statusOf(it);
@@ -2979,8 +3112,14 @@
     if (state.dong !== 'all' && dongOf(it) !== state.dong) return false;
     var q = state.q.trim().toLowerCase();
     if (q) {
-      var hay = [it.no, it.name, it.collect].filter(Boolean).join(' ').toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
+      var hay = [it.no, noLabel(it.no), it.name, it.collect, it.note, it.desc, it.price ? String(it.price) : '',
+        it.price ? it.price.toLocaleString('en-US') : '', statusWords(it)].filter(Boolean).join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) {
+        /* 30,000 / 30000 처럼 쉼표·원을 붙여 쳐도 찾는다 */
+        var q2 = q.replace(/[,\s원]/g, '');
+        var hay2 = hay.replace(/[,\s원]/g, '');
+        if (!q2 || hay2.indexOf(q2) === -1) return false;
+      }
     }
     return true;
   }
@@ -3018,6 +3157,13 @@
     l3.appendChild(h('span', 'price', fmtPrice(it.price)));
     l3.appendChild(h('span', 'pill2 ' + pillClass(it), pillText(it)));
     info.appendChild(l3);
+    /* 📅 등록/수정 날짜 — 날짜별 정렬과 함께 보이게 */
+    var cdate = h('div', 'c-date');
+    cdate.textContent = '📅 ' + fmtDay(it.createdAt) + ' ' + T('등록');
+    if (it.updatedAt && it.createdAt && (+it.updatedAt - +it.createdAt) > 60000) {
+      cdate.textContent += ' · ' + fmtDay(it.updatedAt) + ' ' + T('수정');
+    }
+    info.appendChild(cdate);
     head.append(thumb, info);
     el.appendChild(head);
 
@@ -3633,6 +3779,7 @@
     $('stLen').value = item ? (item.len || '') : '';
     $('stNote').value = (item && item.note) || meta.note || '';
     aiBody = (item && item.desc) || '';
+    aiNoteAuto = false;
     paintAIStatus('');
     $('stQuality').value = meta.quality === '1080' ? '1080' : '720';
     chK = item ? !!item.k : true;
@@ -3676,6 +3823,7 @@
     seqIdx = 0;
     postEdited = false;
     aiBody = '';
+    aiNoteAuto = false;
     $('stName').value = '';
     $('stPrice').value = '';
     $('stChest').value = '';
@@ -3761,7 +3909,7 @@
 
   /* ── 사진 추가 ── */
   var MAX_PHOTOS = 6;
-  var MAX_CUTS = 6;      /* ⚡ 1초 자동 분할 결과는 항상 6매 */
+  var MAX_CUTS = 8;      /* ⚡ 1초 자동 분할 결과는 항상 8매 (원본 컷 먼저 + 남는 칸은 확대 분할) */
   async function addFiles(fileList) {
     var list = Array.prototype.slice.call(fileList || []).filter(function (f) {
       return f && (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.test(f.name || ''));
@@ -3810,10 +3958,10 @@
     $('stPhotoCnt').textContent = T('{n}장', { n: photos.length });
     $('stClear').style.display = photos.length ? 'inline-block' : 'none';
     $('stPHint').textContent = !photos.length
-      ? T('사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)')
+      ? T('사진 1장만 올려도 8컷이 나와요. 올린 사진은 1장씩 전체 컷으로 앞에 놓고, 남는 칸은 상단·하단·디테일 확대로 채워요. (항상 8컷)')
       : (photos.length === 1
-        ? T('1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.')
-        : T('{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.', { n: photos.length }));
+        ? T('1장으로 전체 1컷 + 확대 7컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.')
+        : T('{n}장은 전체 컷 {n}장 + 확대 {c}컷 = 8컷이 나와요. 마지막 컷에 품번이 찍혀요.', { n: photos.length, c: MAX_CUTS - photos.length }));
   }
 
   /* ── 분할 (당근 3:4) ── */
@@ -3843,30 +3991,39 @@
     var dw = img.width * s, dh = img.height * s;
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
-  /* 항상 6매: 첫 사진에서 (전체·상단·하단) → 올린 사진들(뒷면·디테일) → 남는 칸은 첫 사진 라벨·디테일 크롭
-     · 사진이 많으면 첫 사진 크롭을 줄여 올린 사진이 하나도 빠지지 않게 한다. */
+  /* ── 8컷 구성 (항상 8매) ──────────────────────────────────────────
+     ① 올린 원본을 순서대로 1장씩 '전체 컷'(fit)으로 앞에 놓는다 (원본 1~6장 → 앞 1~6컷)
+     ② 남는 칸(8 - 원본 수)은 쇼핑몰 상세컷처럼 보기 좋은 '확대 분할'(crop)로 채운다
+        — 1번 사진 상단(넥·카라·어깨) → 1번 사진 하단(밑단·원단) → 가슴·단추/지퍼 →
+          2번(뒷면) 상단 원단 → 2번 하단 원단 → 넥·어깨 클로즈업 → 밑단 원단 클로즈업
+        (사진이 1장뿐이면 모두 1번 사진에서 확대, 2장 이상이면 뒤 사진도 함께 쓴다) */
+  var ZOOMS = [
+    { at: 0, label: 'upper', rg: { x0: 0.05, y0: 0.10, x1: 0.95, y1: 0.56 } },   /* 넥·카라·어깨 핏 */
+    { at: 0, label: 'lower', rg: { x0: 0.05, y0: 0.50, x1: 0.95, y1: 0.96 } },   /* 밑단·원단 */
+    { at: 0, label: 'detail', rg: { x0: 0.28, y0: 0.26, x1: 0.72, y1: 0.64 } },  /* 가슴·단추/지퍼 */
+    { at: 1, label: 'detail', rg: { x0: 0.08, y0: 0.14, x1: 0.92, y1: 0.54 } },  /* 뒷면 상단·원단 */
+    { at: 1, label: 'detail', rg: { x0: 0.12, y0: 0.50, x1: 0.88, y1: 0.90 } },  /* 뒷면 하단·원단 */
+    { at: 0, label: 'detail', rg: { x0: 0.02, y0: 0.16, x1: 0.44, y1: 0.62 } },  /* 소매·팔 기장 */
+    { at: 0, label: 'detail', rg: { x0: 0.22, y0: 0.06, x1: 0.78, y1: 0.36 } },  /* 넥·카라 클로즈업 */
+    { at: 0, label: 'detail', rg: { x0: 0.30, y0: 0.56, x1: 0.70, y1: 0.86 } },  /* 원단·조직 */
+    { at: 0, label: 'detail', rg: { x0: 0.16, y0: 0.72, x1: 0.84, y1: 0.99 } }   /* 밑단 박음질 */
+  ];
   function planCuts(imgs) {
     var specs = [];
-    var whole = imgs[0];
     var n = imgs.length;
-    var coreN = n <= 4 ? 3 : (n === 5 ? 2 : 1);
-    var core = [
-      { img: whole, label: LABELS.full, mode: 'fit' },
-      { img: whole, label: LABELS.upper, mode: 'crop', rg: { x0: 0.06, y0: 0.24, x1: 0.94, y1: 0.72 } },
-      { img: whole, label: LABELS.lower, mode: 'crop', rg: { x0: 0.06, y0: 0.40, x1: 0.94, y1: 0.90 } }
-    ];
-    for (var c = 0; c < coreN; c++) specs.push(core[c]);
-    for (var i = 1; i < n; i++) {
-      specs.push({ img: imgs[i], label: i === 1 ? LABELS.back : LABELS.detail, mode: 'fit' });
+    if (!n) return specs;
+    /* ① 원본 전체 컷 — 올린 순서 그대로 (1번 전체, 2번 뒷면, 나머지 디테일) */
+    var origN = Math.min(n, MAX_CUTS);
+    for (var i = 0; i < origN; i++) {
+      /* 1번은 전체, 2번은 뒷면, 3번부터는 '원본 3'처럼 몇 번째로 올린 사진인지 보이게 */
+      var olb = i === 0 ? LABELS.full : (i === 1 ? LABELS.back : ('원본 ' + (i + 1)));
+      specs.push({ img: imgs[i], label: olb, mode: 'fit' });
     }
-    /* 라벨·디테일 크롭 — 남는 칸을 6매까지 채운다 */
-    var fills = [
-      { x0: 0.28, y0: 0.24, x1: 0.72, y1: 0.56 },
-      { x0: 0.24, y0: 0.42, x1: 0.76, y1: 0.80 },
-      { x0: 0.26, y0: 0.60, x1: 0.74, y1: 0.88 }
-    ];
-    for (var f = 0; specs.length < MAX_CUTS && f < fills.length; f++) {
-      specs.push({ img: whole, label: LABELS.detail, mode: 'crop', rg: fills[f] });
+    /* ② 남는 칸은 확대 분할 */
+    for (var z = 0; specs.length < MAX_CUTS && z < ZOOMS.length; z++) {
+      var zz = ZOOMS[z];
+      if (zz.at >= n) continue;                    /* 그 사진이 없으면 건너뛰고 다른 확대컷으로 */
+      specs.push({ img: imgs[zz.at], label: LABELS[zz.label], mode: 'crop', rg: zz.rg });
     }
     return specs.slice(0, MAX_CUTS);
   }
@@ -4090,14 +4247,18 @@
   var aiBusy = false;
   var AI_SYS = [
     '너는 한국 빈티지 의류 매장 “드림스튜디오빈티지”의 상품 등록 도우미다.',
-    '옷 사진을 보고 브랜드·종류·색·소재·연식을 추정해 당근마켓·번개장터에 올릴 상품명, 추천 판매가, 판매글을 쓴다.',
-    '- 사진에서 확인되지 않는 것은 지어내지 않는다. 브랜드가 확실치 않으면 브랜드를 빼고 종류로 쓴다.',
-    '- title: 브랜드 + 상품명 + 추정 사이즈, 한국어 20자 안팎. 예: "리바이스 501 빈티지 데님 (M~L)"',
-    '- price: 한국 중고 빈티지 시장 기준 추천 판매가(원, 정수). 5000~150000 사이.',
-    '- desc: 판매글 본문 4~6줄. ① 한 줄 소개 ② 색·소재·핏 특징 ③ 상태(빈티지 사용감) ④ "가슴단면·총장 실측은 아래에 적어 두었어요" 같은 실측 안내 한 줄(실측 수치는 쓰지 않는다) ⑤ 교환·환불 안내 한 줄.',
-    '- desc에 이모지·해시태그·가격·품번은 넣지 않는다.',
-    'JSON으로만 답한다: {"title": "...", "price": 0, "desc": "..."}'
+    '옷 사진을 보고 당근마켓·번개장터에 올릴 제목·특징·판매 멘트를 쓴다.',
+    '- 가격·시세·추천가는 절대 쓰지 않는다(가격은 사람이 정한다). price라는 칸을 만들지 않는다. 가격 검색·가격 언급 금지.',
+    '- 사진에서 확인되지 않는 것은 지어낸지 않는다. 브랜드가 확실치 않으면 빼고 종류로 쓴다.',
+    '- title: 브랜드 + 종류 + 색·핏, 한국어 20자 안팎. 예: "리바이스 501 빈티지 데님"',
+    '- summary: 카테고리·색·소재·핏을 한 줄로. 예: "데님 셔츠 · 워싱 블루 · 오버핏" (이모지·해시태그 없이)',
+    '- note: 판매 멘트 3~4줄. 친근한 말투, 이모지·해시태그·가격 없이. 마지막 줄에 "가슴단면·총장 실측은 아래에 적어 두었어요" 같은 실측 안내 한 줄(수치는 쓰지 않는다).',
+    'JSON으로만 답한다: {"title": "...", "summary": "...", "note": "..."}'
   ].join('\n');
+  var AI_MAX_IMGS = 2;          /* 대표 컷만 보낸다 — 장당 detail:low(85토큰)로 비용·시간을 줄인다 */
+  var AI_IMG_SIDE = 512;
+  var AI_IMG_Q = 0.62;
+  var aiNoteAuto = false;       /* 멘트를 AI가 채웠는지 — 다음 상품으로 이어지지 않게 */
 
   var sharedAiKey = '';
   function readAIKey() {
@@ -4143,11 +4304,28 @@
     el.textContent = aiMsg ? T(aiMsg) : '';
     el.className = 'status' + (aiMsgKind ? ' ' + aiMsgKind : '');
   }
-  function aiImageURL(src) {
+  /* 대표 컷 2장만 골라 512px로 줄여 보낸다 — 8컷을 다 보내면 토큰·시간이 몇 배가 된다.
+     (마지막 컷은 품번이 찍혀 있어 빼고, 전체 컷 + 첫 디테일 컷을 쓴다) */
+  function aiSmallURL(src) {
     return loadImage(src)
-      .then(function (img) { return shrinkToBlob(img, 768, 0.72); })
+      .then(function (img) { return shrinkToBlob(img, AI_IMG_SIDE, AI_IMG_Q); })
       .then(function (b) { return b ? blobToDataURL(b) : ''; })
       .catch(function () { return ''; });
+  }
+  function aiPickSources() {
+    var out = [];
+    if (cuts.length) {
+      out.push(cuts[0].src);
+      var detail = '';
+      for (var i = 1; i < cuts.length - 1; i++) {
+        if (String(cuts[i].label || '').indexOf(LABELS.detail) === 0) { detail = cuts[i].src; break; }
+      }
+      if (!detail && cuts.length > 1) detail = cuts[1].src;
+      if (detail) out.push(detail);
+    } else {
+      photos.slice(0, AI_MAX_IMGS).forEach(function (p) { out.push(p.src); });
+    }
+    return out.filter(Boolean).slice(0, AI_MAX_IMGS);
   }
 
   function aiWrite() {
@@ -4165,18 +4343,24 @@
     var btn = $('stAi'), lb = $('stAiLb');
     var oldLb = lb.textContent;
     btn.disabled = true;
-    lb.textContent = T('🤖 사진 분석 중…');
-    paintAIStatus('사진 분석은 OpenAI(gpt-4o-mini)로 보내요 · OpenAI 사용료가 나가요');
+    lb.textContent = T('🤖 8컷 분석 중…');
+    paintAIStatus('대표 2컷만 OpenAI(gpt-4o-mini)로 보내요 · 가격은 검색하지 않아요 · OpenAI 사용료가 나가요');
 
-    var pick = photos.slice(0, 2);
-    Promise.all(pick.map(function (p) { return aiImageURL(p.src); })).then(function (urls) {
+    var picked = aiPickSources();
+    Promise.all(picked.map(aiSmallURL)).then(function (urls) {
       var imgs = urls.filter(Boolean);
       if (!imgs.length) throw new Error('no-image');
       var hint = [];
-      if ($('stName').value.trim()) hint.push('상품명 후보: ' + $('stName').value.trim());
-      if ($('stNote').value.trim()) hint.push('메모: ' + $('stNote').value.trim());
-      var content = [{ type: 'text', text: '이 옷 사진으로 상품명·추천가·판매글을 만들어 줘.' + (hint.length ? '\n' + hint.join('\n') : '') }];
-      imgs.forEach(function (u) { content.push({ type: 'image_url', image_url: { url: u } }); });
+      if ($('stName').value.trim()) hint.push('이미 채워 둔 상품명(참고만): ' + $('stName').value.trim());
+      if ($('stChest').value.trim() || $('stLen').value.trim()) hint.push('실측은 이미 적어 두었으니 숫자는 쓰지 마.');
+      var content = [{
+        type: 'text',
+        text: '이 옷 사진으로 제목·특징·판매 멘트를 만들어 줘. 가격은 쓰지 마.' +
+          (hint.length ? '\n' + hint.join('\n') : '')
+      }];
+      imgs.forEach(function (u) {
+        content.push({ type: 'image_url', image_url: { url: u, detail: 'low' } });
+      });
 
       var ctl = window.AbortController ? new AbortController() : null;
       var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
@@ -4186,8 +4370,8 @@
         body: JSON.stringify({
           model: AI_MODEL,
           response_format: { type: 'json_object' },
-          temperature: 0.6,
-          max_tokens: 700,
+          temperature: 0.5,
+          max_tokens: 400,
           messages: [
             { role: 'system', content: AI_SYS },
             { role: 'user', content: content }
@@ -4206,32 +4390,44 @@
       var raw = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       var out = null;
       try { out = raw ? JSON.parse(raw) : null; } catch (e) { out = null; }
-      if (!out || (!out.title && !out.desc)) throw new Error('empty');
+      if (!out || (!out.title && !out.summary && !out.note && !out.desc)) throw new Error('empty');
       var title = String(out.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-      var price = parseInt(String(out.price === undefined ? '' : out.price).replace(/[^0-9]/g, ''), 10) || 0;
-      var desc = String(out.desc || '').replace(/\r/g, '').trim();
+      var summary = String(out.summary || out.features || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+      var note = String(out.note || out.desc || '').replace(/\r/g, '').trim();
+      /* 가격은 AI가 정하지 않는다 — 응답에 price가 와도 무시하고 가격 칸은 건드리지 않는다 */
       if (title) $('stName').value = title;
-      if (price) $('stPrice').value = String(price);
-      aiBody = desc;
+      if (summary) { $('stNote').value = summary; aiNoteAuto = true; }
+      if (note) aiBody = note;
       syncInch();
       renderPost();
-      paintAIStatus('AI가 채웠어요 · 확인하고 고쳐 주세요', 'ok');
-      toast('AI가 채웠어요 · 확인하고 고쳐 주세요');
+      paintAIStatus('AI가 채웠어요 · 가격은 직접 넣어 주세요', 'ok');
+      return true;
     }).catch(function (err) {
       var st = err && err.status;
-      var msg = 'AI 분석에 실패했어요. 잠시 뒤 다시 눌러 주세요';
+      var msg = 'AI 분석에 실패했어요 · 잠시 뒤 다시 눌러 주세요';
       if (st === 401 || st === 403) msg = 'API 키가 맞지 않아요 · ⋯ 메뉴에서 확인해 주세요';
       else if (st === 429) msg = '요청이 많아요 · 잠시 뒤 다시 눌러 주세요';
       else if (err && err.name === 'AbortError') msg = 'OpenAI 응답이 늦어요 · 잠시 뒤 다시 눌러 주세요';
       /* 브라우저에서는 OpenAI의 401/429 응답을 CORS로 읽지 못해 'Failed to fetch'로 온다 → 키·연결을 함께 안내 */
       else if (err && (err.message === 'Failed to fetch' || err.message === 'Load failed' || err.name === 'TypeError')) msg = 'API 키가 맞지 않거나 인터넷이 끊겼어요 · ⋯ 메뉴에서 키를 확인해 주세요';
-      else if (err && err.message === 'empty') msg = 'AI가 상품명·판매글을 못 만들었어요 · 다른 사진으로 다시 눌러 주세요';
+      else if (err && err.message === 'empty') msg = 'AI가 제목·판매 멘트를 못 만들었어요 · 다른 사진으로 다시 눌러 주세요';
       paintAIStatus(msg, 'warn');
       toast(msg);
-    }).then(function () {
+      return false;
+    }).then(function (filled) {
       aiBusy = false;
       btn.disabled = false;
       lb.textContent = oldLb;
+      if (!filled) return;
+      /* 분석 결과를 그대로 저장 — 품번이 있으면 상품관리 + 공유함까지 (같은 저장 흐름) */
+      var no = getNo();
+      if (!no) {
+        toast('AI가 채웠어요 · 품번을 적고 저장을 눌러 주세요');
+        try { $('stNoInput').focus(); } catch (e) {}
+        return;
+      }
+      toast('AI가 채웠어요 · 저장할게요');
+      saveStudio();
     });
   }
 
@@ -4404,7 +4600,7 @@
       }
       meta.nextNo = nextNoOf(fields.no);
       meta.prefix = noParts(fields.no).p || '';
-      meta.note = fields.note;
+      if (!aiNoteAuto) meta.note = fields.note;   /* AI가 쓴 멘트는 다음 상품으로 이어지지 않게 */
       meta.stampNo = stampNo;
       meta.stampCollect = stampCollect;
       meta.quality = $('stQuality').value;
@@ -6104,7 +6300,7 @@
     if (!box) return;
     var rows = share.items.filter(function (x) { return state.share === 'all' ? true : !x.done; });
     var sig = JSON.stringify([curLang, state.share, share.mode, rows.map(function (x) {
-      return [x.id, x.no, x.price, x.note, x.name, x.chest, x.len, x.ts, x.done, x.n, (x.ths || []).length, x.aiAt || 0];
+      return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n, (x.ths || []).length, x.aiAt || 0];
     })]);
     if (!force && sig === share.sig) return;
     share.sig = sig;
@@ -6175,8 +6371,9 @@
     inp.addEventListener('input', function () {
       var raw = this.value;
       if (key === 'no') this.value = raw.replace(/[^0-9A-Za-z_\-]/g, '').slice(0, 12);
-      else if (key === 'price') this.value = raw.replace(/[^0-9]/g, '');
-      else this.value = raw.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      else if (numeric === 'int') this.value = raw.replace(/[^0-9]/g, '');
+      else if (numeric === 'num') this.value = raw.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+      else this.value = raw.slice(0, 120);            /* 상품명·멘트는 글자 그대로 */
       put(key === 'price' ? parsePrice(this.value) : this.value.trim());
     });
     inp.addEventListener('change', function () {
@@ -6190,6 +6387,8 @@
         shareEditSave(x, patch).then(function () {
           if (note) { note.className = 'seditnote'; note.textContent = T('저장됨 ✓'); }
           toast('{no} 저장됨 ✓', { no: noLabel(x.no) || '' });
+          share.sig = '';                 /* 필수값 안내(⛔) 다시 계산 */
+          renderShare(true);
         }, function () {
           if (note) { note.className = 'seditnote warn'; note.textContent = T('저장하지 못했어요'); }
         });
@@ -6268,6 +6467,16 @@
     ed.appendChild(shareField(x, 'chest', T('가단'), 'num'));
     ed.appendChild(shareField(x, 'len', T('총장'), 'num'));
     el.appendChild(ed);
+    /* 제목 · 내용(멘트) — AI가 채운 제목·멘트도 여기서 고친다 */
+    var ed2 = h('div', 'sedit');
+    ed2.appendChild(shareField(x, 'name', T('상품명'), 'text'));
+    ed2.appendChild(shareField(x, 'note', T('멘트'), 'text'));
+    el.appendChild(ed2);
+    /* 오픈마켓에 올리기 전 꼭 있어야 하는 값 — 비어 있으면 빨갛게 짚어 준다 */
+    var miss = shareMissing(x);
+    if (miss.length) {
+      el.appendChild(h('div', 'sneed', '⛔ ' + miss.map(function (m) { return T(m.t); }).join(' · ') + ' ' + T('채워야 올릴 수 있어요')));
+    }
     el.appendChild(h('div', 'seditnote'));
 
     var acts = h('div', 'sacts');
@@ -6365,49 +6574,108 @@
     }
     return null;
   }
+  /* 실제로 쓸 값 — 카드에 없으면 상품관리(같은 품번)에서 가져온다 */
+  function shareItem(x) { return itemByNo(x.no) || {}; }
+  function sharePriceOf(x) { return x.price || shareItem(x).price || 0; }
+  function shareNameOf(x) { return String(x.name || shareItem(x).name || '').trim(); }
+  function shareBodyOf(x) { return String(x.desc || shareItem(x).desc || '').trim(); }
+  function shareNoteOf(x) { return String(x.note || shareItem(x).note || '').trim(); }
+  function shareChestOf(x) { var v = x.chest; return numOk(v) ? v : shareItem(x).chest; }
+  function shareLenOf(x) { var v = x.len; return numOk(v) ? v : shareItem(x).len; }
   function shareTitle(x) {
-    var name = x.name || (itemByNo(x.no) || {}).name || '';
-    return '[' + (noLabel(x.no) || 'No.') + '] ' + (name || '빈티지 의류');
+    return '[' + (noLabel(x.no) || 'No.') + '] ' + (shareNameOf(x) || T('빈티지 의류'));
   }
   function shareText(x, ch) {
-    var lines = [], meas = shareMeas(x);
+    var lines = [], meas = shareMeas(x), price = sharePriceOf(x);
+    var name = shareNameOf(x), body = shareBodyOf(x), note = shareNoteOf(x);
     if (ch === 'b') {
       lines.push(shareTitle(x));
-      if (x.price) lines.push('가격 ' + x.price.toLocaleString('en-US') + '원');
+      if (price) lines.push('가격 ' + price.toLocaleString('en-US') + '원');
       meas.forEach(function (m) { lines.push(m); });
-      var body = x.desc || (itemByNo(x.no) || {}).desc || '';
+      if (note) { lines.push(''); lines.push(note); }
       if (body) { lines.push(''); lines.push(body); }
-      if (x.note) lines.push(x.note);
       lines.push('상태는 사진으로 확인해 주세요.');
       lines.push('');
-      lines.push(hashtags(x.name || (itemByNo(x.no) || {}).name || ''));
+      lines.push(hashtags(name));
       return lines.join('\n');
     }
     lines.push(noLabel(x.no) || 'No.');
+    if (note) lines.push(note);
     meas.forEach(function (m) { lines.push(m); });
-    if (x.price) lines.push(x.price.toLocaleString('en-US') + '원');
-    var body2 = x.desc || (itemByNo(x.no) || {}).desc || '';
-    if (body2) lines.push('', body2);
-    if (x.note) lines.push(x.note);
+    if (price) lines.push(price.toLocaleString('en-US') + '원');
+    if (body) lines.push('', body);
     return lines.join('\n');
   }
+  /* ── 오픈마켓 필수값 (가격·가단·총장·상품명·내용) ──────────────────────────
+     문구 복사·완료 처리는 이 값이 다 차야 지나간다. 모자라면 토스트로 이름을 알려 주고
+     그 칸을 빨갛게 짚어 준다. (⬇️ 전체 저장·📤 카톡 공유는 사진만 빼는 일이라 막지 않는다) */
+  function shareMissing(x) {
+    var miss = [];
+    if (!(sharePriceOf(x) > 0)) miss.push({ k: 'price', t: '가격' });
+    if (!numOk(shareChestOf(x))) miss.push({ k: 'chest', t: '가단' });
+    if (!numOk(shareLenOf(x))) miss.push({ k: 'len', t: '총장' });
+    if (!shareBodyOf(x) && !shareNoteOf(x)) miss.push({ k: 'note', t: '내용(멘트)' });
+    if (!shareNameOf(x)) miss.push({ k: 'name', t: '상품명' });   /* 마지막은 받침 있는 말로 (…상품명을) */
+    return miss;
+  }
+  /* 받침에 맞춰 을/를 (한국어만) — 다른 언어는 두 열쇠가 같은 문장으로 번역된다 */
+  function josaEul(word) {
+    var s = String(word || ''), c = s.charCodeAt(s.length - 1);
+    if (isNaN(c) || c < 0xAC00 || c > 0xD7A3) return '를';
+    return ((c - 0xAC00) % 28) ? '을' : '를';
+  }
+  function shareNeedPaint(x, miss) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    if (!card) return;
+    var keys = miss.map(function (m) { return m.k; });
+    var first = null;
+    Array.prototype.forEach.call(card.querySelectorAll('.sedit .f'), function (f) {
+      var inp = f.querySelector('input[data-k]');
+      var on = !!(inp && keys.indexOf(inp.getAttribute('data-k')) >= 0);
+      f.classList.remove('need');
+      if (!on) return;
+      /* 애니메이션을 다시 틀려면 한 프레임 쉬었다가 */
+      void f.offsetWidth;
+      f.classList.add('need');
+      if (!first) first = inp;
+      setTimeout(function () { f.classList.remove('need'); }, 2800);
+    });
+    if (first) {
+      try {
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        first.focus({ preventScroll: true });
+      } catch (e) { try { first.focus(); } catch (e2) {} }
+    }
+  }
+  function shareBlocked(x) {
+    var miss = shareMissing(x);
+    if (!miss.length) return false;
+    var names = miss.map(function (m) { return T(m.t); }).join(' · ');
+    var last = T(miss[miss.length - 1].t);
+    var msg = josaEul(last) === '을' ? '{f}을 먼저 채워 주세요' : '{f}를 먼저 채워 주세요';
+    toast(T(msg, { f: names }));
+    shareNeedPaint(x, miss);
+    return true;
+  }
   function shareCopyText(x, ch) {
+    if (shareBlocked(x)) return;
     copyText(shareText(x, ch), T(ch === 'b' ? '{no} 번장 문구 복사됨 ✓' : '{no} 당근 문구 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
-  /* 📋 내용 복사 — 본문 + 가단·총장(cm/인치) + 가격 + 멘트 (제목·해시태그는 빼고) */
+  /* 📋 내용 복사 — 한줄특징 + 판매 멘트 + 가단·총장(cm/인치) + 가격 (제목·해시태그는 빼고) */
   function shareBodyText(x) {
-    var lines = [], meas = shareMeas(x);
-    var body = x.desc || (itemByNo(x.no) || {}).desc || '';
-    if (body) { lines.push(body); lines.push(''); }
-    meas.forEach(function (m) { lines.push(m); });
-    if (x.price) lines.push(x.price.toLocaleString('en-US') + '원');
-    if (x.note) lines.push(x.note);
+    var lines = [], meas = shareMeas(x), price = sharePriceOf(x);
+    var body = shareBodyOf(x), note = shareNoteOf(x);
+    if (note) lines.push(note);
+    if (body) { if (lines.length) lines.push(''); lines.push(body); }
+    if (meas.length) { if (lines.length) lines.push(''); meas.forEach(function (m) { lines.push(m); }); }
+    if (price) lines.push(price.toLocaleString('en-US') + '원');
     return lines.join('\n').trim();
   }
   function shareCopyTitle(x) {
     copyText(shareTitle(x), T('{no} 제목 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
   function shareCopyBody(x) {
+    if (shareBlocked(x)) return;
     copyText(shareBodyText(x), T('{no} 내용 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
 
@@ -6484,7 +6752,7 @@
     if (state.scope === 'orig') return rows.filter(function (r) { return r.kind === 'orig'; });
     if (state.scope === 'cut') {
       var cut = rows.filter(function (r) { return r.kind === 'cut'; });
-      if (cut.length) return cut;                 /* 1초 분할한 상품 → 기본으로 6컷만 */
+      if (cut.length) return cut;                 /* 1초 분할한 상품 → 기본으로 8컷만 */
       var org = rows.filter(function (r) { return r.kind === 'orig'; });
       return org.length ? org : rows;             /* 분할컷이 없는 카드(공유함에 바로 올린 사진)는 원본으로 */
     }
@@ -6830,6 +7098,8 @@
   function shareToggleDone(x) {
     if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
     var next = !x.done;
+    /* 완료(올림) 처리도 오픈마켓 등록 단계 — 필수값이 비면 막는다 (되돌리기는 언제나 된다) */
+    if (next && shareBlocked(x)) return;
     sync.fs.setDoc(shareDocRef(x.id), { done: next, doneAt: next ? Date.now() : 0, at: Date.now(), by: sync.uid }, { merge: true })
       .then(function () { toast(next ? '✅ 당근·번장 올림완료로 표시했어요' : '⬜ 대기로 되돌렸어요'); },
         function () { toast('바꾸지 못했어요'); });
@@ -7306,7 +7576,22 @@
     });
 
     var q = $('q');
-    q.addEventListener('input', function () { state.q = q.value; render(); });
+    q.addEventListener('input', function () { state.q = q.value; paintQClear(); render(); });
+    /* ✕ 검색어 지우기 */
+    function paintQClear() { var b = $('qClear'); if (b) b.hidden = !q.value; }
+    paintQClear();
+    if ($('qClear')) $('qClear').addEventListener('click', function () {
+      q.value = ''; state.q = ''; paintQClear(); render();
+      try { q.focus(); } catch (e) {}
+    });
+    /* 📅 날짜별 정렬 — 최신순(기본) / 오래된순 / 품번순 */
+    if ($('kSort')) {
+      $('kSort').value = state.sort;
+      $('kSort').addEventListener('change', function () {
+        state.sort = this.value === 'old' || this.value === 'no' ? this.value : 'new';
+        render();
+      });
+    }
 
     $('btnNew').addEventListener('click', function () { openStudio(null); });
     $('shToCapture').addEventListener('click', function () { openStudio(null); });
@@ -7498,7 +7783,7 @@
         renderPost();
       });
     });
-    $('stNote').addEventListener('input', renderPost);
+    $('stNote').addEventListener('input', function () { aiNoteAuto = false; renderPost(); });
     $('stStampNo').addEventListener('click', function () {
       stampNo = !stampNo;
       paintStamps();
