@@ -479,6 +479,38 @@
   .zoom .zacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .zoom .zacts button{border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
   .zoom .zacts button.x{background:#fff;color:#111}
+  /* 사진 넘기기 (◀ i / N ▶ + 썸네일 바) */
+  .zbar{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;justify-content:center}
+  .zbar[hidden]{display:none}
+  .zbar button{
+    width:44px;height:44px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
+    font-size:17px;font-weight:900;line-height:1
+  }
+  .zbar button:disabled{opacity:.28}
+  .zbar .zc{color:#fff;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+  .zthumbs{display:flex;gap:6px;overflow-x:auto;width:100%;max-width:440px;padding:2px 0;scrollbar-width:none}
+  .zthumbs[hidden]{display:none}
+  .zthumbs::-webkit-scrollbar{display:none}
+  .zth{flex:none;width:44px;height:56px;border-radius:8px;overflow:hidden;background:#222;border:2px solid transparent;padding:0}
+  .zth.on{border-color:#fff}
+  .zth img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0}
+  .zhint{color:rgba(255,255,255,.66);font-size:11px;font-weight:700;text-align:center;max-width:340px;line-height:1.5}
+  .zhint[hidden]{display:none}
+  /* 사진 저장 방법 고르기 */
+  .pick .pickcard{
+    background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:360px;
+    display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 40px rgba(0,0,0,.35)
+  }
+  .pick .pickcard h3{margin:0 0 2px;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--text)}
+  .pick .pickhint{margin:0 0 4px;font-size:11.5px;font-weight:600;color:var(--sub);line-height:1.5}
+  .pick .pickhint[hidden]{display:none}
+  .pick .pickacts{display:flex;flex-direction:column;gap:7px}
+  .pick .pickbtn{
+    border:1.5px solid var(--line);background:var(--input);color:var(--text);border-radius:11px;
+    padding:13px 12px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;text-align:left
+  }
+  .pick .pickbtn.go{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .pick .pickclose{border:0;background:none;color:var(--sub);font-size:12.5px;font-weight:800;padding:9px}
 
   .toast{
     position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
@@ -747,7 +779,7 @@
   }
   .sinfo{margin-top:7px;font-size:11.5px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
   .sinfo b{color:var(--text);font-weight:800}
-  .sacts{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:6px;margin-top:8px}
+  .sacts{display:grid;grid-template-columns:1.15fr 1fr .85fr;gap:6px;margin-top:8px}
   .sacts button{
     border:1.5px solid var(--line);background:var(--input);border-radius:10px;padding:10px 3px;
     font-size:12px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;
@@ -790,7 +822,8 @@
   .sedit .f input::placeholder{color:var(--dim);font-weight:600;font-size:12px}
   .seditnote{font-size:10.5px;font-weight:800;color:var(--green);text-align:right;margin-top:2px;min-height:13px}
   .seditnote.warn{color:var(--red)}
-  .sacts{display:grid;grid-template-columns:1.3fr .7fr;gap:6px;margin-top:7px}
+  .sacts{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px;margin-top:7px}
+  .sacts .share{border-color:#F2C94C;background:#FEF7D8;color:#8A6A0B}
   .sacts2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
   /* 📋 제목 복사 / 📋 내용 복사 — 직원이 저장·분할한 상품을 바로 올릴 때 */
   .scopy{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
@@ -1034,7 +1067,7 @@
       </label>
     </div>
     <div class="pgrid" id="stPGrid"></div>
-    <p class="hint" id="stPHint">정면 1장만 있어도 5컷이 나와요. 뒷면·디테일을 더 찍으면 컷이 늘어나요. (최대 8컷)</p>
+    <p class="hint" id="stPHint">사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)</p>
     <button type="button" class="linkbtn" id="stClear" style="display:none">사진 모두 지우기</button>
   </section>
 
@@ -1239,8 +1272,25 @@
 
 <!-- ══════════════ 사진 크게 보기 ══════════════ -->
 <div class="zoom" id="zoomBox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="zbar" id="zoomBar" hidden>
+    <button type="button" id="zoomPrev" aria-label="이전 사진">◀</button>
+    <span class="zc" id="zoomCnt">1 / 1</span>
+    <button type="button" id="zoomNext" aria-label="다음 사진">▶</button>
+  </div>
   <img id="zoomImg" src="" alt="사진 크게 보기" />
+  <div class="zthumbs" id="zoomThumbs" hidden></div>
   <div class="zacts" id="zoomActs"></div>
+  <p class="zhint" id="zoomHint" hidden>저장이 안 되면 사진을 길게 눌러 저장해 주세요</p>
+</div>
+
+<!-- ══════════════ 사진 저장 방법 고르기 ══════════════ -->
+<div class="zoom pick" id="pickBox" role="dialog" aria-modal="true" aria-label="사진 저장 방법">
+  <div class="pickcard">
+    <h3 id="pickTitle">사진 저장 방법</h3>
+    <p class="pickhint" id="pickHint" hidden></p>
+    <div class="pickacts" id="pickActs"></div>
+    <button type="button" class="pickclose" id="pickClose">닫기</button>
+  </div>
 </div>
 
 <!-- ══════════════ 매장 비밀번호 (공용 저장소) ══════════════ -->
@@ -2011,6 +2061,69 @@
     Object.keys(DICT_V9).forEach(function (lg) {
       if (!DICT[lg]) DICT[lg] = {};
       Object.keys(DICT_V9[lg]).forEach(function (k) { DICT[lg][k] = DICT_V9[lg][k]; });
+    });
+  })();
+  /* ── v14 · 1초 분할 6매 · 전체 저장(ZIP)·카톡 공유·한 장씩 넘기기 ── */
+  var DICT_V14 = {
+    th: {
+      "사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)": "อัปแค่ 1 รูปก็ได้ 6 ภาพ · ถ่ายด้านหลัง/รายละเอียดเพิ่ม จะใช้รูปนั้นเติมให้ (6 ภาพเสมอ)",
+      "1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.": "1 รูปได้ ทั้งหมด·บน·ล่าง·รายละเอียด 3 = 6 ภาพ · ภาพสุดท้ายมีรหัส",
+      "{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.": "{n} รูปได้ 6 ภาพ · ภาพสุดท้ายมีรหัส",
+      "⬇️ 전체 저장": "⬇️ เซฟทั้งหมด",
+      "📤 카톡 공유": "📤 แชร์ KakaoTalk",
+      "저장 범위의 사진을 모두 저장": "เซฟรูปทั้งหมดตามขอบเขตที่เลือก",
+      "저장 범위의 사진을 모두 카톡 등으로 공유": "แชร์รูปทั้งหมดตามขอบเขตไป KakaoTalk ฯลฯ",
+      "📦 ZIP 하나로 저장 ({n}장)": "📦 เซฟเป็น ZIP เดียว ({n} รูป)",
+      "📲 공유 창으로 보내기 (카톡 → 사진 저장)": "📲 ส่งผ่านหน้าต่างแชร์ (KakaoTalk → เซฟรูป)",
+      "⬇️ 한 장씩 저장 ({n}장)": "⬇️ เซฟทีละรูป ({n} รูป)",
+      "사진 저장 방법": "วิธีเซฟรูป",
+      "ZIP은 한 번만 받으면 {n}장이 모두 들어 있어요. 한 장씩 저장은 폰이 막으면 일부만 받아져요.": "ZIP ดาวน์โหลดครั้งเดียวได้ครบ {n} รูป · เซฟทีละรูปอาจได้ไม่ครบถ้าเครื่องบล็อก",
+      "{n}장을 ZIP 하나로 저장 → 다운로드 폴더": "เซฟ {n} รูปเป็น ZIP เดียว → โฟลเดอร์ดาวน์โหลด",
+      "ZIP 저장이 막혔어요 · 한 장씩 저장을 눌러 주세요": "เซฟ ZIP ไม่ได้ · กดเซฟทีละรูป",
+      "{n}장 공유 창을 열었어요 · 카톡에서 사진 저장": "เปิดหน้าต่างแชร์ {n} รูป · เซฟรูปใน KakaoTalk",
+      "공유 창이 안 열렸어요 · ZIP 저장을 눌러 주세요": "หน้าต่างแชร์ไม่เปิด · กดเซฟ ZIP",
+      "이 폰에서는 공유 창이 안 열려요 · ZIP 저장을 눌러 주세요": "เครื่องนี้เปิดหน้าต่างแชร์ไม่ได้ · กดเซฟ ZIP",
+      "저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요": "เซฟไม่ผ่าน · กดรูปค้างไว้เพื่อเซฟ",
+      "공유 창이 안 열렸어요 · 이 사진 저장을 눌러 주세요": "หน้าต่างแชร์ไม่เปิด · กดเซฟรูปนี้",
+      "⬇️ 이 사진 저장": "⬇️ เซฟรูปนี้",
+      "📲 이 사진 공유": "📲 แชร์รูปนี้",
+      "이전 사진": "รูปก่อนหน้า",
+      "다음 사진": "รูปถัดไป",
+      "{n}장 더 보기": "ดูเพิ่ม {n} รูป",
+      "저장이 안 되면 사진을 길게 눌러 저장해 주세요": "ถ้าเซฟไม่ได้ กดรูปค้างไว้เพื่อเซฟ"
+    },
+    en: {
+      "사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)": "One photo still gives 6 cuts · add back and detail shots to fill the rest (always 6)",
+      "1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.": "One photo: full, upper, lower + 3 detail cuts = 6 · the No. is stamped on the last cut.",
+      "{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.": "{n} photos → 6 cuts · the No. is stamped on the last cut.",
+      "⬇️ 전체 저장": "⬇️ Save all",
+      "📤 카톡 공유": "📤 Share to KakaoTalk",
+      "저장 범위의 사진을 모두 저장": "Save every photo in the selected range",
+      "저장 범위의 사진을 모두 카톡 등으로 공유": "Share every photo in the selected range via KakaoTalk etc.",
+      "📦 ZIP 하나로 저장 ({n}장)": "📦 Save as one ZIP ({n})",
+      "📲 공유 창으로 보내기 (카톡 → 사진 저장)": "📲 Send via share sheet (KakaoTalk → save photos)",
+      "⬇️ 한 장씩 저장 ({n}장)": "⬇️ Save one by one ({n})",
+      "사진 저장 방법": "How to save photos",
+      "ZIP은 한 번만 받으면 {n}장이 모두 들어 있어요. 한 장씩 저장은 폰이 막으면 일부만 받아져요.": "One ZIP holds all {n} photos. Saving one by one can be blocked by the phone and only partly saves.",
+      "{n}장을 ZIP 하나로 저장 → 다운로드 폴더": "Saved {n} photos as one ZIP → Downloads",
+      "ZIP 저장이 막혔어요 · 한 장씩 저장을 눌러 주세요": "ZIP was blocked · tap save one by one",
+      "{n}장 공유 창을 열었어요 · 카톡에서 사진 저장": "{n} photos opened in the share sheet · save them in KakaoTalk",
+      "공유 창이 안 열렸어요 · ZIP 저장을 눌러 주세요": "The share sheet did not open · tap save ZIP",
+      "이 폰에서는 공유 창이 안 열려요 · ZIP 저장을 눌러 주세요": "Sharing is not available on this phone · tap save ZIP",
+      "저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요": "Save was blocked · long-press the photo to save it",
+      "공유 창이 안 열렸어요 · 이 사진 저장을 눌러 주세요": "The share sheet did not open · tap save this photo",
+      "⬇️ 이 사진 저장": "⬇️ Save this photo",
+      "📲 이 사진 공유": "📲 Share this photo",
+      "이전 사진": "Previous photo",
+      "다음 사진": "Next photo",
+      "{n}장 더 보기": "See {n} more",
+      "저장이 안 되면 사진을 길게 눌러 저장해 주세요": "If saving fails, long-press the photo to save it"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V14).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V14[lg]).forEach(function (k) { DICT[lg][k] = DICT_V14[lg][k]; });
     });
   })();
   var REV = { th: {}, en: {} };
@@ -3348,6 +3461,11 @@
     var img = $('zoomImg');
     var acts = $('zoomActs');
     acts.textContent = '';
+    zoomState.x = null;                       /* 상품 사진 확대 — 넘기기 바는 숨긴다 */
+    $('zoomBar').hidden = true;
+    $('zoomThumbs').hidden = true;
+    $('zoomThumbs').textContent = '';
+    $('zoomHint').hidden = true;
     img.removeAttribute('src');
     photoURL(key).then(function (u) { if (u) img.src = u; else if (opts.thumb) img.src = opts.thumb; });
     if (opts.packOf) {
@@ -3611,7 +3729,7 @@
 
   /* ── 사진 추가 ── */
   var MAX_PHOTOS = 6;
-  var MAX_CUTS = 8;
+  var MAX_CUTS = 6;      /* ⚡ 1초 자동 분할 결과는 항상 6매 */
   async function addFiles(fileList) {
     var list = Array.prototype.slice.call(fileList || []).filter(function (f) {
       return f && (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.test(f.name || ''));
@@ -3660,10 +3778,10 @@
     $('stPhotoCnt').textContent = T('{n}장', { n: photos.length });
     $('stClear').style.display = photos.length ? 'inline-block' : 'none';
     $('stPHint').textContent = !photos.length
-      ? T('정면 1장만 있어도 5컷이 나와요. 뒷면·디테일을 더 찍으면 컷이 늘어나요. (최대 8컷)')
+      ? T('사진 1장만 올려도 6컷이 나와요. 뒷면·디테일을 더 올리면 그 사진으로 채워요. (항상 6컷)')
       : (photos.length === 1
-        ? T('1장으로 전체·상단·하단·디테일 2컷 = 5컷이 나와요. 마지막 컷에 품번이 찍혀요.')
-        : T('{n}장으로 {c}컷 · 마지막 컷에 품번이 찍혀요.', { n: photos.length, c: Math.min(MAX_CUTS, Math.max(5, photos.length + 2)) }));
+        ? T('1장으로 전체·상단·하단·디테일 3컷 = 6컷이 나와요. 마지막 컷에 품번이 찍혀요.')
+        : T('{n}장으로 6컷 · 마지막 컷에 품번이 찍혀요.', { n: photos.length }));
   }
 
   /* ── 분할 (당근 3:4) ── */
@@ -3693,16 +3811,31 @@
     var dw = img.width * s, dh = img.height * s;
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
+  /* 항상 6매: 첫 사진에서 (전체·상단·하단) → 올린 사진들(뒷면·디테일) → 남는 칸은 첫 사진 라벨·디테일 크롭
+     · 사진이 많으면 첫 사진 크롭을 줄여 올린 사진이 하나도 빠지지 않게 한다. */
   function planCuts(imgs) {
     var specs = [];
     var whole = imgs[0];
-    specs.push({ img: whole, label: LABELS.full, mode: 'fit' });
-    specs.push({ img: whole, label: LABELS.upper, mode: 'crop', rg: { x0: 0.06, y0: 0.24, x1: 0.94, y1: 0.72 } });
-    specs.push({ img: whole, label: LABELS.lower, mode: 'crop', rg: { x0: 0.06, y0: 0.40, x1: 0.94, y1: 0.90 } });
-    if (imgs[1]) specs.push({ img: imgs[1], label: LABELS.back, mode: 'fit' });
-    for (var i = 2; i < imgs.length; i++) specs.push({ img: imgs[i], label: LABELS.detail, mode: 'fit' });
-    if (specs.length < 5) specs.push({ img: whole, label: LABELS.detail, mode: 'crop', rg: { x0: 0.28, y0: 0.24, x1: 0.72, y1: 0.56 } });
-    if (specs.length < 5) specs.push({ img: whole, label: LABELS.detail, mode: 'crop', rg: { x0: 0.24, y0: 0.42, x1: 0.76, y1: 0.80 } });
+    var n = imgs.length;
+    var coreN = n <= 4 ? 3 : (n === 5 ? 2 : 1);
+    var core = [
+      { img: whole, label: LABELS.full, mode: 'fit' },
+      { img: whole, label: LABELS.upper, mode: 'crop', rg: { x0: 0.06, y0: 0.24, x1: 0.94, y1: 0.72 } },
+      { img: whole, label: LABELS.lower, mode: 'crop', rg: { x0: 0.06, y0: 0.40, x1: 0.94, y1: 0.90 } }
+    ];
+    for (var c = 0; c < coreN; c++) specs.push(core[c]);
+    for (var i = 1; i < n; i++) {
+      specs.push({ img: imgs[i], label: i === 1 ? LABELS.back : LABELS.detail, mode: 'fit' });
+    }
+    /* 라벨·디테일 크롭 — 남는 칸을 6매까지 채운다 */
+    var fills = [
+      { x0: 0.28, y0: 0.24, x1: 0.72, y1: 0.56 },
+      { x0: 0.24, y0: 0.42, x1: 0.76, y1: 0.80 },
+      { x0: 0.26, y0: 0.60, x1: 0.74, y1: 0.88 }
+    ];
+    for (var f = 0; specs.length < MAX_CUTS && f < fills.length; f++) {
+      specs.push({ img: whole, label: LABELS.detail, mode: 'crop', rg: fills[f] });
+    }
     return specs.slice(0, MAX_CUTS);
   }
 
@@ -5846,6 +5979,7 @@
 
   /* ══════════════════ 📤 사진 공유 (직원이 찍어 올리면 누구나 저장) ══════════════════ */
   var SHARE_MAX = 10;                       /* 한 번에 올리는 사진 수 */
+  var SHARE_THUMBS = 10;                    /* 카드에 보이는 썸네일 수 — 올린 사진 전부 */
   var SHARE_CAP = 120 * 1024;               /* 사진 한 장 120KB 이하 (1문서 1MB 제한을 넘지 않게 사진은 서브문서로) */
   var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, rows: {}, first: true };
   var shareUp = { files: [], urls: [], busy: false, noTouched: false };
@@ -6054,7 +6188,7 @@
 
     var strip = h('div', 'sstrip');
     var ths = x.ths || [];
-    var show = ths.slice(0, 4);
+    var show = ths.slice(0, SHARE_THUMBS);
     if (!show.length) {
       var ph = h('div', 'sth');
       ph.textContent = '📷';
@@ -6068,12 +6202,18 @@
       im.alt = '';
       im.src = src;
       b.appendChild(im);
-      if (i === show.length - 1 && x.n > show.length) {
-        b.appendChild(h('span', 'more', '+' + (x.n - show.length)));
-      }
       b.addEventListener('click', function () { shareZoom(x, i); });
       strip.appendChild(b);
     });
+    /* 썸네일이 모자란 카드(예전에 올린 사진)도 모든 사진에 닿을 수 있게 — 마지막 칸이 나머지를 연다 */
+    if ((x.n || 0) > show.length) {
+      var mb = h('button', 'sth');
+      mb.type = 'button';
+      mb.setAttribute('aria-label', T('{n}장 더 보기', { n: x.n - show.length }));
+      mb.appendChild(h('span', 'more', '+' + (x.n - show.length)));
+      mb.addEventListener('click', function () { shareZoom(x, show.length); });
+      strip.appendChild(mb);
+    }
     el.appendChild(strip);
 
     var info = h('div', 'sinfo');
@@ -6097,14 +6237,19 @@
     el.appendChild(h('div', 'seditnote'));
 
     var acts = h('div', 'sacts');
-    var sv = h('button', 'sact save', '⬇️ 사진 저장');
+    var sv = h('button', 'sact save', T('⬇️ 전체 저장'));
     sv.type = 'button';
+    sv.title = T('저장 범위의 사진을 모두 저장');
     sv.addEventListener('click', function () { shareSaveAll(x, sv); });
+    var sh = h('button', 'sact share', T('📤 카톡 공유'));
+    sh.type = 'button';
+    sh.title = T('저장 범위의 사진을 모두 카톡 등으로 공유');
+    sh.addEventListener('click', function () { shareSend(x, sh); });
     var ok = h('button', 'sact ok' + (x.done ? ' on' : ''), x.done ? '✅ 완료' : '⬜ 완료');
     ok.type = 'button';
     ok.setAttribute('aria-pressed', x.done ? 'true' : 'false');
     ok.addEventListener('click', function () { shareToggleDone(x); });
-    acts.append(sv, ok);
+    acts.append(sv, sh, ok);
     el.appendChild(acts);
 
     /* 📋 제목만 / 📋 내용(가단·총장·멘트)만 — 가장 크게 */
@@ -6308,89 +6453,230 @@
   function shareCanSend(files) {
     try { return !!(files.length && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { return false; }
   }
+  /* ── 저장 · 공유 (모바일에서도 6장이 빠짐없이 저장되게) ── */
+  var zoomState = { x: null, rows: [], names: [], i: 0 };
+
+  function shareZipName(x, n) {
+    return (noLabel(x && x.no) || 'photo') + '_' + n + '장.zip';
+  }
+  /* 사진 여러 장 → ZIP 하나 (다운로드 1번 · 안드로이드·아이폰·PC 모두 안 막힘) */
+  function shareSaveZip(x, list, names) {
+    try {
+      var files = [];
+      for (var i = 0; i < list.length; i++) {
+        var bytes = dataUrlBytes(list[i]);
+        if (bytes && bytes.length) files.push({ name: (names[i] || ('photo_' + (i + 1))) + '.jpg', bytes: bytes });
+      }
+      if (!files.length) { toast('저장할 사진이 없어요'); return; }
+      var url = URL.createObjectURL(buildZip(files));
+      triggerDownload(url, shareZipName(x, files.length));
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
+      toast('{n}장을 ZIP 하나로 저장 → 다운로드 폴더', { n: files.length });
+    } catch (e) {
+      toast('ZIP 저장이 막혔어요 · 한 장씩 저장을 눌러 주세요');
+    }
+  }
+  /* OS 공유 창으로 여러 장 한 번에 (카톡 → 사진 저장) */
+  function shareSendFiles(x, list, names, onFail) {
+    var files = shareFileList(list, x.no, names);
+    if (!shareCanSend(files)) { if (onFail) onFail(); return false; }
+    try {
+      navigator.share({ files: files }).then(function () {
+        toast('{n}장 공유 창을 열었어요 · 카톡에서 사진 저장', { n: files.length });
+      }, function (e) {
+        if (e && e.name === 'AbortError') return;
+        toast('공유 창이 안 열렸어요 · ZIP 저장을 눌러 주세요');
+        if (onFail) onFail();
+      });
+      return true;
+    } catch (e) {
+      if (onFail) onFail();
+      return false;
+    }
+  }
+  /* 저장 방법 고르기 — ZIP · 공유 창 · 한 장씩 */
+  function sharePickSave(x, list, names, files) {
+    var opts = [];
+    opts.push({
+      label: T('📦 ZIP 하나로 저장 ({n}장)', { n: list.length }), primary: true,
+      run: function () { shareSaveZip(x, list, names); }
+    });
+    if (shareCanSend(files)) {
+      opts.push({
+        label: T('📲 공유 창으로 보내기 (카톡 → 사진 저장)'),
+        run: function () { shareSendFiles(x, list, names, function () { shareSaveZip(x, list, names); }); }
+      });
+    }
+    opts.push({
+      label: T('⬇️ 한 장씩 저장 ({n}장)', { n: list.length }),
+      run: function () { shareDownloadAll(list, names); }
+    });
+    pickSheet(T('사진 저장 방법'),
+      T('ZIP은 한 번만 받으면 {n}장이 모두 들어 있어요. 한 장씩 저장은 폰이 막으면 일부만 받아져요.', { n: list.length }),
+      opts);
+  }
   function shareSaveAll(x, btn) {
     if (btn) btn.disabled = true;
     toast('사진 불러오는 중…');
-    function done() { if (btn) btn.disabled = false; }
     shareRows(x).then(function (rows) {
-      done();
+      if (btn) btn.disabled = false;
       var pick = shareScopeRows(rows);
       if (!pick.length) { toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
       var list = pick.map(function (r) { return r.d; });
       var names = shareNamesFor(x.no, pick);
-      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-        var files = shareFileList(list, x.no, names);
-        if (shareCanSend(files)) {
-          navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function (e) {
-            if (e && e.name === 'AbortError') return;
-            shareDownloadAll(list, names);
-          });
-          return;
-        }
+      if (list.length === 1) {
+        if (shareDownloadOne(list[0], names[0])) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: 1 });
+        return;
       }
-      shareDownloadAll(list, names);
+      sharePickSave(x, list, names, shareFileList(list, x.no, names));
     }, function () {
-      done();
+      if (btn) btn.disabled = false;
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
     });
   }
-  function shareSend(x) {
+  function shareSend(x, btn) {
     function doSend(rows) {
+      if (btn) btn.disabled = false;
       var pick = shareScopeRows(rows);
       if (!pick || !pick.length) { toast('사진이 없어요'); return; }
       var list = pick.map(function (r) { return r.d; });
       var names = shareNamesFor(x.no, pick);
       var files = shareFileList(list, x.no, names);
-      if (!shareCanSend(files)) { toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요'); return; }
-      try {
-        navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function (e) {
-          if (e && e.name === 'AbortError') return;
-          toast('공유 창이 안 열렸어요 · 한 번 더 눌러 주세요');
-        });
-      } catch (e) {
-        toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요');
+      if (!shareCanSend(files)) {
+        toast('이 폰에서는 공유 창이 안 열려요 · ZIP 저장을 눌러 주세요');
+        sharePickSave(x, list, names, files);
+        return;
       }
+      shareSendFiles(x, list, names, function () { sharePickSave(x, list, names, files); });
     }
+    if (btn) btn.disabled = true;
     if (share.rows[x.id]) { doSend(share.rows[x.id]); return; }
     toast('사진 불러오는 중…');
     shareRows(x).then(doSend, function () {
+      if (btn) btn.disabled = false;
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
     });
   }
-  function shareZoom(x, i) {
-    var box = $('zoomBox'), img = $('zoomImg'), acts = $('zoomActs');
-    acts.textContent = '';
-    img.removeAttribute('src');
-    if ((x.ths || [])[i]) img.src = x.ths[i];
-    sharePhotosOf(x).then(function (list) { if (list[i]) img.src = list[i]; }, function () {});
-    var sv = h('button', null, '⬇️ 이 사진 저장');
-    sv.type = 'button';
-    sv.addEventListener('click', function () {
-      shareRows(x).then(function (rows) {
-        var r = rows[i];
-        var d = r ? r.d : (x.ths || [])[i];
-        if (!d) { toast('사진이 없어요'); return; }
-        shareDownloadOne(d, sharePhotoName(x.no, r || { kind: 'orig' }, i + 1));
-        toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
-      }, function () {
-        var d2 = (x.ths || [])[i];
-        if (d2 && shareDownloadOne(d2, String(x.no || 'photo') + '_' + (i + 1))) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
+  /* ── 크게 보기 · ◀ i / N ▶ · 썸네일 바 · 한 장씩 저장/공유 ── */
+  function shareZoomTotal() {
+    var x = zoomState.x || {};
+    return (zoomState.rows || []).length || x.n || (x.ths || []).length || 0;
+  }
+  function shareZoomData(i) {
+    var x = zoomState.x || {};
+    var rows = zoomState.rows || [];
+    var d = rows[i] ? rows[i].d : ((x.ths || [])[i] || '');
+    var name = (zoomState.names && zoomState.names[i]) ||
+      (rows[i] ? sharePhotoName(x.no, rows[i], i + 1) : (String(x.no || 'photo') + '_' + (i + 1)));
+    return { d: d, name: name };
+  }
+  function shareZoomStep(d) {
+    var total = shareZoomTotal();
+    var i = zoomState.i + d;
+    if (i < 0 || i >= total) return;
+    zoomState.i = i;
+    shareZoomPaint();
+  }
+  function shareZoomSave() {
+    var i = zoomState.i;
+    var z = shareZoomData(i);
+    if (!z.d) { toast('사진이 없어요'); return; }
+    if (shareDownloadOne(z.d, z.name)) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
+    else toast('저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요');
+  }
+  function shareZoomShare() {
+    var z = shareZoomData(zoomState.i);
+    if (!z.d) { toast('사진이 없어요'); return; }
+    shareSendFiles(zoomState.x, [z.d], [z.name], function () {
+      toast('공유 창이 안 열렸어요 · 이 사진 저장을 눌러 주세요');
+    });
+  }
+  function shareZoomPaint() {
+    var x = zoomState.x;
+    if (!x) return;
+    var rows = zoomState.rows || [];
+    var total = shareZoomTotal() || 1;
+    var i = Math.min(Math.max(0, zoomState.i), total - 1);
+    zoomState.i = i;
+    var img = $('zoomImg');
+    var src = rows[i] ? rows[i].d : ((x.ths || [])[i] || '');
+    if (src) img.src = src; else img.removeAttribute('src');
+    img.alt = T('{no} 사진 {i} 크게 보기', { no: x.no || '', i: i + 1 });
+    $('zoomCnt').textContent = (i + 1) + ' / ' + total;
+    $('zoomBar').hidden = total < 2;
+    $('zoomPrev').disabled = i <= 0;
+    $('zoomNext').disabled = i >= total - 1;
+    $('zoomHint').hidden = false;
+
+    var tb = $('zoomThumbs');
+    tb.textContent = '';
+    tb.hidden = !(total > 1 && rows.length);
+    if (!tb.hidden) {
+      rows.forEach(function (r, k) {
+        var b = h('button', 'zth' + (k === i ? ' on' : ''));
+        b.type = 'button';
+        b.setAttribute('aria-label', T('사진 {n}', { n: k + 1 }));
+        var im = document.createElement('img');
+        im.alt = '';
+        im.src = r.d;
+        b.appendChild(im);
+        b.addEventListener('click', function () { zoomState.i = k; shareZoomPaint(); });
+        tb.appendChild(b);
       });
-    });
-    var shb = h('button', null, '📲 공유');
+      var on = tb.querySelector('.zth.on');
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+    }
+
+    var acts = $('zoomActs');
+    acts.textContent = '';
+    var sv = h('button', null, T('⬇️ 이 사진 저장'));
+    sv.type = 'button';
+    sv.addEventListener('click', function () { shareZoomSave(); });
+    var shb = h('button', null, T('📲 이 사진 공유'));
     shb.type = 'button';
-    shb.addEventListener('click', function () {
-      var d = (share.rows[x.id] || [])[i] ? share.rows[x.id][i].d : ((share.photos[x.id] || [])[i] || (x.ths || [])[i]);
-      if (!d) { toast('사진이 없어요'); return; }
-      var files = shareFileList([d], String(x.no || 'photo') + '_' + (i + 1));
-      if (!shareCanSend(files)) { toast('이 폰에서는 공유 창이 안 열려요 · 사진 저장을 눌러 주세요'); return; }
-      navigator.share({ files: files }).then(function () { toast('공유 창을 열었어요'); }, function () {});
-    });
-    var close = h('button', 'x', '닫기');
+    shb.addEventListener('click', function () { shareZoomShare(); });
+    var close = h('button', 'x', T('닫기'));
     close.type = 'button';
-    close.addEventListener('click', function () { box.classList.remove('on'); syncLock(); });
+    close.addEventListener('click', function () { $('zoomBox').classList.remove('on'); zoomState.x = null; syncLock(); });
     acts.append(sv, shb, close);
+  }
+  function shareZoom(x, i) {
+    var box = $('zoomBox');
+    zoomState.x = x;
+    zoomState.i = Math.max(0, i || 0);
+    zoomState.rows = share.rows[x.id] || [];
+    zoomState.names = zoomState.rows.length ? shareNamesFor(x.no, zoomState.rows) : [];
+    shareZoomPaint();
     box.classList.add('on');
+    syncLock();
+    shareRows(x).then(function (rows) {
+      if (zoomState.x !== x) return;
+      zoomState.rows = rows || [];
+      zoomState.names = shareNamesFor(x.no, zoomState.rows);
+      shareZoomPaint();
+    }, function () {});
+  }
+  /* 사진 저장 방법 고르기 시트 */
+  function pickSheet(title, hint, opts) {
+    var box = $('pickBox'), acts = $('pickActs');
+    $('pickTitle').textContent = title || '';
+    $('pickHint').textContent = hint || '';
+    $('pickHint').hidden = !hint;
+    acts.textContent = '';
+    opts.forEach(function (o) {
+      var b = h('button', 'pickbtn' + (o.primary ? ' go' : ''), o.label);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        closePick();
+        if (o.run) o.run();
+      });
+      acts.appendChild(b);
+    });
+    box.classList.add('on');
+    syncLock();
+  }
+  function closePick() {
+    $('pickBox').classList.remove('on');
     syncLock();
   }
 
@@ -6556,7 +6842,7 @@
       var photoDoc = sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', docId);
       return sync.fs.setDoc(photoDoc, { d: rec.d, i: newI, kind: 'ai', sex: sex, at: Date.now(), by: sync.uid })
         .then(function () {
-          var ths = [rec.th].concat(x.ths || []).filter(Boolean).slice(0, 4);
+          var ths = [rec.th].concat(x.ths || []).filter(Boolean).slice(0, SHARE_THUMBS);
           return sync.fs.setDoc(shareDocRef(x.id), {
             n: (+x.n || rows.length) + 1, ths: ths, aiAt: Date.now(), aiSex: sex, at: Date.now(), by: sync.uid
           }, { merge: true });
@@ -6663,7 +6949,7 @@
     list.forEach(function (p, i) {
       chain = chain.then(function () {
         if (onProgress) onProgress(T('사진 준비 중 {a}/{b}', { a: i + 1, b: list.length }));
-        return sharePrepOne(p.src, i < 4).then(function (rec) {
+        return sharePrepOne(p.src, i < SHARE_THUMBS).then(function (rec) {
           rec.kind = p.kind || 'orig';
           out.push(rec);
         }, function () {});
@@ -6676,7 +6962,7 @@
         no: spec.no, price: spec.price || 0, note: spec.note || '', name: spec.name || '',
         chest: spec.chest || '', len: spec.len || '', desc: spec.desc || '',
         ts: Date.now(), at: Date.now(), uid: sync.uid, n: out.length, done: false, doneAt: 0,
-        ths: out.map(function (x) { return x.th; }).filter(Boolean).slice(0, 4)
+        ths: out.map(function (x) { return x.th; }).filter(Boolean).slice(0, SHARE_THUMBS)
       };
       return sync.fs.setDoc(shareDocRef(id), item).then(function () {
         var inner = Promise.resolve();
@@ -6769,7 +7055,7 @@
             if (!blob) throw new Error('img');
             return blobToDataURL(blob).then(function (d) {
               var rec = { d: d };
-              var keep = i < 4;
+              var keep = i < SHARE_THUMBS;
               var th = keep ? shrinkToBlob(img, 300, 0.55).then(function (tb) {
                 return tb ? blobToDataURL(tb).then(function (t) { rec.th = t || ''; }, function () {}) : null;
               }).catch(function () {}) : Promise.resolve();
@@ -6808,7 +7094,7 @@
       got = photos.length;
       if (prep.skipped) toast('{n}장은 열 수 없어서 뻤어요', { n: prep.skipped });
       if (!photos.length) throw new Error('empty');
-      var ths = photos.map(function (p) { return p.th; }).filter(Boolean).slice(0, 4);
+      var ths = photos.map(function (p) { return p.th; }).filter(Boolean).slice(0, SHARE_THUMBS);
       var item = {
         no: no, price: price, note: note, name: '', chest: '', len: '', desc: '',
         ts: Date.now(), at: Date.now(), uid: sync.uid,
@@ -6940,8 +7226,27 @@
       s.addEventListener('click', function (e) { if (e.target === s) closeSheet(s.id); });
     });
     $('zoomBox').addEventListener('click', function (e) {
-      if (e.target === $('zoomBox')) { $('zoomBox').classList.remove('on'); syncLock(); }
+      if (e.target === $('zoomBox')) { $('zoomBox').classList.remove('on'); zoomState.x = null; syncLock(); }
     });
+
+    /* 사진 크게 보기 — ◀ 이전 / ▶ 다음 · 좌우로 밀어 넘기기 */
+    $('zoomPrev').addEventListener('click', function () { shareZoomStep(-1); });
+    $('zoomNext').addEventListener('click', function () { shareZoomStep(1); });
+    (function () {
+      var zimg = $('zoomImg'), sx = 0, sy = 0;
+      zimg.addEventListener('touchstart', function (e) {
+        if (!zoomState.x || !e.touches || !e.touches[0]) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      zimg.addEventListener('touchend', function (e) {
+        if (!zoomState.x || !e.changedTouches || !e.changedTouches[0]) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        var dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) shareZoomStep(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+    $('pickClose').addEventListener('click', closePick);
+    $('pickBox').addEventListener('click', function (e) { if (e.target === $('pickBox')) closePick(); });
 
     $('btnBackup').addEventListener('click', backup);
     $('btnRestore').addEventListener('click', function () { $('restoreFile').click(); });
