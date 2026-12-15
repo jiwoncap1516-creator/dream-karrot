@@ -478,6 +478,7 @@
   .zoom img{max-width:100%;max-height:76vh;object-fit:contain;border-radius:10px;background:#111}
   .zoom .zacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .zoom .zacts button{border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff}
+  .zoom .zacts button.next{background:var(--accent);font-weight:900;flex:1 1 100%;padding:13px 14px;font-size:13.5px}
   .zoom .zacts button.x{background:#fff;color:#111}
   /* 사진 넘기기 (◀ i / N ▶ + 썸네일 바) */
   .zbar{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;justify-content:center}
@@ -770,6 +771,7 @@
     text-overflow:ellipsis;color:var(--sub);min-width:0;
   }
   .sacts .save{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .sacts .save.next{background:var(--accent);border-color:var(--accent);color:#fff}
   .sacts .ok.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
   .sacts button:active{opacity:.85}
   .sacts button:disabled{opacity:.5}
@@ -992,9 +994,9 @@
       <button type="button" data-sf="all">전체</button>
     </div>
     <select class="sel" id="shScope" aria-label="사진 저장 범위">
-      <option value="all" selected>저장: 원본+분할</option>
+      <option value="cut" selected>저장: 분할컷만</option>
+      <option value="all">원본+분할</option>
       <option value="orig">원본만</option>
-      <option value="cut">분할컷만</option>
     </select>
   </div>
 
@@ -2121,6 +2123,41 @@
       Object.keys(DICT_V15[lg]).forEach(function (k) { DICT[lg][k] = DICT_V15[lg][k]; });
     });
   })();
+  /* ── v16 · 한 장씩 저장(폰) · 카톡 공유 10장 제한·제스처 안에서 바로 ── */
+  var DICT_V16 = {
+    th: {
+      "⬇️ {a}/{b} 저장": "⬇️ เซฟ {a}/{b}",
+      "저장: 분할컷만": "บันทึก: เฉพาะภาพแยก",
+      "저장: 원본만": "บันทึก: เฉพาะต้นฉบับ",
+      "원본+분할": "ต้นฉบับ+แยก",
+      "누를 때마다 한 장씩 저장 · 남은 {n}장": "กดทีละครั้งเซฟทีละรูป · เหลือ {n} รูป",
+      "{b}장 전부 저장했어요 · 다운로드 폴더": "เซฟครบ {b} รูปแล้ว · โฟลเดอร์ดาวน์โหลด",
+      "{a}/{b}장 저장 · 다음은 ⬇️ {c}/{b}": "เซฟ {a}/{b} · ต่อไป ⬇️ {c}/{b}",
+      "{a}/{b}장 저장 · 다음 사진": "เซฟ {a}/{b} · รูปถัดไป",
+      "사진 준비 중… 1초 후 다시 눌러 주세요": "กำลังเตรียมรูป… กดอีกครั้งใน 1 วินาที",
+      "⬇️ 저장하고 다음 ▶": "⬇️ เซฟแล้วไปต่อ ▶",
+      "{n}장까지 공유했어요 · 나머지는 저장 범위를 분할컷만으로 바꿔 보세요": "แชร์ได้ {n} รูป · ที่เหลือลองเปลี่ยนขอบเขตเป็นเฉพาะภาพแยก"
+    },
+    en: {
+      "⬇️ {a}/{b} 저장": "⬇️ Save {a}/{b}",
+      "저장: 분할컷만": "Save: split cuts only",
+      "저장: 원본만": "Save: originals only",
+      "원본+분할": "Originals+cuts",
+      "누를 때마다 한 장씩 저장 · 남은 {n}장": "One tap saves one photo · {n} left",
+      "{b}장 전부 저장했어요 · 다운로드 폴더": "Saved all {b} photos → Downloads",
+      "{a}/{b}장 저장 · 다음은 ⬇️ {c}/{b}": "Saved {a}/{b} · next ⬇️ {c}/{b}",
+      "{a}/{b}장 저장 · 다음 사진": "Saved {a}/{b} · next photo",
+      "사진 준비 중… 1초 후 다시 눌러 주세요": "Preparing photos… tap again in a second",
+      "⬇️ 저장하고 다음 ▶": "⬇️ Save & next ▶",
+      "{n}장까지 공유했어요 · 나머지는 저장 범위를 분할컷만으로 바꿔 보세요": "Shared {n} photos · set the range to split cuts only for the rest"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V16).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V16[lg]).forEach(function (k) { DICT[lg][k] = DICT_V16[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -2926,7 +2963,7 @@
     return state.sort === 'new' ? T('🕓 최신순') : T('🔢 품번순');
   }
 
-  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no', share: 'wait', scope: 'all' };
+  var state = { tab: 'capture', filter: 'all', dong: 'all', q: '', bstat: 'all', sort: 'no', share: 'wait', scope: 'cut' };
 
   function match(it) {
     var f = state.filter;
@@ -5975,6 +6012,7 @@
   /* ══════════════════ 📤 사진 공유 (직원이 찍어 올리면 누구나 저장) ══════════════════ */
   var SHARE_MAX = 10;                       /* 한 번에 올리는 사진 수 */
   var SHARE_THUMBS = 10;                    /* 카드에 보이는 썸네일 수 — 올린 사진 전부 */
+  var SHARE_SEND_MAX = 10;                  /* 📤 카톡 공유로 한 번에 보낼 수 있는 최대 장수 (안드로이드는 그 위로는 창이 안 열린다) */
   var SHARE_CAP = 120 * 1024;               /* 사진 한 장 120KB 이하 (1문서 1MB 제한을 넘지 않게 사진은 서브문서로) */
   var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, rows: {}, first: true };
   var shareUp = { files: [], urls: [], busy: false, noTouched: false };
@@ -6104,6 +6142,7 @@
       return;
     }
     rows.forEach(function (x) { box.appendChild(shareCard(x)); });
+    sharePreloadList(rows);          /* 누르기 전에 사진을 미리 받아 둔다(카톡 공유가 바로 열리게) */
 
     if (fKey) {
       var fp = fKey.split('|');
@@ -6236,6 +6275,7 @@
     sv.type = 'button';
     sv.title = T('저장 범위의 사진을 모두 저장');
     sv.addEventListener('click', function () { shareSaveAll(x, sv); });
+    shareSavePaint(x, sv);           /* 한 장씩 저장 중이던 카드는 '⬇️ 2/6 저장'으로 이어서 */
     var sh = h('button', 'sact share', T('📤 카톡 공유'));
     sh.type = 'button';
     sh.title = T('저장 범위의 사진을 모두 카톡 등으로 공유');
@@ -6393,9 +6433,61 @@
   function sharePhotosOf(x) {
     return shareRows(x).then(function (rows) { return rows.map(function (r) { return r.d; }); });
   }
+  /* ── 사진 미리 받기 — 📤 업로드·공유 탭이 열리면 보이는 카드(위 6개)의 사진을 1개씩 조용히 받아 둔다.
+     이래야 카톡 공유를 누른 순간 기다림 없이(제스처 안에서) 공유 창이 열린다.
+     Firestore 읽기가 몰리지 않도록 한 번에 하나씩, 이미 받은 카드는 건너뛴다. ── */
+  var sharePre = { q: [], busy: false, timer: null, bad: {} };
+  var SHARE_PRELOAD = 6;
+  function sharePreloadList(list) {
+    if (share.mode !== 'live' || state.tab !== 'share') return;
+    var n = 0;
+    for (var i = 0; i < list.length && n < SHARE_PRELOAD; i++) {
+      var x = list[i];
+      if (!x || !x.id) continue;
+      n++;
+      if (share.rows[x.id] || sharePre.q.indexOf(x.id) >= 0) continue;
+      if (sharePre.bad[x.id] && (Date.now() - sharePre.bad[x.id] < 30000)) continue;
+      sharePre.q.push(x.id);
+    }
+    if (sharePre.q.length && !sharePre.busy && !sharePre.timer) sharePre.timer = setTimeout(sharePreNext, 150);
+  }
+  /* 버튼을 눌렀는데 아직 없을 때 — 줄 맨 앞으로 당겨 바로 받는다 */
+  function sharePreloadOne(x) {
+    if (!x || !x.id || share.rows[x.id]) return;
+    delete sharePre.bad[x.id];
+    if (sharePre.q.indexOf(x.id) < 0) sharePre.q.unshift(x.id);
+    if (!sharePre.busy && !sharePre.timer) sharePre.timer = setTimeout(sharePreNext, 0);
+  }
+  function sharePreNext() {
+    sharePre.timer = null;
+    if (sharePre.busy) return;
+    var id = sharePre.q.shift();
+    if (!id) return;
+    if (share.rows[id]) { sharePreNext(); return; }
+    var x = null;
+    for (var i = 0; i < share.items.length; i++) {
+      if (share.items[i].id === id) { x = share.items[i]; break; }
+    }
+    if (!x) { sharePreNext(); return; }
+    sharePre.busy = true;
+    shareRows(x).then(function () {
+      sharePre.busy = false;
+      sharePreNext();
+    }, function () {
+      sharePre.busy = false;
+      sharePre.bad[id] = Date.now();      /* 실패 — 30초 뒤에 다시 시도 */
+      sharePreNext();
+    });
+  }
   function shareScopeRows(rows) {
+    rows = rows || [];
     if (state.scope === 'orig') return rows.filter(function (r) { return r.kind === 'orig'; });
-    if (state.scope === 'cut') return rows.filter(function (r) { return r.kind === 'cut'; });
+    if (state.scope === 'cut') {
+      var cut = rows.filter(function (r) { return r.kind === 'cut'; });
+      if (cut.length) return cut;                 /* 1초 분할한 상품 → 기본으로 6컷만 */
+      var org = rows.filter(function (r) { return r.kind === 'orig'; });
+      return org.length ? org : rows;             /* 분할컷이 없는 카드(공유함에 바로 올린 사진)는 원본으로 */
+    }
     return rows;
   }
   function sharePhotoName(no, row, n) {
@@ -6451,6 +6543,19 @@
   function shareCanSend(files) {
     try { return !!(files.length && navigator.canShare && navigator.canShare({ files: files })); } catch (e) { return false; }
   }
+  /* 행(pick) 앞에서 n장만 File로 — 공유는 10장을 넘기지 않고, 그 안에서 canShare가 되는 만큼만 */
+  function shareFilesFrom(pick, names, n) {
+    var files = [];
+    for (var i = 0; i < n; i++) {
+      var r = pick[i];
+      if (!r || !r.d) return null;
+      var b = dataUrlToBlob(r.d);
+      if (!b) return null;
+      var nm = (names && names[i]) ? names[i] : ('photo_' + (i + 1));
+      try { files.push(new File([b], nm + '.jpg', { type: 'image/jpeg' })); } catch (e) { return null; }
+    }
+    return files;
+  }
   /* ── 저장 · 공유 (모바일에서도 6장이 빠짐없이 저장되게) ── */
   var zoomState = { x: null, rows: [], names: [], i: 0 };
 
@@ -6472,48 +6577,130 @@
       return false;
     }
   }
-  /* ⬇️ 전체 저장 — 팝업 없이 바로 다운로드 폴더로 (2장 이상이면 650ms 간격으로 차례로) */
+  /* ⬇️ 저장 — 삼성 인터넷·아이폰은 다운로드마다 '파일 다운로드 [취소][다운로드]' 창을 띄워서
+     연속으로 부르면 창이 겹치고 1장만 받아진다. 그래서 그 둘에서만 한 번 누를 때 한 장씩(1/6 → 2/6 …)
+     확실히 저장하고, 안드로이드 크롬·PC는 한 번에 전부(650ms 간격) 받는다. */
+  var shareSave = {};                       /* {id: {list, names, i}} — 한 장씩 저장 중인 카드 */
+  /* 한 장씩 저장해야 하는 폰인가 — 삼성 인터넷 · iOS(사파리/크롬)만 true. 안드로이드 크롬은 false */
+  function shareOneByOne() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/SamsungBrowser/i.test(ua)) return true;              /* 삼성 인터넷 — 다운로드 확인 창 */
+      if (/iPad|iPhone|iPod/i.test(ua)) return true;            /* iOS */
+      if ((navigator.maxTouchPoints || 0) > 1 && /Macintosh/i.test(ua)) return true;   /* iPadOS(데스크톱 모드) */
+      if (/KAKAOTALK/i.test(ua)) return true;                   /* 카톡 인앱 브라우저 */
+    } catch (e) {}
+    return false;
+  }
+  function shareSaveBtnEl(x) {
+    return document.querySelector('#shList .scard[data-id="' + x.id + '"] .sacts .save');
+  }
+  /* 버튼 글씨 — 저장 중이면 '⬇️ 2/6 저장'(누르면 2번째 장), 끝나면 '⬇️ 전체 저장'으로 돌아온다 */
+  function shareSavePaint(x, btn) {
+    var b = btn || shareSaveBtnEl(x);
+    if (!b) return;
+    var ss = shareSave[x.id];
+    b.classList.toggle('next', !!ss);
+    b.disabled = false;
+    var lab, tip;
+    if (ss) {
+      var n = Math.min(ss.i + 1, ss.list.length);
+      lab = T('⬇️ {a}/{b} 저장', { a: n, b: ss.list.length });
+      tip = T('누를 때마다 한 장씩 저장 · 남은 {n}장', { n: ss.list.length - ss.i });
+    } else {
+      lab = T('⬇️ 전체 저장');
+      tip = T('저장 범위의 사진을 모두 저장');
+    }
+    b.textContent = lab;
+    b.setAttribute('aria-label', lab);
+    b.title = tip;
+  }
+  function shareSaveStep(x, btn) {
+    var ss = shareSave[x.id];
+    if (!ss) return;
+    var total = ss.list.length, i = ss.i;
+    if (i >= total) { delete shareSave[x.id]; shareSavePaint(x, btn); return; }
+    if (!shareDownloadOne(ss.list[i], ss.names[i])) {
+      toast('저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요');
+      shareSavePaint(x, btn);
+      return;
+    }
+    ss.i = i + 1;
+    if (ss.i >= total) {
+      delete shareSave[x.id];
+      shareSavePaint(x, btn);
+      toast('{b}장 전부 저장했어요 · 다운로드 폴더', { b: total });
+      return;
+    }
+    shareSavePaint(x, btn);
+    toast('{a}/{b}장 저장 · 다음은 ⬇️ {c}/{b}', { a: ss.i, b: total, c: ss.i + 1 });
+  }
+  function shareSaveBegin(x, btn, rows) {
+    var pick = shareScopeRows(rows || []);
+    if (!pick.length) { toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
+    var list = pick.map(function (r) { return r.d; });
+    var names = shareNamesFor(x.no, pick);
+    if (list.length === 1) {                     /* 저장 범위에 1장뿐 — 바로 */
+      if (shareDownloadOne(list[0], names[0])) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: 1 });
+      return;
+    }
+    if (shareOneByOne()) {                        /* 삼성 인터넷·아이폰 — 한 번 누를 때 한 장 */
+      shareSave[x.id] = { list: list, names: names, i: 0 };
+      shareSaveStep(x, btn);
+      return;
+    }
+    if (btn) btn.disabled = true;                /* 안드로이드 크롬·PC — 650ms 간격으로 전부 */
+    shareDownloadAll(list, names, function () { if (btn) btn.disabled = false; });
+  }
   function shareSaveAll(x, btn) {
+    if (shareSave[x.id]) { shareSaveStep(x, btn); return; }    /* 한 장씩 저장 중 — 다음 장 */
+    var rows = share.rows[x.id];
+    if (rows) { shareSaveBegin(x, btn, rows); return; }
     if (btn) btn.disabled = true;
     toast('사진 불러오는 중…');
-    shareRows(x).then(function (rows) {
-      var pick = shareScopeRows(rows);
-      if (!pick.length) { if (btn) btn.disabled = false; toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
-      var list = pick.map(function (r) { return r.d; });
-      var names = shareNamesFor(x.no, pick);
-      if (list.length === 1) {
-        if (btn) btn.disabled = false;
-        if (shareDownloadOne(list[0], names[0])) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: 1 });
-        return;
-      }
-      /* 다 저장될 때까지 버튼을 잠가 둔다 — 두 번 눌러 다운로드가 겹치지 않게 */
-      shareDownloadAll(list, names, function () { if (btn) btn.disabled = false; });
+    shareRows(x).then(function (r) {
+      if (btn) btn.disabled = false;
+      shareSaveBegin(x, btn, r);
     }, function () {
       if (btn) btn.disabled = false;
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
     });
   }
+  /* 📤 카톡 공유 — 누른 그 순간(사용자 제스처) 안에서 끝나야 폰이 공유 창을 연다.
+     기다리면(await/.then) 제스처가 만료돼 '공유 창이 안 열렸어요'가 뜨므로,
+     미리 받아 둔 share.rows만 쓰고 사진은 동기적으로 File로 만든다. */
   function shareSend(x, btn) {
-    function doSend(rows) {
-      if (btn) btn.disabled = false;
-      var pick = shareScopeRows(rows);
-      if (!pick || !pick.length) { toast('사진이 없어요'); return; }
-      var list = pick.map(function (r) { return r.d; });
-      var names = shareNamesFor(x.no, pick);
-      var files = shareFileList(list, x.no, names);
-      if (!shareCanSend(files)) {
-        toast('이 폰에서는 공유 창이 안 열려요 · ⬇️ 전체 저장을 눌러 주세요');
-        return;
-      }
-      shareSendFiles(x, list, names);
+    var rows = share.rows[x.id];
+    if (!rows) {                                   /* 아직 이 폰에 없음 — 지금 받아 두고 안내 */
+      sharePreloadOne(x);
+      toast('사진 준비 중… 1초 후 다시 눌러 주세요');
+      return;
     }
-    if (btn) btn.disabled = true;
-    if (share.rows[x.id]) { doSend(share.rows[x.id]); return; }
-    toast('사진 불러오는 중…');
-    shareRows(x).then(doSend, function () {
-      if (btn) btn.disabled = false;
-      toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
-    });
+    var pick = shareScopeRows(rows);
+    if (!pick.length) { toast('사진이 없어요'); return; }
+    var names = shareNamesFor(x.no, pick);
+    var max = Math.min(pick.length, SHARE_SEND_MAX);   /* 안드로이드는 10장까지만 확실히 열린다 */
+    var sent = null;
+    for (var n = max; n >= 1; n--) {
+      var files = shareFilesFrom(pick, names, n);
+      if (files && files.length === n && shareCanSend(files)) { sent = files; break; }
+    }
+    if (!sent) { toast('이 폰에서는 공유 창이 안 열려요 · ⬇️ 전체 저장을 눌러 주세요'); return; }
+    try {
+      var p = navigator.share({ files: sent });
+      if (pick.length > sent.length) {
+        toast('{n}장까지 공유했어요 · 나머지는 저장 범위를 분할컷만으로 바꿔 보세요', { n: sent.length });
+      } else {
+        toast('{n}장 공유 창을 열었어요 · 카톡에서 사진 저장', { n: sent.length });
+      }
+      if (p && p.then) p.then(null, function (e) {
+        if (e && e.name === 'AbortError') return;
+        toast('공유 창이 안 열렸어요 · ⬇️ 전체 저장을 눌러 주세요');
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      toast('공유 창이 안 열렸어요 · ⬇️ 전체 저장을 눌러 주세요');
+    }
   }
   /* ── 크게 보기 · ◀ i / N ▶ · 썸네일 바 · 한 장씩 저장/공유 ── */
   function shareZoomTotal() {
@@ -6548,6 +6735,20 @@
     shareSendFiles(zoomState.x, [z.d], [z.name], function () {
       toast('공유 창이 안 열렸어요 · 이 사진 저장을 눌러 주세요');
     });
+  }
+  /* ⬇️ 저장하고 다음 ▶ — 한 손으로 톡톡 누르면 1 → 2 → … → 6번이 한 번에 저장된다(누를 때마다 제스처 안에서 1장) */
+  function shareZoomSaveNext() {
+    var i = zoomState.i, total = shareZoomTotal();
+    var z = shareZoomData(i);
+    if (!z.d) { toast('사진이 없어요'); return; }
+    if (!shareDownloadOne(z.d, z.name)) { toast('저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요'); return; }
+    if (i + 1 < total) {
+      zoomState.i = i + 1;
+      shareZoomPaint();
+      toast('{a}/{b}장 저장 · 다음 사진', { a: i + 1, b: total });
+    } else {
+      toast('{b}장 전부 저장했어요 · 다운로드 폴더', { b: total });
+    }
   }
   function shareZoomPaint() {
     var x = zoomState.x;
@@ -6587,6 +6788,12 @@
 
     var acts = $('zoomActs');
     acts.textContent = '';
+    if (total > 1) {                       /* 여러 장이면 '저장하고 다음'이 첫 번째(엄지 자리) */
+      var nx = h('button', 'next', T('⬇️ 저장하고 다음 ▶'));
+      nx.type = 'button';
+      nx.addEventListener('click', function () { shareZoomSaveNext(); });
+      acts.appendChild(nx);
+    }
     var sv = h('button', null, T('⬇️ 이 사진 저장'));
     sv.type = 'button';
     sv.addEventListener('click', function () { shareZoomSave(); });
