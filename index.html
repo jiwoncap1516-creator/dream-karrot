@@ -6477,16 +6477,17 @@
     if (btn) btn.disabled = true;
     toast('사진 불러오는 중…');
     shareRows(x).then(function (rows) {
-      if (btn) btn.disabled = false;
       var pick = shareScopeRows(rows);
-      if (!pick.length) { toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
+      if (!pick.length) { if (btn) btn.disabled = false; toast('저장할 사진이 없어요 · 저장 범위를 바꿔 보세요'); return; }
       var list = pick.map(function (r) { return r.d; });
       var names = shareNamesFor(x.no, pick);
       if (list.length === 1) {
+        if (btn) btn.disabled = false;
         if (shareDownloadOne(list[0], names[0])) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: 1 });
         return;
       }
-      shareDownloadAll(list, names);
+      /* 다 저장될 때까지 버튼을 잠가 둔다 — 두 번 눌러 다운로드가 겹치지 않게 */
+      shareDownloadAll(list, names, function () { if (btn) btn.disabled = false; });
     }, function () {
       if (btn) btn.disabled = false;
       toast('사진을 불러오지 못했어요 · 인터넷을 확인해 주세요');
