@@ -12,6 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="드림 당근" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     v26 시안 (2026-12-16) — 당근 스튜디오 4탭 개편 미리보기
+     · work/dream-karrot-pwa/index.html 을 그대로 복사해 4탭만 얹은 파일 (실제 앱은 손대지 않음)
+     · 1 📸 찍기·분할 / 2 📤 업로드·공유 (+ 당근수거 번호 + ✅ 완료) / 3 ⚡ 번장 관리 / 4 🥕 당근 출고
+     · 검증: _test/v26_4tabs.py (목 Firestore · 390x844 스크린샷)
+     ═══════════════════════════════════════════════════════════════════════════ -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
@@ -1214,8 +1220,142 @@
   /* 넓은 화면에서도 탭은 폰 폭만큼만 — 끝까지 늘어나 보이지 않게 */
   @media (min-width:700px){
     .tabs{justify-content:center}
-    .tabs button{flex:0 0 190px}
+    .tabs button{flex:0 0 130px}
   }
+
+  /* ══════════ v26 시안 · 4탭 (📸 찍기·분할 / 📤 업로드·공유 / ⚡ 번장 관리 / 🥕 당근 출고) ══════════ */
+  .tabs button .ti{font-size:18px}
+  .tabs button .tl{font-size:9.5px;letter-spacing:-.45px}
+  .tabs button.on.bj{color:var(--bunjang);background:rgba(202,138,4,.13)}
+  .tabs button.on.ks{color:var(--accent);background:var(--accent-soft)}
+  .tbadge.bj{background:var(--bunjang)}
+  .tbadge.ks{background:var(--accent)}
+
+  /* ── 2번 탭 카드 맨 아래 — 🤖 번장 피클 업로드 + 당근수거 번호 + ✅ 완료 ── */
+  .sbot2{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .sbot2 .pickle{display:block;width:100%;padding:10px 8px;font-size:12px;border-radius:10px}
+  .kdone{display:grid;grid-template-columns:minmax(0,1fr) 64px auto;gap:6px;min-width:0}
+  .skno{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:10px;
+    padding:10px 9px;font-size:12.5px;font-weight:800;-webkit-appearance:none;appearance:none;
+  }
+  .skno::placeholder{font-size:11px;font-weight:700;color:var(--dim)}
+  .skno:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .skno.on{border-color:rgba(194,109,45,.45);background:var(--accent-soft);color:var(--accent)}
+  /* 수거 날짜 — 작게 (12/17) */
+  .kdt{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:10px;
+    padding:10px 3px;font-size:12px;font-weight:800;text-align:center;letter-spacing:-.3px;
+    font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
+  }
+  .kdt::placeholder{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:-.55px}
+  .kdt:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .kdt.on{border-color:rgba(194,109,45,.34);color:var(--accent);background:var(--card)}
+  .kdone-b{
+    flex:none;min-width:86px;border:1.5px solid var(--green);background:var(--green-soft);color:var(--green);
+    border-radius:10px;padding:10px 9px;font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  }
+  .kdone-b.on{background:var(--green);border-color:var(--green);color:#fff}
+  .kdone-b.ready{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 8px rgba(21,128,61,.22)}
+  .kdone-b:active{opacity:.85}
+
+  /* ── 3번 탭 · ⚡ 번장 관리 (번장 업로드 · 번장 송장) ── */
+  .bjcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;position:relative}
+  .bjcard.picked{outline:2px solid var(--bunjang);outline-offset:-2px}
+  .bjcard.ship{opacity:.78}
+  .bjcard .ck{position:static;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);
+    background:var(--card);color:#fff;font-size:13px;font-weight:900;line-height:1;display:flex;align-items:center;
+    justify-content:center;box-shadow:none;padding:0}
+  .bjcard .ck.on{background:var(--bunjang);border-color:var(--bunjang)}
+  .bj-top{display:grid;grid-template-columns:26px 62px minmax(0,1fr);gap:8px;align-items:start}
+  .bjthumb{width:62px;height:76px;border-radius:10px;overflow:hidden;background:var(--soft);border:0;padding:0;
+    display:flex;align-items:center;justify-content:center;font-size:22px;position:relative}
+  .bjthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .bjthumb .thumb-no{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;
+    font-size:9px;font-weight:900;text-align:center;padding:2px}
+  .bj-r{min-width:0}
+  .bj-nm{display:flex;align-items:center;gap:5px;min-width:0}
+  .bj-nm b{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bjstat{flex:none;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap}
+  .bjstat.up{background:rgba(202,138,4,.14);color:var(--bunjang)}
+  .bjstat.sold{background:var(--amber-soft);color:var(--amber)}
+  .bjstat.ship{background:var(--green-soft);color:var(--green)}
+  .bjmeta{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:5px;font-size:11px;color:var(--dim);min-width:0}
+  .bjmeta b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
+  .bjmeta .con{color:var(--accent);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .bjinv{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+  .bjinv .full{grid-column:1/-1}
+  .bjinv input{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:9px;
+    padding:9px;font-size:12.5px;font-weight:800;-webkit-appearance:none;appearance:none;
+  }
+  .bjinv input::placeholder{font-size:11px;font-weight:700;color:var(--dim)}
+  .bjinv input:focus{outline:none;border-color:var(--bunjang);background:var(--card)}
+  .bjacts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 38px;gap:5px;margin-top:6px}
+  .bjacts button{
+    min-width:0;border:1.5px solid var(--line);background:var(--input);color:var(--sub);border-radius:9px;
+    padding:9px 4px;font-size:11px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .bjacts .off{border-color:rgba(202,138,4,.45);background:rgba(202,138,4,.10);color:var(--bunjang)}
+  .bjacts .ship{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .bjacts .ship.on{background:var(--green);color:#fff}
+  .bjacts .del{color:var(--red);border-color:rgba(185,28,28,.28);background:var(--red-soft);font-size:13px;padding:0}
+  .bjacts button:active{opacity:.85}
+
+  /* ── 4번 탭 · 🥕 당근 출고 (체크 → 선택 출고 · 선택 삭제) ── */
+  .kbar3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;min-width:0}
+  .kbar-b.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .kbar-b.ok:disabled{opacity:.5}
+  .kslist{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .kscard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px;min-width:0}
+  .kscard.picked{outline:2px solid var(--accent);outline-offset:-2px}
+  .kscard.ship{border-color:rgba(21,128,61,.30);background:var(--card)}
+  .ks-top{display:grid;grid-template-columns:24px 46px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
+  .kscard .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:var(--card);
+    color:#fff;font-size:12px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .kscard .ck.on{background:var(--accent);border-color:var(--accent)}
+  .ksthumb{width:46px;height:58px;border-radius:9px;overflow:hidden;background:var(--soft);border:0;padding:0;
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .ksthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ks-info{min-width:0}
+  .ks-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .ks-l1 .no{font-size:12px;font-weight:900;color:var(--sub)}
+  .ks-l1 .pr{margin-left:auto;font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ks-nm{font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;margin-top:2px}
+  .ks-meas{font-size:10.5px;color:var(--dim);margin-top:1px;font-variant-numeric:tabular-nums}
+  .ks-bot{display:grid;grid-template-columns:minmax(0,1fr) 56px auto 34px;gap:5px;align-items:center;margin-top:7px}
+  .ks-date{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
+    color:var(--sub);border-radius:9px;padding:9px 2px;font-size:11.5px;font-weight:800;
+    text-align:center;letter-spacing:-.35px;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+  }
+  .ks-date::placeholder{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:-.55px}
+  .ks-date:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .ks-date.on{border-color:rgba(194,109,45,.30);color:var(--accent)}
+  .ks-kno{
+    min-width:0;width:100%;border:1.5px solid rgba(194,109,45,.40);background:var(--accent-soft);
+    color:var(--accent);border-radius:9px;padding:9px;font-size:12px;font-weight:900;
+    -webkit-appearance:none;appearance:none;
+  }
+  .ks-kno::placeholder{color:rgba(194,109,45,.62);font-weight:800;font-size:11px}
+  .ks-kno:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .ks-ship{
+    border:1.5px solid var(--green);background:var(--green);color:#fff;border-radius:9px;
+    padding:9px 11px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  }
+  .ks-ship.on{background:var(--green-soft);color:var(--green)}
+  .ks-ship:active{opacity:.85}
+  .ks-del{
+    border:1.5px solid rgba(185,28,28,.28);background:var(--red-soft);color:var(--red);
+    border-radius:9px;padding:9px 0;font-size:13px;font-weight:900;text-align:center;
+  }
+  .ks-del:active{opacity:.8}
+  .ks-sum{display:flex;gap:8px;font-size:11px;color:var(--dim);min-width:0}
+  .ks-sum b{color:var(--text);font-weight:900;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1236,7 +1376,10 @@
   </div>
 </header>
 
-<main id="viewKarrot" class="wrap">
+<main id="viewKarrot" class="wrap" hidden>
+  <!-- v26 시안: 옛 3번 탭(🥕 상품·출고관리 = 당근 수거·송장·내리기)은 화면에서 뺐다.
+       탭 바에도 없고 hidden 이라 절대 보이지 않는다 — 예전 render() 가 쓰는 #list·#filterRow 자리만 남겨 둔 것.
+       실제 index.html 에 반영할 때는 이 마크업과 관련 함수(card·selDelete·pickupDone 등)를 정리하면 된다. -->
   <!-- 검색 · 정렬 -->
   <div class="searchrow">
     <div class="qbox">
@@ -1287,6 +1430,82 @@
   <p class="foot">매장 직원과 실시간 공유 · 사진은 축소본만 올라가요</p>
 </main>
 
+<!-- ══════════════ 3번 탭 · ⚡ 번장 관리 (v26 시안 — 번장 업로드 · 번장 송장 전용) ══════════════ -->
+<main id="viewBunjang" class="wrap" hidden>
+  <!-- 상단 액션 (2×2) — ☑️ 전체 선택 · 🤖 번장 피클 업로드 · 🤖 번장 피클 내리기 · 📥 번장 CJ 송장 엑셀 -->
+  <div class="kbar">
+    <button type="button" class="kbar-b sel" id="bjSelAll" aria-pressed="false">
+      <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t">전체 선택</span><i class="kb-n" id="bjSelN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b pk up" id="bjPickleUp">
+      <span class="kb-i" aria-hidden="true">🤖</span><span class="kb-t">번장 피클 업로드</span><i class="kb-n" id="bjUpN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b pk" id="bjPickleOff">
+      <span class="kb-i" aria-hidden="true">🤖</span><span class="kb-t">번장 피클 내리기</span><i class="kb-n" id="bjOffN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b" id="bjCjExcel">
+      <span class="kb-i" aria-hidden="true">📥</span><span class="kb-t">번장 CJ 송장 엑셀</span>
+    </button>
+  </div>
+
+  <!-- 필터 — 전체 / 업로드됨 / 판매·송장대기 / 출고완료 -->
+  <div class="segwrap">
+    <div class="seg" id="bjFilter" role="tablist" aria-label="번장 상태 필터">
+      <button type="button" data-bf="all" class="on">전체</button>
+      <button type="button" data-bf="up">업로드됨</button>
+      <button type="button" data-bf="sold">판매·송장대기</button>
+      <button type="button" data-bf="ship">출고완료</button>
+    </div>
+  </div>
+
+  <div class="ks-sum">
+    <span>업로드됨 <b id="bjNUp">0</b></span>
+    <span>·</span>
+    <span>판매·송장대기 <b id="bjNSold">0</b></span>
+    <span>·</span>
+    <span>출고완료 <b id="bjNShip">0</b></span>
+  </div>
+
+  <section id="bjList" class="list" aria-live="polite"></section>
+  <p class="foot">번장에 올린 상품만 모여요 · 송장은 여기서 바로 적어요</p>
+</main>
+
+<!-- ══════════════ 4번 탭 · 🥕 당근 출고 (v26 시안 — 2번 탭에서 완료한 건) ══════════════ -->
+<main id="viewKship" class="wrap" hidden>
+  <!-- 상단 액션 — ☑️ 전체 선택 · 📦 선택 출고 · 🗑️ 선택 삭제 -->
+  <div class="kbar3">
+    <button type="button" class="kbar-b sel" id="ksSelAll" aria-pressed="false">
+      <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t">전체 선택</span><i class="kb-n ks" id="ksSelN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b ok" id="ksShipSel">
+      <span class="kb-i" aria-hidden="true">📦</span><span class="kb-t">선택 출고</span><i class="kb-n" id="ksShipN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b del" id="ksDelSel">
+      <span class="kb-i" aria-hidden="true">🗑️</span><span class="kb-t">선택 삭제</span>
+    </button>
+  </div>
+
+  <!-- 상태 필터 — 출고 대기 / 출고 완료 / 전체 -->
+  <div class="segwrap">
+    <div class="seg" id="ksFilter" role="tablist" aria-label="출고 상태 필터">
+      <button type="button" data-kf="wait" class="on">출고 대기</button>
+      <button type="button" data-kf="done">출고 완료</button>
+      <button type="button" data-kf="all">전체</button>
+    </div>
+  </div>
+
+  <div class="ks-sum">
+    <span>출고 대기 <b id="ksNWait">0</b></span>
+    <span>·</span>
+    <span>출고 완료 <b id="ksNDone">0</b></span>
+    <span>·</span>
+    <span>전체 <b id="ksNAll">0</b></span>
+  </div>
+
+  <section id="ksList" class="list" aria-live="polite"></section>
+  <p class="foot">2번 탭에서 ✅ 완료한 상품이 여기 모여요 · 체크해서 출고·삭제</p>
+</main>
+
 <!-- ══════════════ 2번 탭 · 📤 업로드 · 공유 (다운로드·문구·AI모델·완료·삭제) ══════════════ -->
 <main id="viewShare" class="wrap" hidden>
   <!-- 상단 관리 바 — 전체 체크 + 상품 검색 + 미업로드/업로드완료 필터 -->
@@ -1330,9 +1549,7 @@
   <section id="shList" class="list" aria-live="polite"></section>
 </main>
 
-<!-- ══════════════ 하단 탭 ══════════════ -->
-<!-- ══════════════ 하단 탭 (2개 중심 + 보조 2개) ══════════════ -->
-<!-- ══════════════ 하단 탭 (3개) ══════════════ -->
+<!-- ══════════════ 하단 탭 (4개) · v26 시안 ══════════════ -->
 <nav class="tabs" aria-label="탭">
   <button type="button" data-tab="capture" class="on" aria-selected="true">
     <span class="ti" aria-hidden="true">📸</span><span class="tl">찍기·분할</span>
@@ -1341,9 +1558,13 @@
     <span class="ti" aria-hidden="true">📤</span><span class="tl">업로드·공유</span>
     <i class="tbadge" id="badgeS" hidden>0</i>
   </button>
-  <button type="button" data-tab="karrot" aria-selected="false">
-    <span class="ti" aria-hidden="true">🥕</span><span class="tl">상품·출고관리</span>
-    <i class="tbadge" id="badgeK" hidden>0</i>
+  <button type="button" data-tab="bunjang" class="bj" aria-selected="false">
+    <span class="ti" aria-hidden="true">⚡</span><span class="tl">번장 관리</span>
+    <i class="tbadge bj" id="badgeB" hidden>0</i>
+  </button>
+  <button type="button" data-tab="kship" class="ks" aria-selected="false">
+    <span class="ti" aria-hidden="true">🥕</span><span class="tl">당근 출고</span>
+    <i class="tbadge ks" id="badgeKS" hidden>0</i>
   </button>
 </nav>
 
@@ -2877,6 +3098,125 @@
       Object.keys(DICT_V22[lg]).forEach(function (k) { DICT[lg][k] = DICT_V22[lg][k]; });
     });
   })();
+  /* v26 — 4탭 개편(⚡ 번장 관리 · 🥕 당근 출고 · 2번 탭 당근 수거번호·날짜·완료) 태국어·영어 */
+  var DICT_V26 = {
+    th: {
+      "번장 관리": "จัดการบันจัง",
+      "당근 출고": "ส่งคารอท",
+      "0개": "0 ชิ้น",
+      "🤖 번장": "🤖 บันจัง",
+      "상품 검색": "ค้นหาสินค้า",
+      "업로드 필터": "กรองการอัปโหลด",
+      "업로드됨": "ลงประกาศแล้ว",
+      "⚡ 업로드됨": "⚡ ลงประกาศแล้ว",
+      "판매·송장대기": "ขายแล้ว·รอส่ง",
+      "💰 판매·송장대기": "💰 ขายแล้ว·รอส่ง",
+      "출고완료": "ส่งแล้ว",
+      "📦 출고완료": "📦 ส่งแล้ว",
+      "📦 출고완료 ✓": "📦 ส่งแล้ว ✓",
+      "번장 CJ 송장 엑셀": "Excel พัสดุ CJ บันจัง",
+      "번장 피클 업로드": "พิกเคิลอัปโหลดบันจัง",
+      "🤖 번장 피클 내리기": "🤖 พิกเคิลปิดประกาศบันจัง",
+      "번장에 올린 상품만 모여요 · 송장은 여기서 바로 적어요": "รวมเฉพาะสินค้าที่ลงบันจัง · กรอกพัสดุได้ที่นี่",
+      "번장 상태 필터": "กรองสถานะบันจัง",
+      "선택 출고": "ส่งที่เลือก",
+      "선택 삭제": "ลบที่เลือก",
+      "출고 완료": "ส่งของแล้ว",
+      "출고 상태 필터": "กรองสถานะส่งของ",
+      "수거번호 확인 · 체크해서 출고·삭제": "ตรวจรหัสเก็บของ · ติ๊กแล้วส่ง·ลบ",
+      "번장 업로드 · 송장 · 피클 내리기": "ลงบันจัง · พัสดุ · ปิดพิกเคิล",
+      "고르기": "เลือก",
+      "수령인": "ผู้รับ",
+      "전화번호": "เบอร์โทร",
+      "송장번호 · 택배 접수 대기": "เลขพัสดุ · รอรับพัสดุ",
+      "당근 수거번호 입력": "กรอกรหัสเก็บของคารอท",
+      "날짜": "วันที่",
+      "✅ 출고됨": "✅ ส่งแล้ว",
+      "📦 출고": "📦 ส่งของ",
+      "✅ 완료됨": "✅ เสร็จสิ้น",
+      "2번 탭에서 ✅ 완료한 상품이 여기 모여요 · 체크해서 출고·삭제": "สินค้าที่ติ๊ก ✅ เสร็จแล้วในแท็บ 2 จะมารวมที่นี่ · ติ๊กแล้วส่ง·ลบ",
+      "⚡ 번장 <em>관리</em>": "⚡ จัดการ <em>บันจัง</em>",
+      "🥕 당근 <em>출고</em>": "🥕 ส่ง <em>คารอท</em>",
+      "📦 {n}건 출고완료로 옮겼어요": "📦 ย้าย {n} รายการเป็นส่งแล้ว",
+      "출고완료를 되돌렸어요": "เปลี่ยนกลับเป็นยังไม่ส่ง",
+      "내릴 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะปิดประกาศก่อน",
+      "삭제할 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะลบก่อน",
+      "{n}개 상품을 지울까요?": "ลบสินค้า {n} รายการไหม?",
+      "되돌릴 수 없어요.": "กู้คืนไม่ได้",
+      "번장에 올릴 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะลงบันจังก่อน",
+      "송장을 만들 수령인·주소가 먼저 필요해요": "ต้องมีผู้รับ·ที่อยู่ก่อนสร้างพัสดุ",
+      "번장 CJ 송장 {n}건 저장 → 다운로드": "บันทึกพัสดุ CJ บันจัง {n} รายการ → ดาวน์โหลด",
+      "엑셀 만들기에 실패했어요 · 잠시 뒤 다시": "สร้าง Excel ไม่สำเร็จ · ลองอีกครั้ง",
+      "<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>": "<b>ไม่มีสินค้าที่ตรงเงื่อนไข</b><span>ลองเปลี่ยนตัวกรองด้านบน</span>",
+      "<b>번장에 올린 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>🤖 번장 피클 업로드</b>를 누르면<br>번장에 올린 상품이 여기 모여요.</span>": "<b>ยังไม่มีสินค้าที่ลงบันจัง</b><span>กด <b>🤖 พิกเคิลอัปโหลดบันจัง</b> ในแท็บ 2 <i>📤 อัปโหลด·แชร์</i><br>แล้วสินค้าจะมารวมที่นี่</span>",
+      "<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>": "<b>ยังไม่มีสินค้าที่จะส่ง</b><span>ใส่ <b>รหัสเก็บของคารอท</b> แล้วกด <b>✅ เสร็จแล้ว</b> ในแท็บ 2 <i>📤 อัปโหลด·แชร์</i><br>แล้วจะมารวมที่นี่</span>",
+      "{no} 수거번호를 먼저 적어 주세요": "ใส่รหัสเก็บของ {no} ก่อน",
+      "🥕 {n}건 출고 완료로 옮겼어요": "🥕 ย้าย {n} รายการเป็นส่งของแล้ว",
+      "출고 대기로 되돌렸어요": "เปลี่ยนกลับเป็นรอส่ง",
+      "출고할 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะส่งก่อน"
+    },
+    en: {
+      "번장 관리": "Bunjang",
+      "당근 출고": "Karrot ship",
+      "0개": "0 items",
+      "🤖 번장": "🤖 Bunjang",
+      "상품 검색": "Search items",
+      "업로드 필터": "Upload filter",
+      "업로드됨": "Listed",
+      "⚡ 업로드됨": "⚡ Listed",
+      "판매·송장대기": "Sold·to ship",
+      "💰 판매·송장대기": "💰 Sold·to ship",
+      "출고완료": "Shipped",
+      "📦 출고완료": "📦 Shipped",
+      "📦 출고완료 ✓": "📦 Shipped ✓",
+      "번장 CJ 송장 엑셀": "Bunjang CJ invoice Excel",
+      "번장 피클 업로드": "Bunjang Pickle upload",
+      "🤖 번장 피클 내리기": "🤖 Bunjang Pickle delist",
+      "번장에 올린 상품만 모여요 · 송장은 여기서 바로 적어요": "Only Bunjang listings · fill shipping here",
+      "번장 상태 필터": "Bunjang status filter",
+      "선택 출고": "Ship selected",
+      "선택 삭제": "Delete selected",
+      "출고 완료": "Ship done",
+      "출고 상태 필터": "Ship status filter",
+      "수거번호 확인 · 체크해서 출고·삭제": "Check pickup No. · tick to ship/delete",
+      "번장 업로드 · 송장 · 피클 내리기": "Bunjang upload · shipping · delist",
+      "고르기": "select",
+      "수령인": "Recipient",
+      "전화번호": "Phone",
+      "송장번호 · 택배 접수 대기": "Tracking No. · to drop off",
+      "당근 수거번호 입력": "Enter Karrot pickup No.",
+      "날짜": "Date",
+      "✅ 출고됨": "✅ Shipped",
+      "📦 출고": "📦 Ship",
+      "✅ 완료됨": "✅ Completed",
+      "2번 탭에서 ✅ 완료한 상품이 여기 모여요 · 체크해서 출고·삭제": "Items marked ✅ Done in tab 2 gather here · tick to ship/delete",
+      "⚡ 번장 <em>관리</em>": "⚡ Bunjang <em>manage</em>",
+      "🥕 당근 <em>출고</em>": "🥕 Karrot <em>ship</em>",
+      "📦 {n}건 출고완료로 옮겼어요": "📦 Moved {n} to shipped",
+      "출고완료를 되돌렸어요": "Set back to not shipped",
+      "내릴 상품을 먼저 체크해 주세요": "Tick the items to delist first",
+      "삭제할 상품을 먼저 체크해 주세요": "Tick the items to delete first",
+      "{n}개 상품을 지울까요?": "Delete {n} items?",
+      "되돌릴 수 없어요.": "This cannot be undone.",
+      "번장에 올릴 상품을 먼저 체크해 주세요": "Tick the items to list on Bunjang first",
+      "송장을 만들 수령인·주소가 먼저 필요해요": "Add recipient and address before invoices",
+      "번장 CJ 송장 {n}건 저장 → 다운로드": "Saved {n} Bunjang CJ invoices → Downloads",
+      "엑셀 만들기에 실패했어요 · 잠시 뒤 다시": "Could not build the Excel · try again",
+      "<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>": "<b>No items match</b><span>Try another filter above.</span>",
+      "<b>번장에 올린 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>🤖 번장 피클 업로드</b>를 누르면<br>번장에 올린 상품이 여기 모여요.</span>": "<b>No Bunjang items yet</b><span>Tap <b>🤖 Bunjang Pickle upload</b> in tab 2 <i>📤 Upload·Share</i><br>and the items gather here.</span>",
+      "<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>": "<b>Nothing to ship yet</b><span>Add the <b>Karrot pickup No.</b> and tap <b>✅ Done</b> in tab 2 <i>📤 Upload·Share</i><br>and it gathers here.</span>",
+      "{no} 수거번호를 먼저 적어 주세요": "Enter the pickup No. for {no} first",
+      "🥕 {n}건 출고 완료로 옮겼어요": "🥕 Moved {n} to ship done",
+      "출고 대기로 되돌렸어요": "Moved back to To ship",
+      "출고할 상품을 먼저 체크해 주세요": "Tick the items to ship first"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V26).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V26[lg]).forEach(function (k) { DICT[lg][k] = DICT_V26[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -3093,7 +3433,7 @@
   var LS_PIN = 'dkpw_pin_v1';
   var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb',
-    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq'];
+    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate'];
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
     timer: null, pending: null, err: '', backfill: false
@@ -3135,7 +3475,7 @@
       packed: !!r.packed, packDate: r.packDate || '', cuts: r.cuts || 0,
       createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
       buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
-      dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0,
+      dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0, bship: +r.bship || 0, kdate: r.kdate || '',
       photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
     };
   }
@@ -4337,6 +4677,8 @@
       bk.hidden = !pendK.length;
       bk.textContent = String(pendK.length);
     }
+    renderBj();        /* v26 시안 · ⚡ 번장 관리 */
+    renderKs();        /* v26 시안 · 🥕 당근 출고 */
   }
 
   function dongChip(key, label, num) {
@@ -5636,7 +5978,7 @@
         items.push({
           id: savedNew, no: fields.no, collect: fields.collect, name: fields.name,
           price: fields.price, chest: fields.chest, len: fields.len, note: fields.note, desc: fields.desc,
-          k: chK, b: chB, soldOn: null, pend: null, done: false, bjq: 0,
+          k: chK, b: chB, soldOn: null, pend: null, done: false, bjq: 0, bship: 0,
           packed: false, packDate: '', photoKey: photoKey || '', thumb: thumb || '', packKey: '', packThumb: '',
           cuts: cuts.length, createdAt: Date.now(), updatedAt: Date.now()
         });
@@ -5789,14 +6131,17 @@
     share.items.slice().sort(function (a, b) { return (+b.ts || 0) - (+a.ts || 0); }).forEach(function (x) { look(x.no); });
   }
 
-  /* ══════════════════ 탭 (📸 찍기·분할 → 📤 업로드·공유 → 🥕 상품·출고관리) ══════════════════ */
-  var VIEWS = { capture: 'viewCapture', share: 'viewShare', karrot: 'viewKarrot' };
+  /* ══════════════════ 탭 (📸 찍기·분할 → 📤 업로드·공유 → ⚡ 번장 관리 → 🥕 당근 출고) ══════════════════ */
+  /* v26 시안 — karrot 탭은 ⚡ 번장 관리(bunjang)와 🥕 당근 출고(kship)로 나뉘었다. 옛 이름 karrot은 당근 출고로 */
+  var VIEWS = { capture: 'viewCapture', share: 'viewShare', bunjang: 'viewBunjang', kship: 'viewKship', karrot: 'viewKarrot' };
+  var TAB_ALIAS = { karrot: 'kship' };
   /* v24 — 마지막으로 보고 있던 탭을 기억한다 (알트탭·새로고침으로 다시 열려도 그 탭으로) */
   var LS_TAB = 'dkpw_tab_v1';
   function readSavedTab() {
     try { var t = localStorage.getItem(LS_TAB); return (t && VIEWS[t]) ? t : ''; } catch (e) { return ''; }
   }
   function setTab(tab) {
+    if (TAB_ALIAS[tab]) tab = TAB_ALIAS[tab];
     state.tab = VIEWS[tab] ? tab : 'capture';
     try { localStorage.setItem(LS_TAB, state.tab); } catch (e) {}
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== state.tab; });
@@ -5809,9 +6154,14 @@
       $('brandTitle').innerHTML = T('📤 업로드 <em>공유</em>');
       $('brandSub').textContent = T('사진 저장 · 문구 복사 · 번장 피클');
       openShareTab();
-    } else if (state.tab === 'karrot') {
-      $('brandTitle').innerHTML = T('🥕 상품 <em>출고관리</em>');
-      $('brandSub').textContent = T('수거·송장·번장 내리기');
+    } else if (state.tab === 'bunjang') {
+      $('brandTitle').innerHTML = T('⚡ 번장 <em>관리</em>');
+      $('brandSub').textContent = T('번장 업로드 · 송장 · 피클 내리기');
+      renderBj(true);
+    } else if (state.tab === 'kship') {
+      $('brandTitle').innerHTML = T('🥕 당근 <em>출고</em>');
+      $('brandSub').textContent = T('수거번호 확인 · 체크해서 출고·삭제');
+      renderKs(true);
     } else {
       $('brandTitle').innerHTML = T('📸 찍기 <em>분할</em>');
       $('brandSub').textContent = T('찍고 → 분할 → 저장하면 업로드 탭으로');
@@ -7265,6 +7615,8 @@
           x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0;
           x.done = !!o.done; x.doneAt = +o.doneAt || 0; x.aiAt = +o.aiAt || 0; x.aiSex = o.aiSex || '';
           x.bjq = +o.bjq || 0;
+          x.kno = o.kno || '';
+          x.kdt = o.kdt || '';
           x.ths = Array.isArray(o.ths) ? o.ths.filter(Boolean) : [];
           arr.push(x);
         });
@@ -7508,6 +7860,15 @@
       });
     });
     var text = sharePickleText(list);
+    /* v26 시안 — 번장 피클에 올린 상품은 ⚡ 번장 관리 탭에 '업로드됨'으로 모인다 */
+    list.forEach(function (x) {
+      var it0 = itemByNo(x.no);
+      if (!it0) return;
+      it0.b = true;
+      if (!it0.bjq) it0.bjq = now;
+      it0.updatedAt = now;
+    });
+    saveItems();
     chain.then(function () {
       share.sig = '';
       renderShare(true);
@@ -7524,7 +7885,7 @@
     var waitN = share.items.filter(function (x) { return !x.done; }).length;
     return JSON.stringify([curLang, state.share, state.shQ, share.mode, share.items.length, waitN, rows.map(function (x) {
       return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n,
-        (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0];
+        (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0, x.kno || '', x.kdt || ''];
     })]);
   }
   function renderShare(force) {
@@ -7932,16 +8293,55 @@
     }
     el.appendChild(desc);
 
-    /* 🤖 번장 피클 업로드 · 완료 */
-    var bot = h('div', 'sbot');
+    /* 🤖 번장 피클 업로드 + 🥕 당근수거 번호 + ✅ 완료 (v26 시안 — 완료하면 4번 탭 당근 출고로) */
+    var bot = h('div', 'sbot2');
     var pk = h('button', 'pickle', T('🤖 번장 피클 업로드'));
     pk.type = 'button';
     pk.addEventListener('click', function () { sharePickleUpload([x], true); });
-    var ok = h('button', 'sact ok' + (x.done ? ' on' : ''), x.done ? '✅ 완료' : '⬜ 완료');
+    bot.appendChild(pk);
+    var kd = h('div', 'kdone');
+    var kn = document.createElement('input');
+    kn.className = 'skno' + (x.kno ? ' on' : '');
+    kn.type = 'text';
+    kn.autocomplete = 'off';
+    kn.setAttribute('data-k', 'kno');
+    kn.setAttribute('aria-label', T('당근 수거번호') + ' ' + (x.no || ''));
+    kn.placeholder = T('당근 수거번호 입력');
+    kn.value = x.kno || '';
+    kn.addEventListener('input', function () {
+      this.classList.toggle('on', !!this.value.trim());
+      ok.classList.toggle('ready', !!this.value.trim() && !x.done);
+    });
+    kn.addEventListener('change', function () {
+      var v = this.value.trim();
+      x.kno = v;
+      shareDraftSet(x.id, 'kno', v);
+      shareDraftFlush(x);
+    });
+    var kt = document.createElement('input');
+    kt.className = 'kdt' + (x.kdt ? ' on' : '');
+    kt.type = 'text';
+    kt.autocomplete = 'off';
+    kt.setAttribute('data-k', 'kdt');
+    kt.setAttribute('inputmode', 'numeric');
+    kt.setAttribute('aria-label', T('수거 날짜') + ' ' + (x.no || ''));
+    kt.placeholder = T('날짜');
+    kt.value = x.kdt || '';
+    kt.addEventListener('input', function () { this.classList.toggle('on', !!this.value.trim()); });
+    kt.addEventListener('change', function () {
+      var v = kdtNorm(this.value);
+      this.value = v;
+      this.classList.toggle('on', !!v);
+      x.kdt = v;
+      shareDraftSet(x.id, 'kdt', v);
+      shareDraftFlush(x);
+    });
+    var ok = h('button', 'kdone-b' + (x.done ? ' on' : (String(kn.value || '').trim() ? ' ready' : '')), x.done ? T('✅ 완료됨') : T('✅ 완료'));
     ok.type = 'button';
     ok.setAttribute('aria-pressed', x.done ? 'true' : 'false');
-    ok.addEventListener('click', function () { shareToggleDone(x); });
-    bot.append(pk, ok);
+    ok.addEventListener('click', function () { shareKarrotDone(x, kn, kt); });
+    kd.append(kn, kt, ok);
+    bot.appendChild(kd);
     el.appendChild(bot);
 
     /* ✨ 첫 장면 AI 모델 — 필요할 때만 눌러서 만든다 */
@@ -8719,6 +9119,58 @@
         function () { toast('바꾸지 못했어요'); });
   }
 
+  /* ── v26 시안 · ✅ 완료 — 당근수거 번호를 받아 당근 완료 처리하고 🥕 당근 출고 탭으로 넘긴다 ── */
+  function shareKarrotDone(x, inp, dinp) {
+    if (share.mode !== 'live' || !sync.fs) { toast('공용 저장소에 연결된 뒤에 할 수 있어요'); return; }
+    var kno = String((inp && inp.value) || x.kno || '').trim();
+    var kdt = kdtNorm((dinp && dinp.value) || x.kdt || '');
+    if (!kno) {
+      toast(T('당근 수거번호를 먼저 적어 주세요'));
+      try { if (inp) inp.focus(); } catch (e) {}
+      return;
+    }
+    if (x.done) {                      /* 이미 완료 — 누르면 다시 대기로 되돌린다 */
+      shareEditSave(x, { done: false, doneAt: 0 }).then(function () {
+        share.sig = '';
+        renderShare(true);
+        render();
+        toast(T('✅ 완료 표시만 되돌렸어요 · 당근 출고 목록에는 그대로 있어요'));
+      }, function () { toast('바꾸지 못했어요'); });
+      return;
+    }
+    var now = Date.now();
+    var it = itemByNo(x.no);
+    if (!it) {
+      it = {
+        id: newId(), no: String(x.no || '').trim(), collect: kno, name: shareNameOf(x), price: sharePriceOf(x),
+        chest: shareChestOf(x) || '', len: shareLenOf(x) || '', note: shareNoteOf(x) || '', desc: shareBodyOf(x) || '',
+        k: true, b: !!x.bjq, soldOn: null, pend: null, done: false, packed: false, packDate: '', bjq: x.bjq || 0,
+        kdate: kdt,
+        bship: 0, photoKey: '', thumb: (x.ths || [])[0] || '', packKey: '', packThumb: '', cuts: x.n || 0,
+        createdAt: now, updatedAt: now, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: ''
+      };
+      items.push(it);
+    } else {
+      it.collect = kno;
+      if (kdt) it.kdate = kdt;
+      it.k = true;
+      if (it.done) { it.done = false; it.packed = false; }
+      if (!it.name) it.name = shareNameOf(x);
+      if (!it.price) it.price = sharePriceOf(x);
+      if (!it.thumb && (x.ths || [])[0]) it.thumb = x.ths[0];
+      it.updatedAt = now;
+    }
+    saveItems();
+    shareEditSave(x, { done: true, doneAt: now, kno: kno, kdt: kdt, at: now }).then(function () {
+      share.sig = '';
+      renderShare(true);
+      render();
+      toast(T('🥕 {no} 당근 완료 · 당근 출고 탭으로 보냈어요', { no: noLabel(x.no) || '' }));
+    }, function () {
+      toast('완료 표시를 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요');
+    });
+  }
+
   function shareDelete(x) {
     if (!window.confirm(T('{no} 을(를) 지울까요?', { no: noLabel(x.no) || '' }))) return;
     if (share.mode !== 'live') { toast('공용 저장소에 연결된 뒤에 바꿀 수 있어요'); return; }
@@ -9034,6 +9486,589 @@
       throw e;
     });
   }
+
+  /* ══════════════════ v26 시안 · ⚡ 번장 관리 / 🥕 당근 출고 ══════════════════
+     · 3번 탭(⚡ 번장 관리) — 번장에 올린 상품만. 당근 수거번호·당근 버튼 없음.
+       상태 뱃지 · 번장 송장(수령인·전화·주소·송장번호) · 🤖 내리기 · 📦 출고완료 · 🗑 삭제
+     · 4번 탭(🥕 당근 출고) — 2번 탭에서 ✅ 완료한 상품. 수거번호 확인 · 체크해서 출고·삭제 */
+  var BJF = { filter: 'all', pick: {} };
+  var KSF = { filter: 'wait', pick: {} };
+
+  /* 수거 날짜 — 작게 '12/17'로. 1217 · 12-17 · 12.17 · 12월17일 로 쳐도 '12/17'로 맞춘다 */
+  function kdtNorm(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    var m = s.match(/^(\d{1,2})\s*[\/.\-월\s]\s*(\d{1,2})/);
+    if (m) return ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2);
+    if (/^\d{4}$/.test(s)) return s.slice(0, 2) + '/' + s.slice(2);
+    var d = s.replace(/[^0-9]/g, '');
+    if (d.length === 4) return d.slice(0, 2) + '/' + d.slice(2);
+    if (d.length === 3) return d.slice(0, 1) + '/' + d.slice(1);
+    return s.slice(0, 5);
+  }
+  var bjSig = '', ksSig = '';
+
+  /* ── ⚡ 번장 관리 ── */
+  function bjStateOf(it) {
+    if (it.bship) return 'ship';
+    if (it.invNo || it.soldOn === 'b' || it.pend === 'k') return 'sold';
+    return 'up';
+  }
+  function bjStateText(s) {
+    if (s === 'ship') return '📦 출고완료';
+    if (s === 'sold') return '💰 판매·송장대기';
+    return '⚡ 업로드됨';
+  }
+  /* 번장에 올린 상품 — 피클 업로드(bjq)를 했거나, 이미 번장에서 팔려 송장·출고 단계인 것 */
+  function bjAll() {
+    return items.filter(function (x) {
+      return !!(x.bjq || x.soldOn === 'b' || x.invNo || x.pend === 'b' || x.bship);
+    });
+  }
+  function bjRows() {
+    var arr = bjAll().filter(function (x) {
+      var s = bjStateOf(x);
+      if (BJF.filter === 'up') return s === 'up';
+      if (BJF.filter === 'sold') return s === 'sold';
+      if (BJF.filter === 'ship') return s === 'ship';
+      return true;
+    });
+    return arr.sort(function (a, b) {
+      var d = (+b.updatedAt || 0) - (+a.updatedAt || 0);
+      if (d) return d;
+      return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
+    });
+  }
+  function bjPicked() {
+    return bjAll().filter(function (x) { return !!BJF.pick[x.id]; });
+  }
+  function bjPickToggle(id) {
+    if (BJF.pick[id]) delete BJF.pick[id];
+    else BJF.pick[id] = 1;
+    var card = document.querySelector('#bjList .bjcard[data-id="' + id + '"]');
+    if (card) {
+      var on = !!BJF.pick[id];
+      card.classList.toggle('picked', on);
+      var ck = card.querySelector('.ck');
+      if (ck) { ck.classList.toggle('on', on); ck.textContent = on ? '✓' : ''; ck.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }
+    bjPaintSel();
+  }
+  function bjPaintSel() {
+    var n = Object.keys(BJF.pick).length;
+    var rows = bjRows();
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!BJF.pick[x.id]; });
+    var b = $('bjSelAll');
+    if (b) {
+      b.classList.toggle('on', allOn);
+      b.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+      var lb = b.querySelector('.kb-t');
+      if (lb) lb.textContent = allOn ? T('전체 해제') : T('전체 선택');
+    }
+    var sn = $('bjSelN');
+    if (sn) { sn.hidden = !n; sn.textContent = String(n); }
+    var un = $('bjUpN');
+    if (un) { un.hidden = !n; un.textContent = String(n); }
+    var off = bjPicked().filter(function (x) { return !x.bship; }).length;
+    var on2 = $('bjOffN');
+    if (on2) { on2.hidden = !off; on2.textContent = String(off); }
+  }
+  function bjSelAllToggle() {
+    var rows = bjRows();
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!BJF.pick[x.id]; });
+    if (allOn) BJF.pick = {};
+    else rows.forEach(function (x) { BJF.pick[x.id] = 1; });
+    bjSig = '';
+    renderBj(true);
+  }
+  function bjSoon(inp) {
+    saveItems();
+    setTimeout(function () {
+      if (document.activeElement !== inp) { bjSig = ''; renderBj(); }
+    }, 130);
+  }
+  function bjField(it, key, ph, mode, full) {
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.autocomplete = 'off';
+    inp.setAttribute('data-k', key);
+    inp.setAttribute('aria-label', ph + ' ' + (it.no || ''));
+    if (mode) inp.setAttribute('inputmode', mode);
+    inp.placeholder = ph;
+    inp.value = it[key] || '';
+    if (full) inp.className = 'full';
+    if (key === 'phone' || key === 'invNo') {
+      inp.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); });
+    }
+    inp.addEventListener('change', function () {
+      var v = this.value.trim();
+      it[key] = v;
+      it.updatedAt = Date.now();
+      bjSoon(inp);
+    });
+    return inp;
+  }
+  function bjCard(it) {
+    var st = bjStateOf(it);
+    var el = h('article', 'bjcard' + (st === 'ship' ? ' ship' : '') + (BJF.pick[it.id] ? ' picked' : ''));
+    el.dataset.id = it.id;
+
+    /* 체크 · 사진 · 상품명 + 번장 상태 */
+    var top = h('div', 'bj-top');
+    var onP = !!BJF.pick[it.id];
+    var ck = h('button', 'ck' + (onP ? ' on' : ''), onP ? '✓' : '');
+    ck.type = 'button';
+    ck.setAttribute('aria-pressed', onP ? 'true' : 'false');
+    ck.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('고르기'));
+    ck.addEventListener('click', function () { bjPickToggle(it.id); });
+    top.appendChild(ck);
+
+    var th = h('button', 'bjthumb');
+    th.type = 'button';
+    th.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('사진 크게 보기'));
+    if (it.photoKey || it.thumb) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      setPhoto(im, it.photoKey, it.thumb);
+      th.appendChild(im);
+    } else {
+      th.textContent = '👕';
+    }
+    th.appendChild(h('span', 'thumb-no', noLabel(it.no) || '-'));
+    th.addEventListener('click', function () { openDetail(it); });
+    top.appendChild(th);
+
+    var r = h('div', 'bj-r');
+    var nm = h('div', 'bj-nm');
+    nm.appendChild(h('b', null, it.name || T('상품명 없음')));
+    nm.appendChild(h('span', 'bjstat ' + st, bjStateText(st)));
+    r.appendChild(nm);
+    var meta = h('div', 'bjmeta');
+    meta.appendChild(h('b', null, it.price ? fmtPrice(it.price) : T('가격 없음')));
+    var mm = [numOk(it.chest) ? T('가단') + ' ' + fmtCm(it.chest) : '', numOk(it.len) ? T('총장') + ' ' + fmtCm(it.len) : '']
+      .filter(Boolean).join(' · ');
+    if (mm) meta.appendChild(h('span', null, mm));
+    r.appendChild(meta);
+    top.appendChild(r);
+    el.appendChild(top);
+
+    /* 번장 송장 입력 — 수령인 · 전화 · 주소 · 송장번호 */
+    var inv = h('div', 'bjinv');
+    inv.appendChild(bjField(it, 'buyer', T('수령인'), '', false));
+    inv.appendChild(bjField(it, 'phone', T('전화번호'), 'tel', false));
+    inv.appendChild(bjField(it, 'addr', T('주소'), '', true));
+    inv.appendChild(bjField(it, 'invNo', T('송장번호 · 택배 접수 대기'), 'numeric', true));
+    el.appendChild(inv);
+
+    /* 단건 — 🤖 내리기 / 📦 출고완료 / 🗑 삭제 */
+    var acts = h('div', 'bjacts');
+    var off = h('button', 'off', T('🤖 번장 피클 내리기'));
+    off.type = 'button';
+    off.addEventListener('click', function () { bjPickleOff([it]); });
+    var ship = h('button', 'ship' + (st === 'ship' ? ' on' : ''), st === 'ship' ? T('📦 출고완료 ✓') : T('📦 출고완료'));
+    ship.type = 'button';
+    ship.addEventListener('click', function () { bjShipSet([it], !it.bship); });
+    var del = h('button', 'del', '🗑');
+    del.type = 'button';
+    del.setAttribute('aria-label', T('삭제'));
+    del.addEventListener('click', function () { bjDelete([it]); });
+    acts.append(off, ship, del);
+    el.appendChild(acts);
+    return el;
+  }
+  function bjShipSet(list, on) {
+    var now = Date.now();
+    var n = 0;
+    list.forEach(function (it) {
+      if (!it) return;
+      if (on && !String(it.invNo || '').trim()) { /* 송장번호 없이도 출고완료는 된다 — 상태만 표시 */ }
+      it.bship = on ? now : 0;
+      it.updatedAt = now;
+      n++;
+    });
+    saveItems();
+    bjSig = '';
+    renderBj(true);
+    renderKs(true);
+    if (on) toast(T('📦 {n}건 출고완료로 옮겼어요', { n: n }));
+    else toast(T('출고완료를 되돌렸어요'));
+  }
+  function bjPickleOff(list) {
+    list = (list || []).filter(Boolean);
+    if (!list.length) { toast(T('내릴 상품을 먼저 체크해 주세요')); return; }
+    var now = Date.now();
+    list.forEach(function (it) {
+      it.pend = 'b';
+      it.soldOn = 'b';
+      it.done = false;
+      it.updatedAt = now;
+    });
+    saveItems();
+    bjSig = '';
+    renderBj(true);
+    copyText(pickleSaleText(list), T('{n}개 번장 피클 내리기 요청 문구를 복사했어요', { n: list.length }));
+  }
+  function bjDelete(list) {
+    list = (list || []).filter(Boolean);
+    if (!list.length) { toast(T('삭제할 상품을 먼저 체크해 주세요')); return; }
+    var nos = list.map(function (x) { return noLabel(x.no) || '-'; }).slice(0, 5).join(', ') + (list.length > 5 ? ' …' : '');
+    if (!window.confirm(T('{n}개 상품을 지울까요?', { n: list.length }) + '\n' + nos + '\n' + T('되돌릴 수 없어요.'))) return;
+    var ids = {};
+    list.forEach(function (it) {
+      ids[it.id] = 1;
+      if (it.photoKey) idbDel(it.photoKey);
+      if (it.packKey) idbDel(it.packKey);
+      delete BJF.pick[it.id];
+    });
+    items = items.filter(function (x) { return !ids[x.id]; });
+    saveItems();
+    bjSig = '';
+    renderBj(true);
+    renderKs(true);
+    toast(T('{n}개를 지웠어요', { n: list.length }));
+  }
+  function bjPickleUp() {
+    var list = bjPicked();
+    if (!list.length) { toast(T('번장에 올릴 상품을 먼저 체크해 주세요')); return; }
+    var now = Date.now();
+    list.forEach(function (it) { it.bjq = now; it.b = true; it.updatedAt = now; });
+    saveItems();
+    bjSig = '';
+    renderBj(true);
+    copyText(karrotPickleText(list), T('{n}개 번장 피클 업로드 요청 문구를 복사했어요', { n: list.length }));
+  }
+  function bjCjExcel() {
+    var list = bjAll().filter(function (x) { return String(x.buyer || '').trim() || String(x.addr || '').trim(); });
+    if (!list.length) { toast(T('송장을 만들 수령인·주소가 먼저 필요해요')); return; }
+    var rows = [CJ_HEAD.slice()];
+    list.forEach(function (it, i) { rows.push(cjRow(it, i)); });
+    try {
+      xlsxDownload('번장_CJ송장_' + stampName() + '.xlsx', rows, CJ_WIDTHS);
+      toast(T('번장 CJ 송장 {n}건 저장 → 다운로드', { n: list.length }));
+    } catch (e) { toast(T('엑셀 만들기에 실패했어요 · 잠시 뒤 다시')); }
+  }
+  function renderBj(force) {
+    var box = $('bjList');
+    if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#bjFilter [data-bf]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-bf') === BJF.filter);
+    });
+    var all = bjAll(), upN = 0, soldN = 0, shipN = 0;
+    all.forEach(function (x) {
+      var st = bjStateOf(x);
+      if (st === 'up') upN++;
+      else if (st === 'sold') soldN++;
+      else shipN++;
+    });
+    if ($('bjNUp')) $('bjNUp').textContent = String(upN);
+    if ($('bjNSold')) $('bjNSold').textContent = String(soldN);
+    if ($('bjNShip')) $('bjNShip').textContent = String(shipN);
+    var bb = $('badgeB');
+    if (bb) { bb.hidden = !soldN; bb.textContent = String(soldN); }
+
+    var rows = bjRows();
+    var sig = JSON.stringify([curLang, BJF.filter, Object.keys(BJF.pick).sort(), rows.map(function (x) {
+      return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', (x.thumb || '').length,
+        x.buyer || '', x.phone || '', x.addr || '', x.invNo || '', x.bship || 0,
+        x.soldOn || '', x.pend || '', x.updatedAt || 0].join('\u0001');
+    })]);
+    if (!force && sig === bjSig) { bjPaintSel(); return; }
+    bjSig = sig;
+
+    var act = document.activeElement, fkey = '';
+    if (act && box.contains(act) && act.getAttribute) fkey = act.getAttribute('data-k') || '';
+    box.textContent = '';
+    if (!rows.length) {
+      var emp = h('div', 'empty');
+      emp.innerHTML = all.length
+        ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
+        : T('<b>번장에 올린 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>🤖 번장 피클 업로드</b>를 누르면<br>번장에 올린 상품이 여기 모여요.</span>');
+      box.appendChild(emp);
+      bjPaintSel();
+      return;
+    }
+    rows.forEach(function (x) { box.appendChild(bjCard(x)); });
+    if (fkey) {
+      var again = box.querySelector('[data-k="' + fkey + '"]');
+      if (again) { try { again.focus(); } catch (e) {} }
+    }
+    bjPaintSel();
+  }
+
+  /* ── 🥕 당근 출고 ── */
+  /* 당근 거래(수거번호가 있는 = 당근에서 팔린) 상품만. 번장 상품은 3번 탭에만. */
+  function ksAll() {
+    return items.filter(function (x) {
+      return !!x.k && !!String(x.collect || '').trim() && !x.done;
+    });
+  }
+  function ksRows() {
+    var arr = ksAll().filter(function (x) {
+      if (KSF.filter === 'wait') return !x.packed;
+      if (KSF.filter === 'done') return !!x.packed;
+      return true;
+    });
+    return arr.sort(function (a, b) {
+      var ka = noSortKey(a), kb = noSortKey(b);
+      if (ka !== null && kb !== null && ka !== kb) return ka - kb;
+      return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
+    });
+  }
+  function ksPicked() {
+    return ksAll().filter(function (x) { return !!KSF.pick[x.id]; });
+  }
+  function ksPickToggle(id) {
+    if (KSF.pick[id]) delete KSF.pick[id];
+    else KSF.pick[id] = 1;
+    var card = document.querySelector('#ksList .kscard[data-id="' + id + '"]');
+    if (card) {
+      var on = !!KSF.pick[id];
+      card.classList.toggle('picked', on);
+      var ck = card.querySelector('.ck');
+      if (ck) { ck.classList.toggle('on', on); ck.textContent = on ? '✓' : ''; ck.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }
+    ksPaintSel();
+  }
+  function ksPaintSel() {
+    var n = Object.keys(KSF.pick).length;
+    var rows = ksRows();
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!KSF.pick[x.id]; });
+    var b = $('ksSelAll');
+    if (b) {
+      b.classList.toggle('on', allOn);
+      b.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+      var lb = b.querySelector('.kb-t');
+      if (lb) lb.textContent = allOn ? T('전체 해제') : T('전체 선택');
+    }
+    var sn = $('ksSelN');
+    if (sn) { sn.hidden = !n; sn.textContent = String(n); }
+    var sh = $('ksShipN');
+    if (sh) {
+      var waitPick = ksPicked().filter(function (x) { return !x.packed; }).length;
+      sh.hidden = !waitPick;
+      sh.textContent = String(waitPick);
+    }
+    var d = $('ksDelSel');
+    if (d) d.disabled = false;
+    if ($('ksShipSel')) $('ksShipSel').disabled = false;
+  }
+  function ksSelAllToggle() {
+    var rows = ksRows();
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!KSF.pick[x.id]; });
+    if (allOn) KSF.pick = {};
+    else rows.forEach(function (x) { KSF.pick[x.id] = 1; });
+    ksSig = '';
+    renderKs(true);
+  }
+  function ksShipSet(list, on) {
+    var now = Date.now();
+    (list || []).forEach(function (it) {
+      if (!it) return;
+      if (on && !String(it.collect || '').trim()) { toast(T('{no} 수거번호를 먼저 적어 주세요', { no: noLabel(it.no) || '' })); return; }
+      it.packed = !!on;
+      it.packDate = on ? todayISO() : '';
+      it.updatedAt = now;
+    });
+    saveItems();
+    KSF.pick = {};
+    ksSig = '';
+    renderKs(true);
+    bjSig = '';
+    renderBj();
+    toast(on ? T('🥕 {n}건 출고 완료로 옮겼어요', { n: (list || []).length }) : T('출고 대기로 되돌렸어요'));
+  }
+  function ksShipSel() {
+    var list = ksPicked().filter(function (x) { return !x.packed; });
+    if (!list.length) { toast(T('출고할 상품을 먼저 체크해 주세요')); return; }
+    ksShipSet(list, true);
+  }
+  function ksDelete(list) {
+    list = (list || []).filter(Boolean);
+    if (!list.length) { toast(T('삭제할 상품을 먼저 체크해 주세요')); return; }
+    var nos = list.map(function (x) { return noLabel(x.no) || '-'; }).slice(0, 5).join(', ') + (list.length > 5 ? ' …' : '');
+    if (!window.confirm(T('{n}개 상품을 지울까요?', { n: list.length }) + '\n' + nos + '\n' + T('되돌릴 수 없어요.'))) return;
+    var ids = {};
+    list.forEach(function (it) {
+      ids[it.id] = 1;
+      if (it.photoKey) idbDel(it.photoKey);
+      if (it.packKey) idbDel(it.packKey);
+      delete KSF.pick[it.id];
+    });
+    items = items.filter(function (x) { return !ids[x.id]; });
+    saveItems();
+    ksSig = '';
+    renderKs(true);
+    bjSig = '';
+    renderBj();
+    toast(T('{n}개를 지웠어요', { n: list.length }));
+  }
+  function ksDeleteSel() {
+    ksDelete(ksPicked());
+  }
+  function ksSoon(inp) {
+    saveItems();
+    setTimeout(function () {
+      if (document.activeElement !== inp) { ksSig = ''; renderKs(); }
+    }, 130);
+  }
+  function ksCard(it) {
+    var el = h('article', 'kscard' + (it.packed ? ' ship' : '') + (KSF.pick[it.id] ? ' picked' : ''));
+    el.dataset.id = it.id;
+
+    var top = h('div', 'ks-top');
+    var onP = !!KSF.pick[it.id];
+    var ck = h('button', 'ck' + (onP ? ' on' : ''), onP ? '✓' : '');
+    ck.type = 'button';
+    ck.setAttribute('aria-pressed', onP ? 'true' : 'false');
+    ck.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('고르기'));
+    ck.addEventListener('click', function () { ksPickToggle(it.id); });
+    top.appendChild(ck);
+
+    var th = h('button', 'ksthumb');
+    th.type = 'button';
+    if (it.photoKey || it.thumb) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      setPhoto(im, it.photoKey, it.thumb);
+      th.appendChild(im);
+    } else {
+      th.textContent = '👕';
+    }
+    th.addEventListener('click', function () { openDetail(it); });
+    top.appendChild(th);
+
+    var info = h('div', 'ks-info');
+    var l1 = h('div', 'ks-l1');
+    l1.appendChild(h('b', 'no', noLabel(it.no) || '-'));
+    l1.appendChild(h('b', 'pr', it.price ? fmtPrice(it.price) : T('가격 없음')));
+    info.appendChild(l1);
+    info.appendChild(h('div', 'ks-nm', it.name || T('상품명 없음')));
+    var mm = [numOk(it.chest) ? T('가단') + ' ' + fmtCm(it.chest) : '', numOk(it.len) ? T('총장') + ' ' + fmtCm(it.len) : '']
+      .filter(Boolean).join(' · ');
+    info.appendChild(h('div', 'ks-meas', (mm ? mm + ' · ' : '') + (it.packed ? '✅ ' + T('출고 완료') : '⏳ ' + T('출고 대기'))));
+    top.appendChild(info);
+    el.appendChild(top);
+
+    var bot = h('div', 'ks-bot');
+    var kn = document.createElement('input');
+    kn.className = 'ks-kno';
+    kn.type = 'text';
+    kn.autocomplete = 'off';
+    kn.setAttribute('data-k', 'collect');
+    kn.setAttribute('aria-label', T('당근 수거번호') + ' ' + (it.no || ''));
+    kn.placeholder = T('당근 수거번호 입력');
+    kn.value = it.collect || '';
+    kn.addEventListener('change', function () {
+      it.collect = this.value.trim();
+      it.updatedAt = Date.now();
+      ksSoon(kn);
+    });
+    var dt = document.createElement('input');
+    dt.className = 'ks-date' + (it.kdate ? ' on' : '');
+    dt.type = 'text';
+    dt.autocomplete = 'off';
+    dt.setAttribute('data-k', 'kdate');
+    dt.setAttribute('inputmode', 'numeric');
+    dt.setAttribute('aria-label', T('수거 날짜') + ' ' + (it.no || ''));
+    dt.placeholder = T('날짜');
+    dt.value = it.kdate || '';
+    dt.addEventListener('input', function () { this.classList.toggle('on', !!this.value.trim()); });
+    dt.addEventListener('change', function () {
+      var v = kdtNorm(this.value);
+      this.value = v;
+      this.classList.toggle('on', !!v);
+      it.kdate = v;
+      it.updatedAt = Date.now();
+      ksSoon(dt);
+    });
+    var ship = h('button', 'ks-ship' + (it.packed ? ' on' : ''), it.packed ? T('✅ 출고됨') : T('📦 출고'));
+    ship.type = 'button';
+    ship.addEventListener('click', function () { ksShipSet([it], !it.packed); });
+    var del = h('button', 'ks-del', '🗑');
+    del.type = 'button';
+    del.setAttribute('aria-label', T('삭제'));
+    del.addEventListener('click', function () { ksDelete([it]); });
+    bot.append(kn, dt, ship, del);
+    el.appendChild(bot);
+    return el;
+  }
+  function renderKs(force) {
+    var box = $('ksList');
+    if (!box) return;
+    Array.prototype.forEach.call(document.querySelectorAll('#ksFilter [data-kf]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-kf') === KSF.filter);
+    });
+    var all = ksAll();
+    var waitN = all.filter(function (x) { return !x.packed; }).length;
+    var doneN = all.length - waitN;
+    if ($('ksNWait')) $('ksNWait').textContent = String(waitN);
+    if ($('ksNDone')) $('ksNDone').textContent = String(doneN);
+    if ($('ksNAll')) $('ksNAll').textContent = String(all.length);
+    var bb = $('badgeKS');
+    if (bb) { bb.hidden = !waitN; bb.textContent = String(waitN); }
+
+    var rows = ksRows();
+    var sig = JSON.stringify([curLang, KSF.filter, Object.keys(KSF.pick).sort(), rows.map(function (x) {
+      return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', x.kdate || '', (x.thumb || '').length,
+        x.packed ? 1 : 0, x.updatedAt || 0].join('\u0001');
+    })]);
+    if (!force && sig === ksSig) { ksPaintSel(); return; }
+    ksSig = sig;
+
+    var act = document.activeElement, fkey = '';
+    if (act && box.contains(act) && act.getAttribute) fkey = act.getAttribute('data-k') || '';
+    box.textContent = '';
+    if (!rows.length) {
+      var emp = h('div', 'empty');
+      emp.innerHTML = all.length
+        ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
+        : T('<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>');
+      box.appendChild(emp);
+      ksPaintSel();
+      return;
+    }
+    rows.forEach(function (x) { box.appendChild(ksCard(x)); });
+    if (fkey) {
+      var again = box.querySelector('[data-k="' + fkey + '"]');
+      if (again) { try { again.focus(); } catch (e) {} }
+    }
+    ksPaintSel();
+  }
+
+  /* ── 3·4번 탭 버튼 연결 ── */
+  (function bindV26() {
+    Array.prototype.forEach.call(document.querySelectorAll('#bjFilter [data-bf]'), function (b) {
+      b.addEventListener('click', function () {
+        BJF.filter = b.getAttribute('data-bf');
+        BJF.pick = {};
+        bjSig = '';
+        renderBj(true);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#ksFilter [data-kf]'), function (b) {
+      b.addEventListener('click', function () {
+        KSF.filter = b.getAttribute('data-kf');
+        KSF.pick = {};
+        ksSig = '';
+        renderKs(true);
+      });
+    });
+    if ($('bjSelAll')) $('bjSelAll').addEventListener('click', bjSelAllToggle);
+    if ($('bjPickleUp')) $('bjPickleUp').addEventListener('click', bjPickleUp);
+    if ($('bjPickleOff')) $('bjPickleOff').addEventListener('click', function () {
+      var list = bjPicked();
+      if (!list.length) { toast(T('내릴 상품을 먼저 체크해 주세요')); return; }
+      bjPickleOff(list);
+    });
+    if ($('bjCjExcel')) $('bjCjExcel').addEventListener('click', bjCjExcel);
+    if ($('ksSelAll')) $('ksSelAll').addEventListener('click', ksSelAllToggle);
+    if ($('ksShipSel')) $('ksShipSel').addEventListener('click', ksShipSel);
+    if ($('ksDelSel')) $('ksDelSel').addEventListener('click', ksDeleteSel);
+  })();
 
   /* ══════════════════ 이벤트 ══════════════════ */
   function bind() {
@@ -9383,7 +10418,7 @@
 
   var params = new URLSearchParams(location.search);
   var wantTab = params.get('tab');
-  if (wantTab === 'bunjang' || wantTab === 'share' || wantTab === 'karrot' || wantTab === 'capture') setTab(wantTab);
+  if (wantTab === 'bunjang' || wantTab === 'share' || wantTab === 'karrot' || wantTab === 'kship' || wantTab === 'capture') setTab(wantTab);
   if (params.get('go') === 'studio') { setTimeout(function () { openStudio(null); }, 60); }
 
   if ('serviceWorker' in navigator) {
