@@ -13,10 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
-     v26 시안 (2026-12-16) — 당근 스튜디오 4탭 개편 미리보기
-     · work/dream-karrot-pwa/index.html 을 그대로 복사해 4탭만 얹은 파일 (실제 앱은 손대지 않음)
-     · 1 📸 찍기·분할 / 2 📤 업로드·공유 (+ 당근수거 번호 + ✅ 완료) / 3 ⚡ 번장 관리 / 4 🥕 당근 출고
-     · 검증: _test/v26_4tabs.py (목 Firestore · 390x844 스크린샷)
+     v27 시안 (2026-12-16) — 4번 탭 🥕 당근 출고: 카드마다 ↩️ 2번 복구 + 상단 ＋ 수동 등록
+     · work/dream-karrot-pwa/index.html(v26 배포본) 을 그대로 복사해 v27 기능만 얹은 파일 (실제 앱은 손대지 않음)
+     · 4번 탭 카드 아래 버튼 줄 [↩️ 2번] [📦 출고] [🗑] — 누르면 2번 탭 대기로 되돌아간다
+     · 4번 탭 상단 ＋ 수동 등록 — 예전 품번·수거번호가 없어도(사진 없이도) 출고 목록에 바로 넣는다
+     · 검증: _test/v27_restore.py (목 Firestore · 390x844 스크린샷)
      ═══════════════════════════════════════════════════════════════════════════ -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -1326,7 +1327,15 @@
   .ks-nm{font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;margin-top:2px}
   .ks-meas{font-size:10.5px;color:var(--dim);margin-top:1px;font-variant-numeric:tabular-nums}
-  .ks-bot{display:grid;grid-template-columns:minmax(0,1fr) 56px auto 34px;gap:5px;align-items:center;margin-top:7px}
+  .ks-bot{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:5px;align-items:center;margin-top:7px}
+  .ks-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:5px;align-items:center;margin-top:5px}
+  .ks-acts.one{grid-template-columns:minmax(0,1fr) 32px}
+  .ks-acts .ks-ship{width:100%}
+  .ks-back{
+    border:1.5px solid var(--line2);background:var(--soft);color:var(--sub);border-radius:9px;
+    padding:9px 10px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+  }
+  .ks-back:active{background:var(--card);color:var(--accent)}
   .ks-date{
     min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
     color:var(--sub);border-radius:9px;padding:9px 2px;font-size:11.5px;font-weight:800;
@@ -1356,6 +1365,69 @@
   .ks-del:active{opacity:.8}
   .ks-sum{display:flex;gap:8px;font-size:11px;color:var(--dim);min-width:0}
   .ks-sum b{color:var(--text);font-weight:900;font-variant-numeric:tabular-nums}
+  /* v27 — ＋ 수동 등록 · 📅 날짜별 : 평소엔 접힌 칩만 (누르면 아래가 펼쳐진다) */
+  .kschips{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+  .kschip{
+    display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
+    border:1.5px dashed var(--line2);background:var(--card);color:var(--sub);
+    border-radius:11px;padding:9px 6px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .kschip.on{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .kschip.on.act{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ksdaybar{
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;min-width:0;
+    background:var(--card);border:1.5px solid var(--accent);border-radius:13px;padding:8px;
+  }
+  .ksdaybar[hidden]{display:none}
+  .ksdaybar input[type=date]{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);color:var(--text);
+    border-radius:9px;padding:9px;font-size:12.5px;font-weight:800;-webkit-appearance:none;appearance:none;
+  }
+  .ksday-b{
+    border:1.5px solid var(--line);background:var(--input);color:var(--sub);border-radius:9px;
+    padding:9px 10px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+  }
+  .ksday-b.on{background:var(--accent-soft);border-color:rgba(194,109,45,.45);color:var(--accent)}
+  /* 날짜 묶음 머리 (📅 12/16 · 2건) */
+  .ksg{
+    display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--dim);
+    letter-spacing:-.3px;padding:2px 2px 0;font-variant-numeric:tabular-nums;
+  }
+  .ksg b{color:var(--accent);font-weight:900}
+  .kmanform{
+    margin-top:0;
+    display:flex;flex-direction:column;gap:6px;min-width:0;
+    background:var(--card);border:1.5px solid var(--accent);border-radius:13px;padding:10px;
+  }
+  .kmanform[hidden]{display:none}
+  .kman-r{display:grid;gap:6px;min-width:0}
+  .kman-r.two{grid-template-columns:minmax(0,1fr) 84px}
+  .kmanform input{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);border-radius:9px;
+    padding:10px 9px;font-size:12.5px;font-weight:800;-webkit-appearance:none;appearance:none;
+  }
+  .kmanform input::placeholder{font-size:11px;font-weight:700;color:var(--dim)}
+  .kmanform input:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .kman-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+  .kman-photo{
+    border:1.5px solid var(--line);background:var(--input);color:var(--sub);border-radius:9px;
+    padding:9px 9px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+    display:flex;align-items:center;gap:5px;justify-content:center;
+  }
+  .kman-photo.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .kman-photo img{width:22px;height:26px;border-radius:5px;object-fit:cover;display:block}
+  .kman-add{
+    border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;
+    padding:10px 8px;font-size:12.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  }
+  .kman-add:active{opacity:.85}
+  .kman-x{
+    border:1.5px solid var(--line);background:var(--input);color:var(--dim);border-radius:9px;
+    padding:10px 11px;font-size:12.5px;font-weight:900;
+  }
+  .kman-note{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:-.25px;text-align:center}
+  @media (max-width:359px){ .ks-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px} .ks-acts.one{grid-template-columns:minmax(0,1fr) 30px} .kschip{font-size:11px;padding:9px 4px} }
 </style>
 </head>
 <body>
@@ -1500,6 +1572,39 @@
     <span>출고 완료 <b id="ksNDone">0</b></span>
     <span>·</span>
     <span>전체 <b id="ksNAll">0</b></span>
+  </div>
+
+  <!-- v27 — 평소엔 접힌 칩 두 개(＋ 수동 등록 · 📅 날짜별)만, 누르면 아래가 펼쳐진다 -->
+  <div class="kschips">
+    <button type="button" class="kschip" id="ksManBtn" aria-expanded="false" aria-controls="ksManForm">
+      <span aria-hidden="true">＋</span><span>수동 등록</span>
+    </button>
+    <button type="button" class="kschip" id="ksDayBtn" aria-expanded="false" aria-controls="ksDayBar">
+      <span aria-hidden="true">📅</span><span id="ksDayLb">날짜별</span>
+    </button>
+  </div>
+
+  <!-- 📅 날짜별 — 달력에서 하루를 고르면 그 날 출고 목록만 -->
+  <div class="ksdaybar" id="ksDayBar" hidden>
+    <input type="date" id="ksDay" aria-label="날짜 고르기" />
+    <button type="button" class="ksday-b on" id="ksDayAll">전체</button>
+    <button type="button" class="ksday-b" id="ksDayToday">오늘</button>
+  </div>
+
+  <!-- ＋ 수동 등록 — 예전 관리 품번·수거번호가 없어도, 사진 없이도 바로 넣는다 -->
+  <div class="kmanform" id="ksManForm" hidden>
+    <div class="kman-r two">
+      <input id="ksManNo" type="text" autocomplete="off" placeholder="품번 (예: 옛 012)" aria-label="품번" />
+      <input id="ksManKdt" type="text" autocomplete="off" inputmode="numeric" placeholder="수거 날짜" aria-label="수거 날짜" />
+    </div>
+    <input id="ksManName" type="text" autocomplete="off" placeholder="상품명" aria-label="상품명" />
+    <input id="ksManKno" type="text" autocomplete="off" placeholder="당근 수거번호" aria-label="당근 수거번호" />
+    <div class="kman-acts">
+      <button type="button" class="kman-photo" id="ksManPhoto">📷 사진 추가</button>
+      <button type="button" class="kman-add" id="ksManAdd">등록</button>
+      <button type="button" class="kman-x" id="ksManX" aria-label="닫기">✕</button>
+    </div>
+    <p class="kman-note">어떤 칸이 비어 있어도 등록돼요 · 사진은 안 넣어도 돼요</p>
   </div>
 
   <section id="ksList" class="list" aria-live="polite"></section>
@@ -3217,6 +3322,79 @@
       Object.keys(DICT_V26[lg]).forEach(function (k) { DICT[lg][k] = DICT_V26[lg][k]; });
     });
   })();
+  /* v27 시안 — 4번 탭 ↩️ 2번 복구 · ＋ 수동 등록 */
+  var DICT_V27 = {
+    th: {
+      "↩️ 2번": "↩️ คืนค่า",
+      "2번 탭으로 되돌리기": "ย้ายกลับไปแท็บ 2",
+      "2번 탭으로 되돌렸어요": "ย้ายกลับไปแท็บ 2 แล้ว",
+      "출고 표시도 풀었어요": "ปลดสถานะส่งของแล้ว",
+      "2번 탭 표시를 저장하지 못했어요 · 잠시 뒤 다시": "บันทึกแท็บ 2 ไม่สำเร็จ · ลองอีกครั้ง",
+      "수동 등록": "เพิ่มเอง",
+      "빈 칸이 있어도 돼요": "เว้นว่างได้",
+      "＋ 수동 등록": "＋ เพิ่มเอง",
+      "품번 (예: 옛 012)": "รหัสสินค้า (เช่น เก่า 012)",
+      "수거 날짜": "วันที่เก็บของ",
+      "상품명": "ชื่อสินค้า",
+      "당근 수거번호": "รหัสเก็บของคารอท",
+      "📷 사진 추가": "📷 เพิ่มรูป",
+      "📷 사진 1장": "📷 1 รูป",
+      "등록": "บันทึก",
+      "닫기": "ปิด",
+      "어떤 칸이 비어 있어도 등록돼요 · 사진은 안 넣어도 돼요": "เว้นช่องไหนก็บันทึกได้ · ไม่ใส่รูปก็ได้",
+      "사진 저장 중…": "กำลังบันทึกรูป…",
+      "사진 넣었어요": "ใส่รูปแล้ว",
+      "사진 저장에 실패했어요": "บันทึกรูปไม่สำเร็จ",
+      "이 사진은 열 수 없어요 (HEIC 제외)": "เปิดรูปนี้ไม่ได้ (ยกเว้น HEIC)",
+      "{no} 수동 등록 · 출고 대기에 넣었어요": "เพิ่ม {no} เอง · ใส่ในรอส่งแล้ว",
+      "수동 등록 · 출고 대기에 넣었어요": "เพิ่มเอง · ใส่ในรอส่งแล้ว",
+      "공용 저장소에 연결된 뒤에 할 수 있어요": "ทำได้หลังเชื่อมต่อคลังร้านแล้ว",
+      "날짜별": "ตามวันที่",
+      "날짜 고르기": "เลือกวันที่",
+      "날짜 없음": "ไม่มีวันที่",
+      "{n}건": "{n} รายการ",
+      "📅 {d} 출고만 보여요": "📅 แสดงเฉพาะส่งของ {d}",
+      "<b>이 날짜에 출고할 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>": "<b>ไม่มีสินค้าที่จะส่งในวันนี้</b><span>ใน 📅 ตามวันที่ เลือกวันอื่นหรือ <b>ทั้งหมด</b></span>"
+    },
+    en: {
+      "↩️ 2번": "↩️ Back",
+      "2번 탭으로 되돌리기": "Send back to tab 2",
+      "2번 탭으로 되돌렸어요": "Moved back to tab 2",
+      "출고 표시도 풀었어요": "ship mark cleared too",
+      "2번 탭 표시를 저장하지 못했어요 · 잠시 뒤 다시": "Could not save tab 2 · try again",
+      "수동 등록": "Add manually",
+      "빈 칸이 있어도 돼요": "blank is fine",
+      "＋ 수동 등록": "＋ Add manually",
+      "품번 (예: 옛 012)": "Item No. (e.g. old 012)",
+      "수거 날짜": "Pickup date",
+      "상품명": "Item name",
+      "당근 수거번호": "Karrot pickup No.",
+      "📷 사진 추가": "📷 Add photo",
+      "📷 사진 1장": "📷 1 photo",
+      "등록": "Add",
+      "닫기": "Close",
+      "어떤 칸이 비어 있어도 등록돼요 · 사진은 안 넣어도 돼요": "Any blank field is fine · photo optional",
+      "사진 저장 중…": "Saving photo…",
+      "사진 넣었어요": "Photo added",
+      "사진 저장에 실패했어요": "Could not save the photo",
+      "이 사진은 열 수 없어요 (HEIC 제외)": "Cannot open this photo (except HEIC)",
+      "{no} 수동 등록 · 출고 대기에 넣었어요": "{no} added · in To ship",
+      "수동 등록 · 출고 대기에 넣었어요": "Added · in To ship",
+      "공용 저장소에 연결된 뒤에 할 수 있어요": "You can do it once the shop store is connected",
+      "날짜별": "By date",
+      "날짜 고르기": "Choose a date",
+      "날짜 없음": "No date",
+      "{n}건": "{n} items",
+      "📅 {d} 출고만 보여요": "📅 Showing {d} only",
+      "<b>이 날짜에 출고할 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>": "<b>Nothing to ship on this date</b><span>Pick another date or <b>All</b> in 📅 By date</span>"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V27).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V27[lg]).forEach(function (k) { DICT[lg][k] = DICT_V27[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -3433,7 +3611,7 @@
   var LS_PIN = 'dkpw_pin_v1';
   var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb',
-    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate'];
+    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate', 'kman', 'krestore'];
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
     timer: null, pending: null, err: '', backfill: false
@@ -3476,6 +3654,7 @@
       createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
       buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
       dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0, bship: +r.bship || 0, kdate: r.kdate || '',
+      kman: +r.kman || 0, krestore: +r.krestore || 0,
       photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
     };
   }
@@ -9145,7 +9324,7 @@
         id: newId(), no: String(x.no || '').trim(), collect: kno, name: shareNameOf(x), price: sharePriceOf(x),
         chest: shareChestOf(x) || '', len: shareLenOf(x) || '', note: shareNoteOf(x) || '', desc: shareBodyOf(x) || '',
         k: true, b: !!x.bjq, soldOn: null, pend: null, done: false, packed: false, packDate: '', bjq: x.bjq || 0,
-        kdate: kdt,
+        kdate: kdt, krestore: 0,
         bship: 0, photoKey: '', thumb: (x.ths || [])[0] || '', packKey: '', packThumb: '', cuts: x.n || 0,
         createdAt: now, updatedAt: now, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: ''
       };
@@ -9155,6 +9334,7 @@
       if (kdt) it.kdate = kdt;
       it.k = true;
       if (it.done) { it.done = false; it.packed = false; }
+      it.krestore = 0;                 /* v27 — 4번 탭에서 되돌렸던 상품을 다시 완료하면 목록에 다시 */
       if (!it.name) it.name = shareNameOf(x);
       if (!it.price) it.price = sharePriceOf(x);
       if (!it.thumb && (x.ths || [])[0]) it.thumb = x.ths[0];
@@ -9492,7 +9672,7 @@
        상태 뱃지 · 번장 송장(수령인·전화·주소·송장번호) · 🤖 내리기 · 📦 출고완료 · 🗑 삭제
      · 4번 탭(🥕 당근 출고) — 2번 탭에서 ✅ 완료한 상품. 수거번호 확인 · 체크해서 출고·삭제 */
   var BJF = { filter: 'all', pick: {} };
-  var KSF = { filter: 'wait', pick: {} };
+  var KSF = { filter: 'wait', pick: {}, day: '' };   /* v27 — day: 'YYYY-MM-DD' 하루만 보기 */
 
   /* 수거 날짜 — 작게 '12/17'로. 1217 · 12-17 · 12.17 · 12월17일 로 쳐도 '12/17'로 맞춘다 */
   function kdtNorm(v) {
@@ -9505,6 +9685,23 @@
     if (d.length === 4) return d.slice(0, 2) + '/' + d.slice(2);
     if (d.length === 3) return d.slice(0, 1) + '/' + d.slice(1);
     return s.slice(0, 5);
+  }
+  /* v27 — 수거날짜 '12/17' ↔ 달력용 '2026-12-17' */
+  function kdtISO(v) {
+    var s = kdtNorm(v || '');
+    var m = s.match(/^(\d{2})\/(\d{2})$/);
+    if (!m) return '';
+    return new Date().getFullYear() + '-' + m[1] + '-' + m[2];
+  }
+  function mdLabel(iso) {
+    var m = String(iso || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return m ? m[1] + '/' + m[2] : String(iso || '');
+  }
+  /* 그 상품의 날짜 — 수거 날짜 우선, 없으면 출고일 */
+  function ksDayOf(it) {
+    var d = kdtISO(it.kdate);
+    if (d) return d;
+    return String(it.packDate || '').slice(0, 10);
   }
   var bjSig = '', ksSig = '';
 
@@ -9798,10 +9995,13 @@
   }
 
   /* ── 🥕 당근 출고 ── */
-  /* 당근 거래(수거번호가 있는 = 당근에서 팔린) 상품만. 번장 상품은 3번 탭에만. */
+  /* 당근 거래(수거번호가 있는 = 당근에서 팔린) 상품만. 번장 상품은 3번 탭에만.
+     v27 — ＋ 수동 등록한 상품(kman)은 수거번호가 없어도 남고, ↩️ 2번으로 되돌린 상품(krestore)은 빠진다. */
   function ksAll() {
     return items.filter(function (x) {
-      return !!x.k && !!String(x.collect || '').trim() && !x.done;
+      if (x.done || x.krestore) return false;
+      if (x.kman) return true;
+      return !!x.k && !!String(x.collect || '').trim();
     });
   }
   function ksRows() {
@@ -9810,7 +10010,16 @@
       if (KSF.filter === 'done') return !!x.packed;
       return true;
     });
+    /* 📅 날짜별 — 고른 날짜의 출고만 */
+    if (KSF.day) arr = arr.filter(function (x) { return ksDayOf(x) === KSF.day; });
     return arr.sort(function (a, b) {
+      /* 하루만 볼 때는 품번순 그대로, 전체일 때는 수거날짜 빠른 것부터 */
+      if (!KSF.day) {
+        var da = ksDayOf(a), db = ksDayOf(b);
+        if (da && db && da !== db) return da < db ? -1 : 1;
+        if (da && !db) return -1;
+        if (!da && db) return 1;
+      }
       var ka = noSortKey(a), kb = noSortKey(b);
       if (ka !== null && kb !== null && ka !== kb) return ka - kb;
       return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
@@ -9866,7 +10075,7 @@
     var now = Date.now();
     (list || []).forEach(function (it) {
       if (!it) return;
-      if (on && !String(it.collect || '').trim()) { toast(T('{no} 수거번호를 먼저 적어 주세요', { no: noLabel(it.no) || '' })); return; }
+      if (on && !it.kman && !String(it.collect || '').trim()) { toast(T('{no} 수거번호를 먼저 적어 주세요', { no: noLabel(it.no) || '' })); return; }
       it.packed = !!on;
       it.packDate = on ? todayISO() : '';
       it.updatedAt = now;
@@ -9906,6 +10115,141 @@
   }
   function ksDeleteSel() {
     ksDelete(ksPicked());
+  }
+
+  /* ── v27 시안 · ↩️ 2번 — 잘못 넘어온 상품을 2번 탭(업로드·공유) 대기로 되돌린다 ── */
+  function shareRowByNo(no) {
+    var s = String(no || '').trim();
+    if (!s) return null;
+    for (var i = 0; i < share.items.length; i++) {
+      if (String(share.items[i].no || '').trim() === s) return share.items[i];
+    }
+    return null;
+  }
+  function ksRestore(list) {
+    list = (list || []).filter(Boolean);
+    if (!list.length) return;
+    if (share.mode !== 'live' || !sync.fs) { toast(T('공용 저장소에 연결된 뒤에 할 수 있어요')); return; }
+    var now = Date.now(), rows = [], packedOff = 0;
+    list.forEach(function (it) {
+      if (it.packed) packedOff++;
+      it.krestore = now;              /* 4번 탭 목록에서 빠지고 */
+      it.packed = false;              /* 출고 표시도 같이 푼다 */
+      it.packDate = '';
+      it.updatedAt = now;
+      delete KSF.pick[it.id];
+      var x = shareRowByNo(it.no);
+      if (x) rows.push(x);
+    });
+    saveItems();
+    KSF.pick = {};
+    ksSig = ''; renderKs(true);
+    bjSig = ''; renderBj();
+    render();
+    /* 2번 탭 카드 — 완료만 풀고 수거번호·날짜는 그대로 남겨 다시 고칠 수 있게 */
+    var jobs = rows.filter(function (x) { return x.done; }).map(function (x) {
+      return shareEditSave(x, { done: false, doneAt: 0 });
+    });
+    if (!jobs.length) {
+      share.sig = ''; renderShare(true);
+      toast(T('2번 탭으로 되돌렸어요') + (packedOff ? ' · ' + T('출고 표시도 풀었어요') : ''));
+      return;
+    }
+    Promise.all(jobs).then(function () {
+      share.sig = ''; renderShare(true);
+      toast(T('2번 탭으로 되돌렸어요') + (packedOff ? ' · ' + T('출고 표시도 풀었어요') : ''));
+    }, function () {
+      share.sig = ''; renderShare(true);
+      toast(T('2번 탭 표시를 저장하지 못했어요 · 잠시 뒤 다시'));
+    });
+  }
+
+  /* ── v27 시안 · ＋ 수동 등록 — 예전 품번·수거번호가 없어도(사진 없이도) 4번 탭에 바로 넣는다 ── */
+  var ksManPhoto = { key: '', thumb: '' };
+  /* 접힌 칩 두 개 중 하나만 펼친다 — '' 이면 둘 다 접힘 */
+  function ksPanel(which) {
+    var man = $('ksManForm'), day = $('ksDayBar');
+    var onMan = which === 'man', onDay = which === 'day';
+    if (man) man.hidden = !onMan;
+    if (day) day.hidden = !onDay;
+    if ($('ksManBtn')) { $('ksManBtn').classList.toggle('on', onMan); $('ksManBtn').setAttribute('aria-expanded', onMan ? 'true' : 'false'); }
+    if ($('ksDayBtn')) { $('ksDayBtn').classList.toggle('on', onDay); $('ksDayBtn').setAttribute('aria-expanded', onDay ? 'true' : 'false'); }
+    if (onMan) { try { if ($('ksManNo')) $('ksManNo').focus(); } catch (e) {} }
+  }
+  /* 📅 날짜별 — 칩 이름 · 오늘/전체 표시 */
+  function ksPaintDay() {
+    var lb = $('ksDayLb');
+    if (lb) lb.textContent = KSF.day ? mdLabel(KSF.day) : T('날짜별');
+    if ($('ksDayBtn')) $('ksDayBtn').classList.toggle('act', !!KSF.day);
+    if ($('ksDayAll')) $('ksDayAll').classList.toggle('on', !KSF.day);
+    if ($('ksDayToday')) $('ksDayToday').classList.toggle('on', !!KSF.day && KSF.day === todayISO());
+  }
+  function ksSetDay(iso) {
+    KSF.day = /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? String(iso) : '';
+    KSF.pick = {};
+    if ($('ksDay')) $('ksDay').value = KSF.day;
+    ksPaintDay();
+    ksSig = '';
+    renderKs(true);
+    if (KSF.day) toast(T('📅 {d} 출고만 보여요', { d: mdLabel(KSF.day) }));
+  }
+  function ksManPaintPhoto() {
+    var b = $('ksManPhoto');
+    if (!b) return;
+    b.textContent = '';
+    if (ksManPhoto.thumb) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.src = ksManPhoto.thumb;
+      b.appendChild(im);
+      b.appendChild(document.createTextNode(T('📷 사진 1장')));
+      b.classList.add('on');
+    } else {
+      b.appendChild(document.createTextNode(T('📷 사진 추가')));
+      b.classList.remove('on');
+    }
+  }
+  function ksManPickPhoto() {
+    pickImageFile(function (file) {
+      if (!file) return;
+      toast(T('사진 저장 중…'));
+      shrinkFile(file, 900, 0.8).then(function (blob) {
+        if (!blob) { toast(T('이 사진은 열 수 없어요 (HEIC 제외)')); return; }
+        return Promise.all([idbPut(newId(), blob), thumbFromBlob(blob, 480, 0.6)]).then(function (r) {
+          ksManPhoto = { key: r[0] || '', thumb: r[1] || '' };
+          ksManPaintPhoto();
+          toast(T('사진 넣었어요'));
+        });
+      }).catch(function () { toast(T('사진 저장에 실패했어요')); });
+    });
+  }
+  function ksManReset() {
+    ['ksManNo', 'ksManName', 'ksManKno', 'ksManKdt'].forEach(function (id) { var e = $(id); if (e) e.value = ''; });
+    ksManPhoto = { key: '', thumb: '' };
+    ksManPaintPhoto();
+  }
+  function ksManSubmit() {
+    var no = String(($('ksManNo') || {}).value || '').trim();
+    var name = String(($('ksManName') || {}).value || '').trim();
+    var collect = String(($('ksManKno') || {}).value || '').trim();
+    var kdt = kdtNorm(($('ksManKdt') || {}).value || '');
+    var now = Date.now();
+    var it = {
+      id: newId(), no: no, collect: collect, name: name, price: 0, chest: '', len: '', note: '', desc: '',
+      k: true, kman: 1, krestore: 0, b: false, soldOn: null, pend: null, done: false,
+      packed: false, packDate: '', kdate: kdt, bjq: 0, bship: 0, cuts: 0,
+      createdAt: now, updatedAt: now, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: '',
+      photoKey: ksManPhoto.key || '', packKey: '', thumb: ksManPhoto.thumb || '', packThumb: ''
+    };
+    items.push(it);
+    saveItems();
+    KSF.filter = 'wait';                 /* 방금 넣은 게 바로 보이게 */
+    ksSig = ''; renderKs(true);
+    render();
+    toast(no ? T('{no} 수동 등록 · 출고 대기에 넣었어요', { no: noLabel(no) })
+             : T('수동 등록 · 출고 대기에 넣었어요'));
+    ksManReset();
+    ksPanel('');
   }
   function ksSoon(inp) {
     saveItems();
@@ -9985,15 +10329,28 @@
       it.updatedAt = Date.now();
       ksSoon(dt);
     });
+    bot.append(kn, dt);
+    el.appendChild(bot);
+
+    /* 버튼 줄 — [↩️ 2번] [📦 출고] [🗑]  (수동 등록한 상품은 2번 탭 카드가 없어 ↩️ 를 안 보여 준다) */
+    var acts = h('div', 'ks-acts' + (it.kman ? ' one' : ''));
+    if (!it.kman) {
+      var back = h('button', 'ks-back', T('↩️ 2번'));
+      back.type = 'button';
+      back.setAttribute('aria-label', T('2번 탭으로 되돌리기') + ' ' + (it.no || ''));
+      back.addEventListener('click', function () { ksRestore([it]); });
+      acts.appendChild(back);
+    }
     var ship = h('button', 'ks-ship' + (it.packed ? ' on' : ''), it.packed ? T('✅ 출고됨') : T('📦 출고'));
     ship.type = 'button';
     ship.addEventListener('click', function () { ksShipSet([it], !it.packed); });
+    acts.appendChild(ship);
     var del = h('button', 'ks-del', '🗑');
     del.type = 'button';
     del.setAttribute('aria-label', T('삭제'));
     del.addEventListener('click', function () { ksDelete([it]); });
-    bot.append(kn, dt, ship, del);
-    el.appendChild(bot);
+    acts.appendChild(del);
+    el.appendChild(acts);
     return el;
   }
   function renderKs(force) {
@@ -10002,19 +10359,22 @@
     Array.prototype.forEach.call(document.querySelectorAll('#ksFilter [data-kf]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-kf') === KSF.filter);
     });
-    var all = ksAll();
+    var total = ksAll();
+    var all = KSF.day ? total.filter(function (x) { return ksDayOf(x) === KSF.day; }) : total;
     var waitN = all.filter(function (x) { return !x.packed; }).length;
     var doneN = all.length - waitN;
     if ($('ksNWait')) $('ksNWait').textContent = String(waitN);
     if ($('ksNDone')) $('ksNDone').textContent = String(doneN);
     if ($('ksNAll')) $('ksNAll').textContent = String(all.length);
+    var gwait = total.filter(function (x) { return !x.packed; }).length;
     var bb = $('badgeKS');
-    if (bb) { bb.hidden = !waitN; bb.textContent = String(waitN); }
+    if (bb) { bb.hidden = !gwait; bb.textContent = String(gwait); }
+    ksPaintDay();
 
     var rows = ksRows();
-    var sig = JSON.stringify([curLang, KSF.filter, Object.keys(KSF.pick).sort(), rows.map(function (x) {
-      return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', x.kdate || '', (x.thumb || '').length,
-        x.packed ? 1 : 0, x.updatedAt || 0].join('\u0001');
+    var sig = JSON.stringify([curLang, KSF.filter, KSF.day, Object.keys(KSF.pick).sort(), rows.map(function (x) {
+      return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', x.kdate || '', x.packDate || '', (x.thumb || '').length,
+        x.packed ? 1 : 0, x.kman ? 1 : 0, x.updatedAt || 0].join('\u0001');
     })]);
     if (!force && sig === ksSig) { ksPaintSel(); return; }
     ksSig = sig;
@@ -10024,14 +10384,32 @@
     box.textContent = '';
     if (!rows.length) {
       var emp = h('div', 'empty');
-      emp.innerHTML = all.length
-        ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
-        : T('<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>');
+      emp.innerHTML = KSF.day
+        ? T('<b>이 날짜에 출고할 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>')
+        : (all.length
+          ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
+          : T('<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>'));
       box.appendChild(emp);
       ksPaintSel();
       return;
     }
-    rows.forEach(function (x) { box.appendChild(ksCard(x)); });
+    var lastDay = null;
+    rows.forEach(function (x) {
+      /* 하루만 보기가 아닐 때 — 날짜 묶음 머리 (📅 12/16 · 2건) */
+      if (!KSF.day) {
+        var d = ksDayOf(x);
+        if (d !== lastDay) {
+          var n = rows.filter(function (y) { return ksDayOf(y) === d; }).length;
+          var gh = h('div', 'ksg');
+          gh.appendChild(document.createTextNode('📅 '));
+          gh.appendChild(h('b', null, d ? mdLabel(d) : T('날짜 없음')));
+          gh.appendChild(document.createTextNode(' · ' + T('{n}건', { n: n })));
+          box.appendChild(gh);
+          lastDay = d;
+        }
+      }
+      box.appendChild(ksCard(x));
+    });
     if (fkey) {
       var again = box.querySelector('[data-k="' + fkey + '"]');
       if (again) { try { again.focus(); } catch (e) {} }
@@ -10068,6 +10446,20 @@
     if ($('ksSelAll')) $('ksSelAll').addEventListener('click', ksSelAllToggle);
     if ($('ksShipSel')) $('ksShipSel').addEventListener('click', ksShipSel);
     if ($('ksDelSel')) $('ksDelSel').addEventListener('click', ksDeleteSel);
+    /* v27 — ＋ 수동 등록 · 📅 날짜별 (칩 하나만 펼쳐짐) */
+    if ($('ksManBtn')) $('ksManBtn').addEventListener('click', function () {
+      ksPanel((($('ksManForm') || {}).hidden) ? 'man' : '');
+    });
+    if ($('ksManAdd')) $('ksManAdd').addEventListener('click', ksManSubmit);
+    if ($('ksManX')) $('ksManX').addEventListener('click', function () { ksPanel(''); });
+    if ($('ksManPhoto')) $('ksManPhoto').addEventListener('click', ksManPickPhoto);
+    if ($('ksManKdt')) $('ksManKdt').addEventListener('change', function () { this.value = kdtNorm(this.value); });
+    if ($('ksDayBtn')) $('ksDayBtn').addEventListener('click', function () {
+      ksPanel((($('ksDayBar') || {}).hidden) ? 'day' : '');
+    });
+    if ($('ksDay')) $('ksDay').addEventListener('change', function () { ksSetDay(this.value || ''); });
+    if ($('ksDayAll')) $('ksDayAll').addEventListener('click', function () { ksSetDay(''); });
+    if ($('ksDayToday')) $('ksDayToday').addEventListener('click', function () { ksSetDay(todayISO()); });
   })();
 
   /* ══════════════════ 이벤트 ══════════════════ */
