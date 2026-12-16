@@ -13,11 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
-     v27 시안 (2026-12-16) — 4번 탭 🥕 당근 출고: 카드마다 ↩️ 2번 복구 + 상단 ＋ 수동 등록
-     · work/dream-karrot-pwa/index.html(v26 배포본) 을 그대로 복사해 v27 기능만 얹은 파일 (실제 앱은 손대지 않음)
-     · 4번 탭 카드 아래 버튼 줄 [↩️ 2번] [📦 출고] [🗑] — 누르면 2번 탭 대기로 되돌아간다
-     · 4번 탭 상단 ＋ 수동 등록 — 예전 품번·수거번호가 없어도(사진 없이도) 출고 목록에 바로 넣는다
-     · 검증: _test/v27_restore.py (목 Firestore · 390x844 스크린샷)
+     v28 시안 (2026-12-16) — 4번 탭 🥕 당근 출고: 3단계 흐름 (출고 대기 → 📋 출고지시서 → ✅ 출고 완료)
+     · work/dream-karrot-pwa/index.html(v27 배포본) 을 그대로 복사해 v28 시안만 얹은 파일 (실제 앱은 손대지 않음)
+     · 카드는 사진 · 상품번호 · 상품명 · 당근 수거번호 · 날짜만 (가단·총장·가격 없음)
+     · ① 출고 대기 [↩️ 2번][📋 지시서][🗑]  ② 📋 출고지시서 [↩️ 전단계][✅ 완료][🗑]  ③ ✅ 출고 완료 [↩️ 전단계][🗑]
+     · 상단 ☑️ 전체 선택 · 단계별 일괄 이동 · 🗑️ 선택 삭제 · ↩️ 복구(방금 지운 것 되살리기) · 날짜별 달력 필터
+     · 검증: _test/v28_karrot_flow_preview.py (목 Firestore · 390x844 스크린샷)
      ═══════════════════════════════════════════════════════════════════════════ -->
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -1305,76 +1306,48 @@
   .bjacts .del{color:var(--red);border-color:rgba(185,28,28,.28);background:var(--red-soft);font-size:13px;padding:0}
   .bjacts button:active{opacity:.85}
 
-  /* ── 4번 탭 · 🥕 당근 출고 (체크 → 선택 출고 · 선택 삭제) ── */
+  /* ── 4번 탭 · 🥕 당근 출고 (v28 — 출고 대기 → 📋 출고지시서 → ✅ 출고 완료) ── */
   .kbar3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;min-width:0}
   .kbar-b.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .kbar-b.ok .kb-n{background:var(--green);color:#fff}
   .kbar-b.ok:disabled{opacity:.5}
-  .kslist{display:flex;flex-direction:column;gap:8px;min-width:0}
-  .kscard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px;min-width:0}
-  .kscard.picked{outline:2px solid var(--accent);outline-offset:-2px}
-  .kscard.ship{border-color:rgba(21,128,61,.30);background:var(--card)}
-  .ks-top{display:grid;grid-template-columns:24px 46px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
-  .kscard .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:var(--card);
-    color:#fff;font-size:12px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
-  .kscard .ck.on{background:var(--accent);border-color:var(--accent)}
-  .ksthumb{width:46px;height:58px;border-radius:9px;overflow:hidden;background:var(--soft);border:0;padding:0;
-    display:flex;align-items:center;justify-content:center;font-size:18px}
-  .ksthumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .ks-info{min-width:0}
-  .ks-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
-  .ks-l1 .no{font-size:12px;font-weight:900;color:var(--sub)}
-  .ks-l1 .pr{margin-left:auto;font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .ks-nm{font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;margin-top:2px}
-  .ks-meas{font-size:10.5px;color:var(--dim);margin-top:1px;font-variant-numeric:tabular-nums}
-  .ks-bot{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:5px;align-items:center;margin-top:7px}
-  .ks-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:5px;align-items:center;margin-top:5px}
-  .ks-acts.one{grid-template-columns:minmax(0,1fr) 32px}
-  .ks-acts .ks-ship{width:100%}
-  .ks-back{
-    border:1.5px solid var(--line2);background:var(--soft);color:var(--sub);border-radius:9px;
-    padding:9px 10px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
+  .kbar-b.ord{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .kbar-b.ord .kb-n{background:var(--accent);color:#fff}
+  /* 단계 탭 — 3칸 고정 + 건수 배지 */
+  .ksseg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:100%;padding-right:0;min-width:0}
+  .ksseg button{
+    display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
+    border:1.5px solid var(--line);background:var(--card);border-radius:10px;
+    padding:9px 4px;font-size:11.5px;font-weight:900;letter-spacing:-.4px;color:var(--sub);
   }
-  .ks-back:active{background:var(--card);color:var(--accent)}
-  .ks-date{
-    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
-    color:var(--sub);border-radius:9px;padding:9px 2px;font-size:11.5px;font-weight:800;
-    text-align:center;letter-spacing:-.35px;font-variant-numeric:tabular-nums;
-    -webkit-appearance:none;appearance:none;
+  .ksseg button .kt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ksseg button .kn{
+    flex:none;font-style:normal;min-width:16px;line-height:16px;padding:0 4px;border-radius:999px;
+    background:rgba(0,0,0,.07);color:var(--sub);font-size:9.5px;font-weight:900;text-align:center;
+    font-variant-numeric:tabular-nums;
   }
-  .ks-date::placeholder{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:-.55px}
-  .ks-date:focus{outline:none;border-color:var(--accent);background:var(--card)}
-  .ks-date.on{border-color:rgba(194,109,45,.30);color:var(--accent)}
-  .ks-kno{
-    min-width:0;width:100%;border:1.5px solid rgba(194,109,45,.40);background:var(--accent-soft);
-    color:var(--accent);border-radius:9px;padding:9px;font-size:12px;font-weight:900;
-    -webkit-appearance:none;appearance:none;
-  }
-  .ks-kno::placeholder{color:rgba(194,109,45,.62);font-weight:800;font-size:11px}
-  .ks-kno:focus{outline:none;border-color:var(--accent);background:var(--card)}
-  .ks-ship{
-    border:1.5px solid var(--green);background:var(--green);color:#fff;border-radius:9px;
-    padding:9px 11px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
-  }
-  .ks-ship.on{background:var(--green-soft);color:var(--green)}
-  .ks-ship:active{opacity:.85}
-  .ks-del{
-    border:1.5px solid rgba(185,28,28,.28);background:var(--red-soft);color:var(--red);
-    border-radius:9px;padding:9px 0;font-size:13px;font-weight:900;text-align:center;
-  }
-  .ks-del:active{opacity:.8}
-  .ks-sum{display:flex;gap:8px;font-size:11px;color:var(--dim);min-width:0}
-  .ks-sum b{color:var(--text);font-weight:900;font-variant-numeric:tabular-nums}
-  /* v27 — ＋ 수동 등록 · 📅 날짜별 : 평소엔 접힌 칩만 (누르면 아래가 펼쳐진다) */
-  .kschips{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+  .ksseg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .ksseg button.on .kn{background:var(--accent);color:#fff}
+  .ksseg button[data-ks="2"].on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .ksseg button[data-ks="2"].on .kn{background:var(--green);color:#fff}
+  /* ＋ 수동 등록 · 📅 날짜별 · ↩️ 복구 — 평소엔 접힌 칩만 */
+  .kschips{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;min-width:0}
   .kschip{
     display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
     border:1.5px dashed var(--line2);background:var(--card);color:var(--sub);
-    border-radius:11px;padding:9px 6px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis;
+    border-radius:11px;padding:9px 6px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .kschip.on{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   .kschip.on.act{background:var(--accent);border-color:var(--accent);color:#fff}
+  .kschip.undo{border-style:solid;border-color:var(--line);color:var(--dim);padding:9px 10px;gap:4px}
+  .kschip.undo:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .kschip.undo:disabled{opacity:.45}
+  .kschip.undo .kn{
+    flex:none;font-style:normal;min-width:15px;line-height:15px;padding:0 4px;border-radius:999px;
+    background:rgba(0,0,0,.07);color:inherit;font-size:9.5px;font-weight:900;text-align:center;
+  }
+  .kschip.undo:not(:disabled) .kn{background:var(--accent);color:#fff}
   .ksdaybar{
     display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;min-width:0;
     background:var(--card);border:1.5px solid var(--accent);border-radius:13px;padding:8px;
@@ -1391,13 +1364,65 @@
   .ksday-b.on{background:var(--accent-soft);border-color:rgba(194,109,45,.45);color:var(--accent)}
   /* 날짜 묶음 머리 (📅 12/16 · 2건) */
   .ksg{
-    display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--dim);
-    letter-spacing:-.3px;padding:2px 2px 0;font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;gap:6px;padding:5px 2px 0;min-width:0;
+    font-size:11.5px;font-weight:900;color:var(--text);letter-spacing:-.3px;font-variant-numeric:tabular-nums;
   }
-  .ksg b{color:var(--accent);font-weight:900}
+  .ksg b{color:var(--accent);font-size:13px;font-weight:900}
+  .ksg .kn{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--dim)}
+  /* 카드 — 사진 · 상품번호 · 상품명 · 수거번호 · 날짜 만 */
+  .kscard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px;min-width:0}
+  .kscard.picked{outline:2px solid var(--accent);outline-offset:-2px}
+  .kscard.s1{border-color:rgba(202,138,4,.40)}
+  .kscard.s2{border-color:rgba(21,128,61,.32)}
+  .ks-top{display:grid;grid-template-columns:24px 48px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
+  .kscard .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);background:var(--card);
+    color:#fff;font-size:12px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .kscard .ck.on{background:var(--accent);border-color:var(--accent)}
+  .ksthumb{width:48px;height:60px;border-radius:9px;overflow:hidden;background:var(--soft);border:0;padding:0;
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .ksthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ks-info{min-width:0}
+  .ks-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .ks-l1 .no{font-size:12.5px;font-weight:900;color:var(--sub);letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ks-nm{font-size:13.5px;font-weight:900;letter-spacing:-.35px;margin-top:1px;line-height:1.25;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .ks-meta{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:5px;margin-top:5px;min-width:0}
+  .ks-kno{
+    min-width:0;width:100%;border:1.5px solid rgba(194,109,45,.40);background:var(--accent-soft);
+    color:var(--accent);border-radius:9px;padding:8px 9px;font-size:12.5px;font-weight:900;
+    -webkit-appearance:none;appearance:none;
+  }
+  .ks-kno::placeholder{color:rgba(194,109,45,.62);font-weight:800;font-size:11px}
+  .ks-kno:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .ks-date{
+    min-width:0;width:100%;border:1.5px solid var(--line);background:var(--input);
+    color:var(--sub);border-radius:9px;padding:8px 2px;font-size:11.5px;font-weight:800;
+    text-align:center;letter-spacing:-.35px;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;
+  }
+  .ks-date::placeholder{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:-.55px}
+  .ks-date:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .ks-date.on{border-color:rgba(194,109,45,.30);color:var(--accent)}
+  /* 버튼 줄 — [↩️ 2번|전단계] [📋 지시서|✅ 완료] [🗑] */
+  .ks-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:5px;align-items:center;margin-top:7px}
+  .ks-acts.two{grid-template-columns:minmax(0,1fr) 34px}
+  .ks-acts .b{
+    min-width:0;border-radius:9px;padding:9px 8px;font-size:11.5px;font-weight:900;letter-spacing:-.35px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
+  }
+  .ks-acts .prev{border:1.5px solid var(--line2);background:var(--soft);color:var(--sub)}
+  .ks-acts .prev:active{background:var(--card);color:var(--accent)}
+  .ks-acts .next{border:1.5px solid var(--accent);background:var(--accent);color:#fff}
+  .ks-acts .next.done{border-color:var(--green);background:var(--green)}
+  .ks-acts .next:active{opacity:.85}
+  .ks-acts .del{
+    border:1.5px solid rgba(185,28,28,.28);background:var(--red-soft);color:var(--red);
+    border-radius:9px;padding:9px 0;font-size:13px;font-weight:900;text-align:center;
+  }
+  .ks-acts .del:active{opacity:.8}
   .kmanform{
-    margin-top:0;
-    display:flex;flex-direction:column;gap:6px;min-width:0;
+    margin-top:0;display:flex;flex-direction:column;gap:6px;min-width:0;
     background:var(--card);border:1.5px solid var(--accent);border-radius:13px;padding:10px;
   }
   .kmanform[hidden]{display:none}
@@ -1427,7 +1452,15 @@
     padding:10px 11px;font-size:12.5px;font-weight:900;
   }
   .kman-note{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:-.25px;text-align:center}
-  @media (max-width:359px){ .ks-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px} .ks-acts.one{grid-template-columns:minmax(0,1fr) 30px} .kschip{font-size:11px;padding:9px 4px} }
+  @media (max-width:359px){
+    .ksseg button{font-size:10.5px;padding:9px 2px;gap:3px}
+    .ksseg .emo{display:none}
+    .kschip{font-size:11px;padding:9px 4px}
+    .kschip.undo{padding:9px 8px}
+    .ks-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}
+    .ks-acts.two{grid-template-columns:minmax(0,1fr) 30px}
+    .ks-meta{grid-template-columns:minmax(0,1fr) 60px}
+  }
 </style>
 </head>
 <body>
@@ -1542,45 +1575,40 @@
   <p class="foot">번장에 올린 상품만 모여요 · 송장은 여기서 바로 적어요</p>
 </main>
 
-<!-- ══════════════ 4번 탭 · 🥕 당근 출고 (v26 시안 — 2번 탭에서 완료한 건) ══════════════ -->
+<!-- ══════════════ 4번 탭 · 🥕 당근 출고 (v28 시안 — 출고 대기 → 📋 출고지시서 → ✅ 출고 완료) ══════════════ -->
 <main id="viewKship" class="wrap" hidden>
-  <!-- 상단 액션 — ☑️ 전체 선택 · 📦 선택 출고 · 🗑️ 선택 삭제 -->
+  <!-- 상단 액션 — ☑️ 전체 선택 · 단계에 맞는 일괄 이동 · 🗑️ 선택 삭제 -->
   <div class="kbar3">
     <button type="button" class="kbar-b sel" id="ksSelAll" aria-pressed="false">
       <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t">전체 선택</span><i class="kb-n ks" id="ksSelN" hidden>0</i>
     </button>
-    <button type="button" class="kbar-b ok" id="ksShipSel">
-      <span class="kb-i" aria-hidden="true">📦</span><span class="kb-t">선택 출고</span><i class="kb-n" id="ksShipN" hidden>0</i>
+    <button type="button" class="kbar-b ok" id="ksMove">
+      <span class="kb-i" aria-hidden="true">📋</span><span class="kb-t" id="ksMoveLb">선택 지시서</span><i class="kb-n" id="ksMoveN" hidden>0</i>
     </button>
     <button type="button" class="kbar-b del" id="ksDelSel">
       <span class="kb-i" aria-hidden="true">🗑️</span><span class="kb-t">선택 삭제</span>
     </button>
   </div>
 
-  <!-- 상태 필터 — 출고 대기 / 출고 완료 / 전체 -->
+  <!-- 단계 — ① 출고 대기 · ② 📋 출고지시서 · ③ ✅ 출고 완료 -->
   <div class="segwrap">
-    <div class="seg" id="ksFilter" role="tablist" aria-label="출고 상태 필터">
-      <button type="button" data-kf="wait" class="on">출고 대기</button>
-      <button type="button" data-kf="done">출고 완료</button>
-      <button type="button" data-kf="all">전체</button>
+    <div class="seg ksseg" id="ksStep" role="tablist" aria-label="출고 단계">
+      <button type="button" role="tab" data-ks="0" class="on" aria-selected="true"><span class="kt">출고 대기</span><i class="kn" id="ksN0">0</i></button>
+      <button type="button" role="tab" data-ks="1" aria-selected="false"><span class="emo" aria-hidden="true">📋</span><span class="kt">출고지시서</span><i class="kn" id="ksN1">0</i></button>
+      <button type="button" role="tab" data-ks="2" aria-selected="false"><span class="emo" aria-hidden="true">✅</span><span class="kt">출고 완료</span><i class="kn" id="ksN2">0</i></button>
     </div>
   </div>
 
-  <div class="ks-sum">
-    <span>출고 대기 <b id="ksNWait">0</b></span>
-    <span>·</span>
-    <span>출고 완료 <b id="ksNDone">0</b></span>
-    <span>·</span>
-    <span>전체 <b id="ksNAll">0</b></span>
-  </div>
-
-  <!-- v27 — 평소엔 접힌 칩 두 개(＋ 수동 등록 · 📅 날짜별)만, 누르면 아래가 펼쳐진다 -->
+  <!-- ＋ 수동 등록 · 📅 날짜별 · ↩️ 복구 -->
   <div class="kschips">
     <button type="button" class="kschip" id="ksManBtn" aria-expanded="false" aria-controls="ksManForm">
       <span aria-hidden="true">＋</span><span>수동 등록</span>
     </button>
     <button type="button" class="kschip" id="ksDayBtn" aria-expanded="false" aria-controls="ksDayBar">
       <span aria-hidden="true">📅</span><span id="ksDayLb">날짜별</span>
+    </button>
+    <button type="button" class="kschip undo" id="ksUndo" disabled aria-label="방금 지운 상품 복구">
+      <span aria-hidden="true">↩️</span><span id="ksUndoLb">복구</span><i class="kn" id="ksUndoN" hidden>0</i>
     </button>
   </div>
 
@@ -1608,8 +1636,9 @@
   </div>
 
   <section id="ksList" class="list" aria-live="polite"></section>
-  <p class="foot">2번 탭에서 ✅ 완료한 상품이 여기 모여요 · 체크해서 출고·삭제</p>
+  <p class="foot">직원은 📋 지시서를 보고 날짜별로 패킹해요</p>
 </main>
+
 
 <!-- ══════════════ 2번 탭 · 📤 업로드 · 공유 (다운로드·문구·AI모델·완료·삭제) ══════════════ -->
 <main id="viewShare" class="wrap" hidden>
@@ -3395,6 +3424,115 @@
       Object.keys(DICT_V27[lg]).forEach(function (k) { DICT[lg][k] = DICT_V27[lg][k]; });
     });
   })();
+  /* v28 시안 — 4번 탭 3단계 흐름 (출고 대기 → 📋 출고지시서 → ✅ 출고 완료) */
+  var DICT_V28 = {
+    th: {
+      "출고 대기": "รอส่ง",
+      "📋 출고지시서": "📋 ใบสั่งส่ง",
+      "출고지시서": "ใบสั่งส่ง",
+      "✅ 출고 완료": "✅ ส่งแล้ว",
+      "출고 완료": "ส่งแล้ว",
+      "출고 단계": "ขั้นตอนส่งของ",
+      "📋 지시서": "📋 ใบสั่ง",
+      "↩️ 전단계": "↩️ ย้อนขั้น",
+      "↩️ 2번": "↩️ แท็บ 2",
+      "✅ 완료": "✅ เสร็จ",
+      "선택 지시서": "เลือก→ใบสั่ง",
+      "선택 완료": "เลือก→เสร็จ",
+      "지시서로": "ไปใบสั่ง",
+      "↩️ 복구": "↩️ คืน",
+      "복구": "คืน",
+      "방금 지운 상품 복구": "คืนสินค้าที่เพิ่งลบ",
+      "🗑️ 선택 삭제": "🗑️ ลบที่เลือก",
+      "☑️ 전체 선택": "☑️ เลือกทั้งหมด",
+      "출고 대기 → 📋 지시서 → ✅ 완료": "รอส่ง → 📋 ใบสั่ง → ✅ เสร็จ",
+      "직원은 📋 지시서를 보고 날짜별로 패킹해요": "พนักงานดู 📋 ใบสั่ง แล้วแพ็คตามวันที่",
+      "수거번호": "รหัสเก็บของ",
+      "날짜": "วันที่",
+      "지시서로 옮기기": "ย้ายไปใบสั่ง",
+      "전단계로 되돌리기": "ย้อนกลับขั้นก่อน",
+      "출고 완료로 옮기기": "ย้ายไปส่งแล้ว",
+      "📋 지시서로 옮겼어요": "📋 ย้ายไปใบสั่งแล้ว",
+      "✅ 출고 완료로 옮겼어요": "✅ ย้ายไปส่งแล้ว",
+      "↩️ 전단계로 되돌렸어요": "↩️ ย้อนกลับขั้นก่อนแล้ว",
+      "옮길 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะย้ายก่อน",
+      "삭제할 상품을 먼저 체크해 주세요": "ติ๊กสินค้าที่จะลบก่อน",
+      "{n}개 상품을 지울까요?": "ลบ {n} รายการไหม?",
+      "지운 뒤 위 ↩️ 복구를 누르면 되살아나요.": "กด ↩️ คืน ด้านบนเพื่อเอากลับมาได้",
+      "{n}개를 지웠어요 · 위 ↩️ 복구로 되살릴 수 있어요": "ลบ {n} รายการแล้ว · กด ↩️ คืน ด้านบนได้",
+      "되살릴 게 없어요": "ไม่มีอะไรให้คืน",
+      "{n}건을 되살렸어요": "คืน {n} รายการแล้ว",
+      "📅 {d} 상품만 보여요": "📅 แสดงเฉพาะสินค้า {d}",
+      "출고 대기 중인 상품이 없어요": "ไม่มีสินค้ารอส่ง",
+      "출고지시서가 비어 있어요": "ใบสั่งส่งยังว่างอยู่",
+      "출고 완료가 없어요": "ยังไม่มีส่งแล้ว",
+      "이 날짜에는 상품이 없어요": "ไม่มีสินค้าในวันนี้",
+      "<b>이 날짜에는 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>":
+        "<b>ไม่มีสินค้าในวันนี้</b><span>ใน 📅 ตามวันที่ เลือกวันอื่นหรือ <b>ทั้งหมด</b></span>",
+      "<b>출고 대기 중인 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>":
+        "<b>ไม่มีสินค้ารอส่ง</b><span>ใส่ <b>รหัสเก็บของคารอท</b> แล้วกด <b>✅ เสร็จ</b> ในแท็บ 2 <i>📤 อัปโหลด·แชร์</i><br>แล้วจะมารวมที่นี่</span>",
+      "<b>출고지시서가 비어 있어요</b><span>출고 대기에서 <b>📋 지시서</b>를 누르면<br>날짜별 지시서로 모여요.</span>":
+        "<b>ใบสั่งส่งยังว่าง</b><span>ในรอส่ง กด <b>📋 ใบสั่ง</b><br>แล้วจะมารวมเป็นใบสั่งตามวันที่</span>",
+      "<b>출고 완료가 없어요</b><span>📋 지시서에서 패킹을 마치고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>":
+        "<b>ยังไม่มีส่งแล้ว</b><span>แพ็คเสร็จใน 📋 ใบสั่ง แล้วกด <b>✅ เสร็จ</b><br>แล้วจะมารวมที่นี่</span>"
+    },
+    en: {
+      "출고 대기": "To ship",
+      "📋 출고지시서": "📋 Pack list",
+      "출고지시서": "Pack list",
+      "✅ 출고 완료": "✅ Shipped",
+      "출고 완료": "Shipped",
+      "출고 단계": "Ship stage",
+      "📋 지시서": "📋 List",
+      "↩️ 전단계": "↩️ Back",
+      "↩️ 2번": "↩️ Tab 2",
+      "✅ 완료": "✅ Done",
+      "선택 지시서": "To list",
+      "선택 완료": "To done",
+      "지시서로": "To list",
+      "↩️ 복구": "↩️ Undo",
+      "복구": "Undo",
+      "방금 지운 상품 복구": "Undo the items just deleted",
+      "🗑️ 선택 삭제": "🗑️ Delete",
+      "☑️ 전체 선택": "☑️ Select all",
+      "출고 대기 → 📋 지시서 → ✅ 완료": "To ship → 📋 List → ✅ Done",
+      "직원은 📋 지시서를 보고 날짜별로 패킹해요": "Staff pack by date from the 📋 List",
+      "수거번호": "Pickup No.",
+      "날짜": "Date",
+      "지시서로 옮기기": "Move to list",
+      "전단계로 되돌리기": "Move back a step",
+      "출고 완료로 옮기기": "Move to shipped",
+      "📋 지시서로 옮겼어요": "📋 Moved to the list",
+      "✅ 출고 완료로 옮겼어요": "✅ Moved to shipped",
+      "↩️ 전단계로 되돌렸어요": "↩️ Moved back a step",
+      "옮길 상품을 먼저 체크해 주세요": "Tick the items to move first",
+      "삭제할 상품을 먼저 체크해 주세요": "Tick the items to delete first",
+      "{n}개 상품을 지울까요?": "Delete {n} items?",
+      "지운 뒤 위 ↩️ 복구를 누르면 되살아나요.": "You can bring them back with ↩️ Undo above.",
+      "{n}개를 지웠어요 · 위 ↩️ 복구로 되살릴 수 있어요": "Deleted {n} · bring back with ↩️ Undo above",
+      "되살릴 게 없어요": "Nothing to undo",
+      "{n}건을 되살렸어요": "Brought back {n}",
+      "📅 {d} 상품만 보여요": "📅 Showing {d} only",
+      "출고 대기 중인 상품이 없어요": "Nothing waiting to ship",
+      "출고지시서가 비어 있어요": "The pack list is empty",
+      "출고 완료가 없어요": "Nothing shipped yet",
+      "이 날짜에는 상품이 없어요": "Nothing on this date",
+      "<b>이 날짜에는 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>":
+        "<b>Nothing on this date</b><span>Pick another date or <b>All</b> in 📅 By date</span>",
+      "<b>출고 대기 중인 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>":
+        "<b>Nothing waiting to ship</b><span>Add the <b>Karrot pickup No.</b> and tap <b>✅ Done</b> in tab 2 <i>📤 Upload·Share</i><br>and it gathers here.</span>",
+      "<b>출고지시서가 비어 있어요</b><span>출고 대기에서 <b>📋 지시서</b>를 누르면<br>날짜별 지시서로 모여요.</span>":
+        "<b>The pack list is empty</b><span>Press <b>📋 List</b> in To ship<br>and it gathers by date.</span>",
+      "<b>출고 완료가 없어요</b><span>📋 지시서에서 패킹을 마치고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>":
+        "<b>Nothing shipped yet</b><span>Finish packing in 📋 List and tap <b>✅ Done</b><br>and it gathers here.</span>"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V28).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V28[lg]).forEach(function (k) { DICT[lg][k] = DICT_V28[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -3611,7 +3749,7 @@
   var LS_PIN = 'dkpw_pin_v1';
   var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb',
-    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate', 'kman', 'krestore'];
+    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate', 'kman', 'krestore', 'kst'];
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
     timer: null, pending: null, err: '', backfill: false
@@ -3654,7 +3792,7 @@
       createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
       buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
       dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0, bship: +r.bship || 0, kdate: r.kdate || '',
-      kman: +r.kman || 0, krestore: +r.krestore || 0,
+      kman: +r.kman || 0, krestore: +r.krestore || 0, kst: +r.kst || 0,
       photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
     };
   }
@@ -6339,7 +6477,7 @@
       renderBj(true);
     } else if (state.tab === 'kship') {
       $('brandTitle').innerHTML = T('🥕 당근 <em>출고</em>');
-      $('brandSub').textContent = T('수거번호 확인 · 체크해서 출고·삭제');
+      $('brandSub').textContent = T('출고 대기 → 📋 지시서 → ✅ 완료');
       renderKs(true);
     } else {
       $('brandTitle').innerHTML = T('📸 찍기 <em>분할</em>');
@@ -9324,7 +9462,7 @@
         id: newId(), no: String(x.no || '').trim(), collect: kno, name: shareNameOf(x), price: sharePriceOf(x),
         chest: shareChestOf(x) || '', len: shareLenOf(x) || '', note: shareNoteOf(x) || '', desc: shareBodyOf(x) || '',
         k: true, b: !!x.bjq, soldOn: null, pend: null, done: false, packed: false, packDate: '', bjq: x.bjq || 0,
-        kdate: kdt, krestore: 0,
+        kdate: kdt, krestore: 0, kst: 0,
         bship: 0, photoKey: '', thumb: (x.ths || [])[0] || '', packKey: '', packThumb: '', cuts: x.n || 0,
         createdAt: now, updatedAt: now, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: ''
       };
@@ -9335,6 +9473,7 @@
       it.k = true;
       if (it.done) { it.done = false; it.packed = false; }
       it.krestore = 0;                 /* v27 — 4번 탭에서 되돌렸던 상품을 다시 완료하면 목록에 다시 */
+      it.kst = 0;                      /* v28 — 다시 들어온 상품은 ①출고 대기부터 */
       if (!it.name) it.name = shareNameOf(x);
       if (!it.price) it.price = sharePriceOf(x);
       if (!it.thumb && (x.ths || [])[0]) it.thumb = x.ths[0];
@@ -9672,7 +9811,7 @@
        상태 뱃지 · 번장 송장(수령인·전화·주소·송장번호) · 🤖 내리기 · 📦 출고완료 · 🗑 삭제
      · 4번 탭(🥕 당근 출고) — 2번 탭에서 ✅ 완료한 상품. 수거번호 확인 · 체크해서 출고·삭제 */
   var BJF = { filter: 'all', pick: {} };
-  var KSF = { filter: 'wait', pick: {}, day: '' };   /* v27 — day: 'YYYY-MM-DD' 하루만 보기 */
+  var KSF = { step: 0, pick: {}, day: '', trash: [] };   /* v28 — step 0 대기 · 1 지시서 · 2 완료 / trash 방금 지운 것 */
 
   /* 수거 날짜 — 작게 '12/17'로. 1217 · 12-17 · 12.17 · 12월17일 로 쳐도 '12/17'로 맞춘다 */
   function kdtNorm(v) {
@@ -9994,9 +10133,9 @@
     bjPaintSel();
   }
 
-  /* ── 🥕 당근 출고 ── */
+  /* ── 🥕 당근 출고 (v28 시안 · 3단계: 출고 대기 → 📋 출고지시서 → ✅ 출고 완료) ── */
   /* 당근 거래(수거번호가 있는 = 당근에서 팔린) 상품만. 번장 상품은 3번 탭에만.
-     v27 — ＋ 수동 등록한 상품(kman)은 수거번호가 없어도 남고, ↩️ 2번으로 되돌린 상품(krestore)은 빠진다. */
+     ＋ 수동 등록한 상품(kman)은 수거번호가 없어도 남고, ↩️ 2번으로 되돌린 상품(krestore)은 빠진다. */
   function ksAll() {
     return items.filter(function (x) {
       if (x.done || x.krestore) return false;
@@ -10004,12 +10143,27 @@
       return !!x.k && !!String(x.collect || '').trim();
     });
   }
+  /* 단계 — 0 출고 대기 · 1 📋 출고지시서 · 2 ✅ 출고 완료 (예전 자료는 packed 로 읽는다) */
+  function ksStage(it) {
+    var s = it.kst;
+    if (s === undefined || s === null || s === '') return it.packed ? 2 : 0;
+    s = +s || 0;
+    return s >= 2 ? 2 : (s === 1 ? 1 : 0);
+  }
+  function ksSetStage(it, n) {
+    it.kst = n;
+    it.packed = (n === 2);                 /* 예전 코드·다른 탭이 보는 값도 맞춰 둔다 */
+    if (n === 2) { if (!it.packDate) it.packDate = todayISO(); }
+    else it.packDate = '';
+    it.updatedAt = Date.now();
+  }
+  function ksCount(n) {
+    var c = 0;
+    ksAll().forEach(function (x) { if (ksStage(x) === n) c++; });
+    return c;
+  }
   function ksRows() {
-    var arr = ksAll().filter(function (x) {
-      if (KSF.filter === 'wait') return !x.packed;
-      if (KSF.filter === 'done') return !!x.packed;
-      return true;
-    });
+    var arr = ksAll().filter(function (x) { return ksStage(x) === KSF.step; });
     /* 📅 날짜별 — 고른 날짜의 출고만 */
     if (KSF.day) arr = arr.filter(function (x) { return ksDayOf(x) === KSF.day; });
     return arr.sort(function (a, b) {
@@ -10026,7 +10180,7 @@
     });
   }
   function ksPicked() {
-    return ksAll().filter(function (x) { return !!KSF.pick[x.id]; });
+    return ksAll().filter(function (x) { return !!KSF.pick[x.id] && ksStage(x) === KSF.step; });
   }
   function ksPickToggle(id) {
     if (KSF.pick[id]) delete KSF.pick[id];
@@ -10039,6 +10193,14 @@
       if (ck) { ck.classList.toggle('on', on); ck.textContent = on ? '✓' : ''; ck.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     }
     ksPaintSel();
+  }
+  function ksPaintUndo() {
+    var b = $('ksUndo');
+    if (!b) return;
+    var n = (KSF.trash || []).length;
+    b.disabled = !n;
+    b.setAttribute('aria-disabled', n ? 'false' : 'true');
+    if ($('ksUndoN')) { $('ksUndoN').hidden = !n; $('ksUndoN').textContent = String(n); }
   }
   function ksPaintSel() {
     var n = Object.keys(KSF.pick).length;
@@ -10053,15 +10215,20 @@
     }
     var sn = $('ksSelN');
     if (sn) { sn.hidden = !n; sn.textContent = String(n); }
-    var sh = $('ksShipN');
-    if (sh) {
-      var waitPick = ksPicked().filter(function (x) { return !x.packed; }).length;
-      sh.hidden = !waitPick;
-      sh.textContent = String(waitPick);
+    /* 가운데 버튼 — 지금 단계에서 누르면 가는 곳 */
+    var mv = $('ksMove');
+    if (mv) {
+      var mlb = $('ksMoveLb'), mi = mv.querySelector('.kb-i');
+      if (KSF.step === 0) { if (mlb) mlb.textContent = T('선택 지시서'); if (mi) mi.textContent = '📋'; }
+      else if (KSF.step === 1) { if (mlb) mlb.textContent = T('선택 완료'); if (mi) mi.textContent = '✅'; }
+      else { if (mlb) mlb.textContent = T('지시서로'); if (mi) mi.textContent = '↩️'; }
+      mv.classList.toggle('ord', KSF.step === 0);
+      mv.classList.toggle('ok', KSF.step === 1);
+      mv.classList.toggle('sel', KSF.step === 2);
+      var mn = $('ksMoveN');
+      if (mn) { mn.hidden = !n; mn.textContent = String(n); }
     }
-    var d = $('ksDelSel');
-    if (d) d.disabled = false;
-    if ($('ksShipSel')) $('ksShipSel').disabled = false;
+    ksPaintUndo();
   }
   function ksSelAllToggle() {
     var rows = ksRows();
@@ -10071,53 +10238,76 @@
     ksSig = '';
     renderKs(true);
   }
-  function ksShipSet(list, on) {
-    var now = Date.now();
-    (list || []).forEach(function (it) {
-      if (!it) return;
-      if (on && !it.kman && !String(it.collect || '').trim()) { toast(T('{no} 수거번호를 먼저 적어 주세요', { no: noLabel(it.no) || '' })); return; }
-      it.packed = !!on;
-      it.packDate = on ? todayISO() : '';
-      it.updatedAt = now;
-    });
+  /* 단계 이동 — ① 대기 → 📋 지시서 → ✅ 완료 (전단계는 반대로) */
+  function ksMove(list, n) {
+    list = (list || []).filter(Boolean);
+    if (!list.length) { toast(T('옮길 상품을 먼저 체크해 주세요')); return; }
+    var down = false;
+    list.forEach(function (it) { if (ksStage(it) > n) down = true; });
+    list.forEach(function (it) { ksSetStage(it, n); delete KSF.pick[it.id]; });
     saveItems();
     KSF.pick = {};
-    ksSig = '';
-    renderKs(true);
-    bjSig = '';
-    renderBj();
-    toast(on ? T('🥕 {n}건 출고 완료로 옮겼어요', { n: (list || []).length }) : T('출고 대기로 되돌렸어요'));
+    ksSig = ''; renderKs(true);
+    bjSig = ''; renderBj();
+    var msg = down ? T('↩️ 전단계로 되돌렸어요')
+            : (n === 1 ? T('📋 지시서로 옮겼어요') : T('✅ 출고 완료로 옮겼어요'));
+    toast(msg + ' · ' + T('{n}건', { n: list.length }));
   }
-  function ksShipSel() {
-    var list = ksPicked().filter(function (x) { return !x.packed; });
-    if (!list.length) { toast(T('출고할 상품을 먼저 체크해 주세요')); return; }
-    ksShipSet(list, true);
+  function ksMoveSel() {
+    if (KSF.step === 2) { ksMove(ksPicked(), 1); return; }
+    ksMove(ksPicked(), KSF.step + 1);
   }
   function ksDelete(list) {
     list = (list || []).filter(Boolean);
     if (!list.length) { toast(T('삭제할 상품을 먼저 체크해 주세요')); return; }
     var nos = list.map(function (x) { return noLabel(x.no) || '-'; }).slice(0, 5).join(', ') + (list.length > 5 ? ' …' : '');
-    if (!window.confirm(T('{n}개 상품을 지울까요?', { n: list.length }) + '\n' + nos + '\n' + T('되돌릴 수 없어요.'))) return;
+    if (!window.confirm(T('{n}개 상품을 지울까요?', { n: list.length }) + '\n' + nos + '\n' + T('지운 뒤 위 ↩️ 복구를 누르면 되살아나요.'))) return;
     var ids = {};
     list.forEach(function (it) {
       ids[it.id] = 1;
-      if (it.photoKey) idbDel(it.photoKey);
-      if (it.packKey) idbDel(it.packKey);
       delete KSF.pick[it.id];
+      KSF.trash.push({ it: it, at: Date.now(), stage: ksStage(it) });   /* ↩️ 복구용 */
     });
     items = items.filter(function (x) { return !ids[x.id]; });
+    /* 사진은 바로 지우지 않는다 — 복구하면 사진까지 그대로. 20건 넘게 쌓이면 오래된 것만 정리 */
+    while (KSF.trash.length > 20) {
+      var old = KSF.trash.shift();
+      if (old && old.it) {
+        if (old.it.photoKey) idbDel(old.it.photoKey);
+        if (old.it.packKey) idbDel(old.it.packKey);
+      }
+    }
     saveItems();
-    ksSig = '';
-    renderKs(true);
-    bjSig = '';
-    renderBj();
-    toast(T('{n}개를 지웠어요', { n: list.length }));
+    ksSig = ''; renderKs(true);
+    bjSig = ''; renderBj();
+    render();
+    toast(T('{n}개를 지웠어요 · 위 ↩️ 복구로 되살릴 수 있어요', { n: list.length }));
   }
   function ksDeleteSel() {
     ksDelete(ksPicked());
   }
+  /* ↩️ 복구 — 방금 지운 상품을 그 자리(같은 단계)로 되살린다 */
+  function ksUndo() {
+    if (!KSF.trash.length) { toast(T('되살릴 게 없어요')); return; }
+    var st = KSF.trash[0].stage, n = 0;
+    KSF.trash.forEach(function (t) {
+      if (!t || !t.it) return;
+      var dup = false;
+      for (var i = 0; i < items.length; i++) { if (items[i].id === t.it.id) { dup = true; break; } }
+      if (dup) return;
+      items.push(t.it); n++;
+    });
+    KSF.trash = [];
+    KSF.pick = {};
+    if (st !== undefined && st !== KSF.step) { KSF.step = st; KSF.day = ''; if ($('ksDay')) $('ksDay').value = ''; }
+    saveItems();
+    ksSig = ''; renderKs(true);
+    bjSig = ''; renderBj();
+    render();
+    toast(n ? T('{n}건을 되살렸어요', { n: n }) : T('되살릴 게 없어요'));
+  }
 
-  /* ── v27 시안 · ↩️ 2번 — 잘못 넘어온 상품을 2번 탭(업로드·공유) 대기로 되돌린다 ── */
+  /* ── ↩️ 2번 — 잘못 넘어온 상품을 2번 탭(업로드·공유) 대기로 되돌린다 ── */
   function shareRowByNo(no) {
     var s = String(no || '').trim();
     if (!s) return null;
@@ -10132,8 +10322,9 @@
     if (share.mode !== 'live' || !sync.fs) { toast(T('공용 저장소에 연결된 뒤에 할 수 있어요')); return; }
     var now = Date.now(), rows = [], packedOff = 0;
     list.forEach(function (it) {
-      if (it.packed) packedOff++;
+      if (ksStage(it) === 2) packedOff++;
       it.krestore = now;              /* 4번 탭 목록에서 빠지고 */
+      it.kst = 0;
       it.packed = false;              /* 출고 표시도 같이 푼다 */
       it.packDate = '';
       it.updatedAt = now;
@@ -10146,7 +10337,6 @@
     ksSig = ''; renderKs(true);
     bjSig = ''; renderBj();
     render();
-    /* 2번 탭 카드 — 완료만 풀고 수거번호·날짜는 그대로 남겨 다시 고칠 수 있게 */
     var jobs = rows.filter(function (x) { return x.done; }).map(function (x) {
       return shareEditSave(x, { done: false, doneAt: 0 });
     });
@@ -10164,9 +10354,9 @@
     });
   }
 
-  /* ── v27 시안 · ＋ 수동 등록 — 예전 품번·수거번호가 없어도(사진 없이도) 4번 탭에 바로 넣는다 ── */
+  /* ── ＋ 수동 등록 — 예전 품번·수거번호가 없어도(사진 없이도) 4번 탭에 바로 넣는다 ── */
   var ksManPhoto = { key: '', thumb: '' };
-  /* 접힌 칩 두 개 중 하나만 펼친다 — '' 이면 둘 다 접힘 */
+  /* 접힌 칩 중 하나만 펼친다 — '' 이면 둘 다 접힘 */
   function ksPanel(which) {
     var man = $('ksManForm'), day = $('ksDayBar');
     var onMan = which === 'man', onDay = which === 'day';
@@ -10191,7 +10381,7 @@
     ksPaintDay();
     ksSig = '';
     renderKs(true);
-    if (KSF.day) toast(T('📅 {d} 출고만 보여요', { d: mdLabel(KSF.day) }));
+    if (KSF.day) toast(T('📅 {d} 상품만 보여요', { d: mdLabel(KSF.day) }));
   }
   function ksManPaintPhoto() {
     var b = $('ksManPhoto');
@@ -10236,14 +10426,14 @@
     var now = Date.now();
     var it = {
       id: newId(), no: no, collect: collect, name: name, price: 0, chest: '', len: '', note: '', desc: '',
-      k: true, kman: 1, krestore: 0, b: false, soldOn: null, pend: null, done: false,
+      k: true, kman: 1, krestore: 0, kst: 0, b: false, soldOn: null, pend: null, done: false,
       packed: false, packDate: '', kdate: kdt, bjq: 0, bship: 0, cuts: 0,
       createdAt: now, updatedAt: now, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: '',
       photoKey: ksManPhoto.key || '', packKey: '', thumb: ksManPhoto.thumb || '', packThumb: ''
     };
     items.push(it);
     saveItems();
-    KSF.filter = 'wait';                 /* 방금 넣은 게 바로 보이게 */
+    KSF.step = 0;                        /* 방금 넣은 게 바로 보이게 */
     ksSig = ''; renderKs(true);
     render();
     toast(no ? T('{no} 수동 등록 · 출고 대기에 넣었어요', { no: noLabel(no) })
@@ -10257,8 +10447,10 @@
       if (document.activeElement !== inp) { ksSig = ''; renderKs(); }
     }, 130);
   }
+  /* 카드 — 사진 · 상품번호 · 상품명 · 당근 수거번호 · 날짜 만 (가단·총장·가격 없음) */
   function ksCard(it) {
-    var el = h('article', 'kscard' + (it.packed ? ' ship' : '') + (KSF.pick[it.id] ? ' picked' : ''));
+    var st = ksStage(it);
+    var el = h('article', 'kscard s' + st + (KSF.pick[it.id] ? ' picked' : ''));
     el.dataset.id = it.id;
 
     var top = h('div', 'ks-top');
@@ -10287,24 +10479,18 @@
 
     var info = h('div', 'ks-info');
     var l1 = h('div', 'ks-l1');
-    l1.appendChild(h('b', 'no', noLabel(it.no) || '-'));
-    l1.appendChild(h('b', 'pr', it.price ? fmtPrice(it.price) : T('가격 없음')));
+    l1.appendChild(h('b', 'no', noLabel(it.no) || T('품번 없음')));
     info.appendChild(l1);
     info.appendChild(h('div', 'ks-nm', it.name || T('상품명 없음')));
-    var mm = [numOk(it.chest) ? T('가단') + ' ' + fmtCm(it.chest) : '', numOk(it.len) ? T('총장') + ' ' + fmtCm(it.len) : '']
-      .filter(Boolean).join(' · ');
-    info.appendChild(h('div', 'ks-meas', (mm ? mm + ' · ' : '') + (it.packed ? '✅ ' + T('출고 완료') : '⏳ ' + T('출고 대기'))));
-    top.appendChild(info);
-    el.appendChild(top);
 
-    var bot = h('div', 'ks-bot');
+    var meta = h('div', 'ks-meta');
     var kn = document.createElement('input');
     kn.className = 'ks-kno';
     kn.type = 'text';
     kn.autocomplete = 'off';
     kn.setAttribute('data-k', 'collect');
     kn.setAttribute('aria-label', T('당근 수거번호') + ' ' + (it.no || ''));
-    kn.placeholder = T('당근 수거번호 입력');
+    kn.placeholder = T('수거번호');
     kn.value = it.collect || '';
     kn.addEventListener('change', function () {
       it.collect = this.value.trim();
@@ -10329,23 +10515,41 @@
       it.updatedAt = Date.now();
       ksSoon(dt);
     });
-    bot.append(kn, dt);
-    el.appendChild(bot);
+    meta.append(kn, dt);
+    info.appendChild(meta);
+    top.appendChild(info);
+    el.appendChild(top);
 
-    /* 버튼 줄 — [↩️ 2번] [📦 출고] [🗑]  (수동 등록한 상품은 2번 탭 카드가 없어 ↩️ 를 안 보여 준다) */
-    var acts = h('div', 'ks-acts' + (it.kman ? ' one' : ''));
-    if (!it.kman) {
-      var back = h('button', 'ks-back', T('↩️ 2번'));
-      back.type = 'button';
-      back.setAttribute('aria-label', T('2번 탭으로 되돌리기') + ' ' + (it.no || ''));
-      back.addEventListener('click', function () { ksRestore([it]); });
-      acts.appendChild(back);
+    /* 버튼 줄 — ① [↩️ 2번][📋 지시서][🗑] ② [↩️ 전단계][✅ 완료][🗑] ③ [↩️ 전단계][🗑] */
+    var acts = h('div', 'ks-acts' + ((st === 2 || (st === 0 && it.kman)) ? ' two' : ''));
+    if (st === 0) {
+      if (!it.kman) {                       /* 수동 등록은 2번 탭 카드가 없어 ↩️ 2번을 안 보여 준다 */
+        var back = h('button', 'b prev', T('↩️ 2번'));
+        back.type = 'button';
+        back.setAttribute('aria-label', T('2번 탭으로 되돌리기') + ' ' + (it.no || ''));
+        back.addEventListener('click', function () { ksRestore([it]); });
+        acts.appendChild(back);
+      }
+      var toOrder = h('button', 'b next', T('📋 지시서'));
+      toOrder.type = 'button';
+      toOrder.setAttribute('aria-label', T('지시서로 옮기기') + ' ' + (it.no || ''));
+      toOrder.addEventListener('click', function () { ksMove([it], 1); });
+      acts.appendChild(toOrder);
+    } else {
+      var prev = h('button', 'b prev', T('↩️ 전단계'));
+      prev.type = 'button';
+      prev.setAttribute('aria-label', T('전단계로 되돌리기') + ' ' + (it.no || ''));
+      prev.addEventListener('click', function () { ksMove([it], st - 1); });
+      acts.appendChild(prev);
+      if (st === 1) {
+        var fin = h('button', 'b next done', T('✅ 완료'));
+        fin.type = 'button';
+        fin.setAttribute('aria-label', T('출고 완료로 옮기기') + ' ' + (it.no || ''));
+        fin.addEventListener('click', function () { ksMove([it], 2); });
+        acts.appendChild(fin);
+      }
     }
-    var ship = h('button', 'ks-ship' + (it.packed ? ' on' : ''), it.packed ? T('✅ 출고됨') : T('📦 출고'));
-    ship.type = 'button';
-    ship.addEventListener('click', function () { ksShipSet([it], !it.packed); });
-    acts.appendChild(ship);
-    var del = h('button', 'ks-del', '🗑');
+    var del = h('button', 'del', '🗑');
     del.type = 'button';
     del.setAttribute('aria-label', T('삭제'));
     del.addEventListener('click', function () { ksDelete([it]); });
@@ -10356,25 +10560,23 @@
   function renderKs(force) {
     var box = $('ksList');
     if (!box) return;
-    Array.prototype.forEach.call(document.querySelectorAll('#ksFilter [data-kf]'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-kf') === KSF.filter);
+    Array.prototype.forEach.call(document.querySelectorAll('#ksStep [data-ks]'), function (b) {
+      var on = +b.getAttribute('data-ks') === KSF.step;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    var total = ksAll();
-    var all = KSF.day ? total.filter(function (x) { return ksDayOf(x) === KSF.day; }) : total;
-    var waitN = all.filter(function (x) { return !x.packed; }).length;
-    var doneN = all.length - waitN;
-    if ($('ksNWait')) $('ksNWait').textContent = String(waitN);
-    if ($('ksNDone')) $('ksNDone').textContent = String(doneN);
-    if ($('ksNAll')) $('ksNAll').textContent = String(all.length);
-    var gwait = total.filter(function (x) { return !x.packed; }).length;
+    var n0 = ksCount(0), n1 = ksCount(1), n2 = ksCount(2);
+    if ($('ksN0')) $('ksN0').textContent = String(n0);
+    if ($('ksN1')) $('ksN1').textContent = String(n1);
+    if ($('ksN2')) $('ksN2').textContent = String(n2);
     var bb = $('badgeKS');
-    if (bb) { bb.hidden = !gwait; bb.textContent = String(gwait); }
+    if (bb) { bb.hidden = !n0; bb.textContent = String(n0); }
     ksPaintDay();
 
     var rows = ksRows();
-    var sig = JSON.stringify([curLang, KSF.filter, KSF.day, Object.keys(KSF.pick).sort(), rows.map(function (x) {
-      return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', x.kdate || '', x.packDate || '', (x.thumb || '').length,
-        x.packed ? 1 : 0, x.kman ? 1 : 0, x.updatedAt || 0].join('\u0001');
+    var sig = JSON.stringify([curLang, KSF.step, KSF.day, Object.keys(KSF.pick).sort(), rows.map(function (x) {
+      return [x.id, x.no, x.name, x.collect || '', x.kdate || '', x.packDate || '', (x.thumb || '').length,
+        ksStage(x), x.kman ? 1 : 0, x.updatedAt || 0].join('\u0001');
     })]);
     if (!force && sig === ksSig) { ksPaintSel(); return; }
     ksSig = sig;
@@ -10385,17 +10587,18 @@
     if (!rows.length) {
       var emp = h('div', 'empty');
       emp.innerHTML = KSF.day
-        ? T('<b>이 날짜에 출고할 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>')
-        : (all.length
-          ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
-          : T('<b>출고할 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>'));
+        ? T('<b>이 날짜에는 상품이 없어요</b><span>📅 날짜별에서 다른 날짜나 <b>전체</b>를 골라 보세요.</span>')
+        : (KSF.step === 0
+          ? T('<b>출고 대기 중인 상품이 없어요</b><span>2번 <i>📤 업로드·공유</i>에서 <b>당근 수거번호</b>를 적고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>')
+          : (KSF.step === 1
+            ? T('<b>출고지시서가 비어 있어요</b><span>출고 대기에서 <b>📋 지시서</b>를 누르면<br>날짜별 지시서로 모여요.</span>')
+            : T('<b>출고 완료가 없어요</b><span>📋 지시서에서 패킹을 마치고 <b>✅ 완료</b>를 누르면<br>여기로 모여요.</span>')));
       box.appendChild(emp);
       ksPaintSel();
       return;
     }
     var lastDay = null;
     rows.forEach(function (x) {
-      /* 하루만 보기가 아닐 때 — 날짜 묶음 머리 (📅 12/16 · 2건) */
       if (!KSF.day) {
         var d = ksDayOf(x);
         if (d !== lastDay) {
@@ -10403,7 +10606,7 @@
           var gh = h('div', 'ksg');
           gh.appendChild(document.createTextNode('📅 '));
           gh.appendChild(h('b', null, d ? mdLabel(d) : T('날짜 없음')));
-          gh.appendChild(document.createTextNode(' · ' + T('{n}건', { n: n })));
+          gh.appendChild(h('i', 'kn', T('{n}건', { n: n })));
           box.appendChild(gh);
           lastDay = d;
         }
@@ -10416,7 +10619,6 @@
     }
     ksPaintSel();
   }
-
   /* ── 3·4번 탭 버튼 연결 ── */
   (function bindV26() {
     Array.prototype.forEach.call(document.querySelectorAll('#bjFilter [data-bf]'), function (b) {
@@ -10427,9 +10629,9 @@
         renderBj(true);
       });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('#ksFilter [data-kf]'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#ksStep [data-ks]'), function (b) {
       b.addEventListener('click', function () {
-        KSF.filter = b.getAttribute('data-kf');
+        KSF.step = +b.getAttribute('data-ks') || 0;
         KSF.pick = {};
         ksSig = '';
         renderKs(true);
@@ -10444,9 +10646,10 @@
     });
     if ($('bjCjExcel')) $('bjCjExcel').addEventListener('click', bjCjExcel);
     if ($('ksSelAll')) $('ksSelAll').addEventListener('click', ksSelAllToggle);
-    if ($('ksShipSel')) $('ksShipSel').addEventListener('click', ksShipSel);
+    if ($('ksMove')) $('ksMove').addEventListener('click', ksMoveSel);
     if ($('ksDelSel')) $('ksDelSel').addEventListener('click', ksDeleteSel);
-    /* v27 — ＋ 수동 등록 · 📅 날짜별 (칩 하나만 펼쳐짐) */
+    if ($('ksUndo')) $('ksUndo').addEventListener('click', ksUndo);
+    /* v28 — ＋ 수동 등록 · 📅 날짜별 (칩 하나만 펼쳐짐) */
     if ($('ksManBtn')) $('ksManBtn').addEventListener('click', function () {
       ksPanel((($('ksManForm') || {}).hidden) ? 'man' : '');
     });
