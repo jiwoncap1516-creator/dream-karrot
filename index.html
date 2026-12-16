@@ -1073,8 +1073,8 @@
   .daybtn:active{opacity:.88}
 
   /* ══════════ v21 · 3면 출고 중심 (수거번호·날짜·캡처) ══════════ */
-  /* 상단 관리 바 — 모두 선택 · 번장 피클 내리기 · DB 삭제 */
-  .kbar{display:grid;grid-template-columns:1fr 1.42fr .92fr;gap:6px;min-width:0}
+  /* 상단 관리 바 (2×2) — 1줄: 🤖 번장 피클 업로드 · 🤖 번장 피클 내리기 / 2줄: ☑️ 모두 선택 · 🗑 DB 삭제 */
+  .kbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
   .kbar-b{
     display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
     border:1.5px solid var(--line);background:var(--card);border-radius:11px;
@@ -1086,10 +1086,16 @@
   .kbar-b:active{opacity:.85}
   .kbar-b.sel.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .kbar-b.pk{background:rgba(202,138,4,.10);border-color:var(--bunjang);color:var(--bunjang)}
+  .kbar-b.pk.up{background:var(--bunjang);border-color:var(--bunjang);color:#fff}
+  .kbar-b.pk.up .kb-n{background:#fff;color:var(--bunjang)}
   .kbar-b.del{background:var(--red-soft);border-color:rgba(185,28,28,.30);color:var(--red)}
   .kbar-b .kb-n{
     flex:none;font-style:normal;min-width:15px;line-height:15px;padding:0 4px;border-radius:999px;
     background:var(--bunjang);color:#fff;font-size:9.5px;font-weight:900;text-align:center;
+  }
+  @media (prefers-color-scheme: dark){
+    .kbar-b.pk.up{color:#1c1300}
+    .kbar-b.pk.up .kb-n{background:rgba(0,0,0,.22);color:#fde68a}
   }
   /* 320px처럼 좁은 폰 — '번장'을 접어 '🤖 피클 내리기'로 */
   @media (max-width:359px){
@@ -1158,6 +1164,10 @@
   }
   .k-go.on{background:var(--green-soft);color:var(--green)}
   .k-go:active{opacity:.85}
+  /* 카드 — 🤖 번장 피클 업로드 (이 상품 하나만 바로 요청) */
+  .kc-pick{margin-top:7px}
+  .kc-pick .pickle{display:block;width:100%;padding:9px 8px;font-size:12px;border-radius:10px}
+  .kpill.upw{background:rgba(202,138,4,.14);color:var(--bunjang)}
   /* 번장 송장 — 접힘 */
   .kc-fold{display:flex;align-items:center;gap:5px;margin-top:7px;min-width:0}
   .kf-btn{
@@ -1241,13 +1251,16 @@
     </select>
   </div>
 
-  <!-- 상단 관리 바 — ☑️ 모두 선택 · 🤖 번장 피클 내리기 · 🗑 DB 삭제 -->
+  <!-- 상단 관리 바 (2×2) — 1줄: 🤖 번장 피클 업로드 · 🤖 번장 피클 내리기 / 2줄: ☑️ 모두 선택 · 🗑 DB 삭제 -->
   <div class="kbar">
-    <button type="button" class="kbar-b sel" id="btnSel" aria-pressed="false">
-      <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t" id="btnSelLb">모두 선택</span>
+    <button type="button" class="kbar-b pk up" id="btnPickleUpK">
+      <span class="kb-i" aria-hidden="true">🤖</span><span class="kb-t"><span class="kb-bj">번장 </span>피클 업로드</span><i class="kb-n" id="pbUpN" hidden>0</i>
     </button>
     <button type="button" class="kbar-b pk" id="btnPickleSale">
       <span class="kb-i" aria-hidden="true">🤖</span><span class="kb-t"><span class="kb-bj">번장 </span>피클 내리기</span><i class="kb-n" id="pbSaleN" hidden>0</i>
+    </button>
+    <button type="button" class="kbar-b sel" id="btnSel" aria-pressed="false">
+      <span class="kb-i" aria-hidden="true">☑️</span><span class="kb-t" id="btnSelLb">모두 선택</span>
     </button>
     <button type="button" class="kbar-b del" id="btnDbDel">
       <span class="kb-i" aria-hidden="true">🗑</span><span class="kb-t">DB 삭제</span><i class="kb-n" id="dbSelN" hidden>0</i>
@@ -3080,7 +3093,7 @@
   var LS_PIN = 'dkpw_pin_v1';
   var SYNC_FIELDS = ['no', 'collect', 'name', 'price', 'chest', 'len', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb',
-    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo'];
+    'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq'];
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
     timer: null, pending: null, err: '', backfill: false
@@ -3122,7 +3135,7 @@
       packed: !!r.packed, packDate: r.packDate || '', cuts: r.cuts || 0,
       createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
       buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
-      dmemo: r.dmemo || '', invNo: r.invNo || '',
+      dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0,
       photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: r.packThumb || ''
     };
   }
@@ -3784,6 +3797,8 @@
       nm.appendChild(h('span', 'kpill done', T('거래완료')));
     } else if (it.packed) {
       nm.appendChild(h('span', 'kpill packed', T('포장완료')));
+    } else if (it.bjq) {
+      nm.appendChild(h('span', 'kpill upw', T('🤖 번장 업로드 대기')));
     }
     right.appendChild(nm);
 
@@ -3831,6 +3846,14 @@
     right.append(r1, r2);
     top.append(thumb, right);
     el.appendChild(top);
+
+    /* 🤖 번장 피클 업로드 — 이 상품 하나만 바로 요청 (고른 상품 일괄은 위 관리 바) */
+    var pickRow = h('div', 'kc-pick');
+    var pkUp = h('button', 'pickle', T('🤖 번장 피클 업로드'));
+    pkUp.type = 'button';
+    pkUp.addEventListener('click', function () { karrotPickleUpload([it], true); });
+    pickRow.appendChild(pkUp);
+    el.appendChild(pickRow);
 
     /* ── 접힘 — 🚚 번장 송장 (송장번호 · 송장 사진 · 주소 · 포장 사진 · 당근/번장) ── */
     var fold = h('div', 'kc-fold');
@@ -4113,6 +4136,38 @@
     setTimeout(function () { toast(T('피클에 붙여넣으면 번장에서 내려줘요')); }, 2200);
   }
 
+  /* ── 🤖 번장 피클 업로드 (3번 탭) — 고른 상품(또는 한 상품)을 '번장 업로드 대기'로 저장하고
+     피클에 붙여넣을 업로드 요청 문구를 복사한다 ── */
+  function karrotPickleTargets() {
+    return items.filter(function (x) { return !!selPick[x.id] && !x.done; });
+  }
+  function karrotPickleText(list) {
+    var lines = ['번개장터에 아래 상품을 올려줘:'];
+    list.forEach(function (x) {
+      var nm = String(x.name || '').trim();
+      var pr = x.price ? parseInt(x.price, 10).toLocaleString('en-US') + '원' : '';
+      var m = [];
+      if (numOk(x.chest)) m.push('가단 ' + fmtCm(x.chest));
+      if (numOk(x.len)) m.push('총장 ' + fmtCm(x.len));
+      lines.push('- No-' + (String(x.no || '').trim() || '-') + (nm ? ' ' + nm : '') +
+        (m.length ? ' (' + m.join(' · ') + ')' : '') + (pr ? ' · ' + pr : ''));
+    });
+    lines.push('사진은 공유함(업로드·공유 탭)의 분할컷을 그대로 쓰고, 올린 뒤 알려줘.');
+    return lines.join('\n');
+  }
+  function karrotPickleUpload(list, one) {
+    list = (list || []).filter(function (x) { return x && x.id; });
+    if (!list.length) { toast(T('체크한 상품이 없어요 · 상품을 체크해 주세요')); return; }
+    var now = Date.now();
+    list.forEach(function (x) { x.bjq = now; x.updatedAt = now; });
+    saveItems();
+    render();
+    copyText(karrotPickleText(list), one
+      ? T('{no} 번장 피클 업로드 요청 문구를 복사했어요', { no: noLabel(list[0].no) || '' })
+      : T('{n}개 번장 피클 업로드 요청 문구를 복사했어요', { n: list.length }));
+    setTimeout(function () { toast(T('🤖 번장 업로드 대기로 표시했어요 · 피클에 붙여넣어 주세요')); }, 2200);
+  }
+
   function removeItem(it) {
     if (!confirm(T('{no} 을(를) 지울까요?', { no: noLabel(it.no) + (it.name ? ' ' + it.name : '') }))) return;
     if (it.photoKey) idbDel(it.photoKey);
@@ -4211,7 +4266,7 @@
       var it = items[i];
       parts.push([it.id, it.no, it.collect, it.name, it.price, it.note, it.desc, it.k ? 1 : 0, it.b ? 1 : 0,
         it.pend || '', it.done ? 1 : 0, it.soldOn || '', it.packed ? 1 : 0, it.packDate || '',
-        it.createdAt || 0, it.updatedAt || 0,
+        it.createdAt || 0, it.updatedAt || 0, it.bjq ? 1 : 0,
         (it.thumb || '').length, (it.packThumb || '').length].join('\u0001'));
     }
     return parts.join('\u0002');
@@ -4232,6 +4287,13 @@
     /* DB 삭제 — 고른 게 있을 때만 숫자를 보여 준다 */
     var dn = $('dbSelN');
     if (dn) { dn.hidden = !n; dn.textContent = String(n); }
+    /* 🤖 번장 피클 업로드 — 고른 게 있을 때만 숫자 (거래완료는 빼고) */
+    var un = $('pbUpN');
+    if (un) {
+      var ucnt = n ? selRows().filter(function (x) { return !x.done; }).length : 0;
+      un.hidden = !ucnt;
+      un.textContent = String(ucnt);
+    }
     /* 🤖 번장 피클 내리기 — 고른 게 있으면 고른 것, 없으면 내리기 대기 전부 */
     var pn = $('pbSaleN');
     if (pn) {
@@ -5574,7 +5636,7 @@
         items.push({
           id: savedNew, no: fields.no, collect: fields.collect, name: fields.name,
           price: fields.price, chest: fields.chest, len: fields.len, note: fields.note, desc: fields.desc,
-          k: chK, b: chB, soldOn: null, pend: null, done: false,
+          k: chK, b: chB, soldOn: null, pend: null, done: false, bjq: 0,
           packed: false, packDate: '', photoKey: photoKey || '', thumb: thumb || '', packKey: '', packThumb: '',
           cuts: cuts.length, createdAt: Date.now(), updatedAt: Date.now()
         });
@@ -9066,6 +9128,14 @@
     $('btnCjExcel').addEventListener('click', makeCjInvoice);
     $('btnInvExcel').addEventListener('click', makeInvExcel);
     if ($('btnPickleSale')) $('btnPickleSale').addEventListener('click', function () { pickleSale(pickleSaleTargets(), false); });
+    if ($('btnPickleUpK')) $('btnPickleUpK').addEventListener('click', function () {
+      var list = karrotPickleTargets();
+      if (!list.length) {
+        toast(T(Object.keys(selPick).length ? '번장에 올릴 상품을 골라 주세요' : '체크한 상품이 없어요 · 상품을 체크해 주세요'));
+        return;
+      }
+      karrotPickleUpload(list, false);
+    });
 
     /* 더보기 */
     $('btnMore').addEventListener('click', function () { usageInfo(); paintAIKey(); openSheet('moreSheet'); });
