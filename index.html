@@ -919,7 +919,7 @@
   .splitmini:active{background:var(--accent-soft)}
   .splitmini:disabled{opacity:.5}
 
-  /* v22 — 1면 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 이동 (기본 OFF = 수동) */
+  /* v23 — 1면 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 저장·이동 (기본 ON = 끌 때만 1면에 머묾) */
   .automove{
     display:flex;align-items:center;justify-content:center;gap:6px;
     margin:16px 0 6px;padding:0 2px;
@@ -1478,10 +1478,10 @@
     <textarea class="post" id="stPost" spellcheck="false" placeholder="사진을 올리고 분할하면 판매글이 여기 만들어져요"></textarea>
   </section>
 
-  <!-- v22 — 1번 탭 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 이동 (기본 OFF = 수동) -->
+  <!-- v23 — 1번 탭 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 저장·이동 (기본 ON = 수동으로 끌 때만 1면에 머묾) -->
   <div class="automove">
     <span class="am-lb">AI 분석 후 자동 이동</span>
-    <button type="button" class="am-sw" id="stAutoMove" data-on="0" aria-pressed="false">OFF</button>
+    <button type="button" class="am-sw" id="stAutoMove" data-on="1" aria-pressed="true">ON</button>
   </div>
 </main>
 
@@ -2841,7 +2841,7 @@
       Object.keys(DICT_V20[lg]).forEach(function (k) { DICT[lg][k] = DICT_V20[lg][k]; });
     });
   })();
-  /* v22 — 1면 맨 아래 아주 작은 'AI 분석 후 자동 이동' 스위치 (기본 OFF = 1면에 머물러 확인) */
+  /* v23 — 1면 맨 아래 아주 작은 'AI 분석 후 자동 이동' 스위치 (기본 ON = 누르면 저장·2번 탭) */
   var DICT_V22 = {
     th: {
       "AI 분석 후 자동 이동": "ย้ายแท็บอัตโนมัติหลังวิเคราะห์ AI",
@@ -4447,10 +4447,16 @@
   var LS_NUKKI = 'dkpw_nukki_v1';
   var nukkiOn = false;          /* ✂️ 누끼 — 켜면 배경을 흰색으로 정리해서 분할한다(폰에 기억) */
   try { nukkiOn = localStorage.getItem(LS_NUKKI) === '1'; } catch (e) {}
-  /* v22 — AI 분석·분할 뒤 2번 탭으로 자동 이동할지 (기본 OFF = 1번 탭에 머물러 확인) */
-  var LS_AUTOMOVE = 'dkpw_automove_v1';
-  var autoMove = false;
-  try { autoMove = localStorage.getItem(LS_AUTOMOVE) === '1'; } catch (e) {}
+  /* v23 — AI 분석 뒤 2번 탭으로 자동 저장·이동할지 (기본 ON = 누르면 바로 저장하고 넘어간다)
+     키를 v2로 올렸다 — v22에서 '0'(OFF)이 저장된 폰도 이번에 기본 ON으로 시작한다.
+     아래 스위치를 끄면 '0'이 저장되어 탭에 머무는 예전 동작. */
+  var LS_AUTOMOVE = 'dkpw_automove_v2';
+  var LS_AUTOMOVE_V1 = 'dkpw_automove_v1';
+  var autoMove = true;
+  try {
+    autoMove = localStorage.getItem(LS_AUTOMOVE) !== '0';
+    localStorage.removeItem(LS_AUTOMOVE_V1);
+  } catch (e) {}
   var postEdited = false;
   var aiBody = '';        /* AI가 쓴 판매글 본문 (상품 정보와 함께 저장·공유) */
   var splitTimer = null;
@@ -4481,7 +4487,7 @@
     if (k) { k.classList.toggle('on', chK); k.setAttribute('data-on', chK ? '1' : '0'); }
     if (bj) { bj.classList.toggle('on', chB); bj.setAttribute('data-on', chB ? '1' : '0'); }
   }
-  /* v22 — 1면 맨 아래 아주 작은 스위치 (AI 분석 후 자동 이동 · OFF면 제목·멘트만 채우고 1면에 머문다) */
+  /* v23 — 1면 맨 아래 아주 작은 스위치 (AI 분석 후 자동 이동 · 기본 ON. OFF면 제목·멘트만 채우고 1면에 머문다) */
   function paintAutoMove() {
     var b = $('stAutoMove');
     if (b) {
@@ -4968,7 +4974,7 @@
       $('stSplit').textContent = T('⚡ 1초 자동분할');
       if (pendingSplit) { var pr = pendingSplit; pendingSplit = null; t0Split(pr); }
     }
-    /* v22 — 버튼으로 누른 분할 → 자동 이동이 OFF면 1번 탭에 머물러 분할컷을 확인하게 한다 */
+    /* v23 — 버튼으로 누른 분할 → 자동 이동이 OFF면 1번 탭에 머물러 분할컷을 확인하게 한다 (기본 ON이면 저장·이동) */
     if (okSplit && reason === 'shop') {
       if (!autoMove) {
         toast('분할했어요 · 확인하고 저장을 눌러 주세요');
@@ -5241,7 +5247,8 @@
       lb.textContent = oldLb;
       if (!filled) return;
       /* 분석 결과를 그대로 저장 — 품번이 있으면 상품관리 + 공유함까지 (같은 저장 흐름)
-         v22 — 자동 이동이 OFF면 저장하지 않고 1번 탭에 머문다(가단·총장·가격·분할컷을 확인한 뒤 직접 저장) */
+         v23 — 기본 ON: 분석이 끝나면 바로 저장하고 2번 탭으로 넘어간다.
+         스위치를 OFF로 끈 폰에서만 저장하지 않고 1번 탭에 머문다(가단·총장·가격·분할컷 확인 뒤 직접 저장) */
       if (!autoMove) {
         paintAutoMove();
         toast('AI가 채웠어요 · 확인하고 저장을 눌러 주세요');
@@ -8913,7 +8920,7 @@
     /* '등록할 곳' 층은 v22에서 화면에서 빠졌다 — 버튼이 있을 때만 동작을 붙인다 */
     if ($('stChK')) $('stChK').addEventListener('click', function () { chK = !chK; paintChannels(); });
     if ($('stChB')) $('stChB').addEventListener('click', function () { chB = !chB; paintChannels(); });
-    /* v22 — 1면 맨 아래 아주 작은 스위치: AI 분석·분할 후 2번 탭으로 자동 이동 (기본 OFF) */
+    /* v23 — 1면 맨 아래 아주 작은 스위치: AI 분석·분할 후 2번 탭으로 자동 이동 (기본 ON) */
     $('stAutoMove').addEventListener('click', function () {
       autoMove = !autoMove;
       try { localStorage.setItem(LS_AUTOMOVE, autoMove ? '1' : '0'); } catch (e) {}
