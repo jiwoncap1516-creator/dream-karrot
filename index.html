@@ -919,6 +919,19 @@
   .splitmini:active{background:var(--accent-soft)}
   .splitmini:disabled{opacity:.5}
 
+  /* v22 — 1면 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 이동 (기본 OFF = 수동) */
+  .automove{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin:16px 0 6px;padding:0 2px;
+  }
+  .automove .am-lb{font-size:10.5px;font-weight:700;color:var(--dim);letter-spacing:-.2px;line-height:1.15}
+  .automove .am-sw{
+    flex:none;border:1.2px solid var(--line);background:var(--input);color:var(--dim);
+    border-radius:999px;padding:3px 9px;font-size:9.5px;font-weight:900;letter-spacing:.3px;
+    line-height:1.25;
+  }
+  .automove .am-sw[data-on="1"]{background:var(--green);border-color:var(--green);color:#fff}
+
   /* 🤖 피클 버튼 (2면 번장 피클 업로드 · 3면 번장 피클 판매완료) */
   .pickle{
     min-width:0;border:1.5px solid var(--bunjang);background:rgba(202,138,4,.10);color:var(--bunjang);
@@ -1425,13 +1438,6 @@
       <input class="input" id="stNote" type="text" autocomplete="off" placeholder="빈티지 특성상 미세 사용감 있을 수 있습니다" />
     </div>
 
-    <div class="field">
-      <span class="lb">등록할 곳 <span class="opt">저장하면 두 곳에 같은 품번으로</span></span>
-      <div class="chkrow">
-        <button type="button" class="chk on" id="stChK" data-on="1">🥕 당근</button>
-        <button type="button" class="chk bj on" id="stChB" data-on="1">⚡ 번개장터</button>
-      </div>
-    </div>
   </section>
 
   <!-- 3. 분할 -->
@@ -1471,6 +1477,12 @@
     </div>
     <textarea class="post" id="stPost" spellcheck="false" placeholder="사진을 올리고 분할하면 판매글이 여기 만들어져요"></textarea>
   </section>
+
+  <!-- v22 — 1번 탭 맨 아래 아주 작은 스위치: AI 분석 후 2번 탭으로 자동 이동 (기본 OFF = 수동) -->
+  <div class="automove">
+    <span class="am-lb">AI 분석 후 자동 이동</span>
+    <button type="button" class="am-sw" id="stAutoMove" data-on="0" aria-pressed="false">OFF</button>
+  </div>
 </main>
 
 <!-- ══════════════ 더보기 · 설정 ══════════════ -->
@@ -2829,6 +2841,29 @@
       Object.keys(DICT_V20[lg]).forEach(function (k) { DICT[lg][k] = DICT_V20[lg][k]; });
     });
   })();
+  /* v22 — 1면 맨 아래 아주 작은 'AI 분석 후 자동 이동' 스위치 (기본 OFF = 1면에 머물러 확인) */
+  var DICT_V22 = {
+    th: {
+      "AI 분석 후 자동 이동": "ย้ายแท็บอัตโนมัติหลังวิเคราะห์ AI",
+      "AI 분석": "วิเคราะห์ AI",
+      "대표 2컷으로 제목·멘트만 채워요 · 저장은 직접 눌러요": "เติมแค่ชื่อ·ข้อความจาก 2 ภาพ · กดบันทึกเอง",
+      "AI가 채웠어요 · 확인하고 저장을 눌러 주세요": "AI เติมให้แล้ว · ตรวจแล้วกดบันทึก",
+      "분할했어요 · 확인하고 저장을 눌러 주세요": "แยกแล้ว · ตรวจแล้วกดบันทึก"
+    },
+    en: {
+      "AI 분석 후 자동 이동": "Auto-move after AI analysis",
+      "AI 분석": "AI analyse",
+      "대표 2컷으로 제목·멘트만 채워요 · 저장은 직접 눌러요": "Fills only the title and note from 2 cuts · you tap save",
+      "AI가 채웠어요 · 확인하고 저장을 눌러 주세요": "AI filled it in · check it, then tap save",
+      "분할했어요 · 확인하고 저장을 눌러 주세요": "Split done · check it, then tap save"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V22).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V22[lg]).forEach(function (k) { DICT[lg][k] = DICT_V22[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -2963,7 +2998,7 @@
       if (state.tab === 'capture') {
         $('stSub').textContent = editingId ? T('품번·실측 고치고 다시 저장') : T('찍고 → 분할 → 저장하면 2번 업로드 탭에 올라가요');
         $('stSave').textContent = editingId ? T('💾 수정 저장') : T('⬆️ 저장 · 공유함 보내기');
-        renderPhotos(); paintStamps(); paintChannels(); paintHeadNo(); syncInch();
+        renderPhotos(); paintStamps(); paintChannels(); paintAutoMove(); paintHeadNo(); syncInch();
         renderCuts(); renderSaveLabels(); refreshStatus(); paintAIStatus(aiMsg, aiMsgKind); renderPfxChips();
       }
       usageInfo();
@@ -4412,6 +4447,10 @@
   var LS_NUKKI = 'dkpw_nukki_v1';
   var nukkiOn = false;          /* ✂️ 누끼 — 켜면 배경을 흰색으로 정리해서 분할한다(폰에 기억) */
   try { nukkiOn = localStorage.getItem(LS_NUKKI) === '1'; } catch (e) {}
+  /* v22 — AI 분석·분할 뒤 2번 탭으로 자동 이동할지 (기본 OFF = 1번 탭에 머물러 확인) */
+  var LS_AUTOMOVE = 'dkpw_automove_v1';
+  var autoMove = false;
+  try { autoMove = localStorage.getItem(LS_AUTOMOVE) === '1'; } catch (e) {}
   var postEdited = false;
   var aiBody = '';        /* AI가 쓴 판매글 본문 (상품 정보와 함께 저장·공유) */
   var splitTimer = null;
@@ -4437,10 +4476,25 @@
     $('stLenIn').className = 'inch' + (l ? '' : ' off');
   }
   function paintChannels() {
-    $('stChK').classList.toggle('on', chK);
-    $('stChK').setAttribute('data-on', chK ? '1' : '0');
-    $('stChB').classList.toggle('on', chB);
-    $('stChB').setAttribute('data-on', chB ? '1' : '0');
+    /* v22 — '등록할 곳' 층이 화면에서 빠졌다. 저장 기본값은 그대로 둔다(k: true, b: true) */
+    var k = $('stChK'), bj = $('stChB');
+    if (k) { k.classList.toggle('on', chK); k.setAttribute('data-on', chK ? '1' : '0'); }
+    if (bj) { bj.classList.toggle('on', chB); bj.setAttribute('data-on', chB ? '1' : '0'); }
+  }
+  /* v22 — 1면 맨 아래 아주 작은 스위치 (AI 분석 후 자동 이동 · OFF면 제목·멘트만 채우고 1면에 머문다) */
+  function paintAutoMove() {
+    var b = $('stAutoMove');
+    if (b) {
+      b.textContent = autoMove ? 'ON' : 'OFF';
+      b.setAttribute('data-on', autoMove ? '1' : '0');
+      b.setAttribute('aria-pressed', autoMove ? 'true' : 'false');
+    }
+    var lb = $('stAiLb');
+    if (lb) lb.textContent = T(autoMove ? 'AI 분석 · 저장' : 'AI 분석');
+    var sb = $('stAiSub');
+    if (sb) sb.textContent = T(autoMove
+      ? '대표 2컷으로 제목·멘트를 채워 저장해요 · 가격은 AI가 정하지 않아요'
+      : '대표 2컷으로 제목·멘트만 채워요 · 저장은 직접 눌러요');
   }
   function paintStamps() {
     $('stStampNo').textContent = stampNo ? 'ON' : 'OFF';
@@ -4914,8 +4968,12 @@
       $('stSplit').textContent = T('⚡ 1초 자동분할');
       if (pendingSplit) { var pr = pendingSplit; pendingSplit = null; t0Split(pr); }
     }
-    /* 버튼으로 누른 분할 → 바로 업로드 탭으로 */
+    /* v22 — 버튼으로 누른 분할 → 자동 이동이 OFF면 1번 탭에 머물러 분할컷을 확인하게 한다 */
     if (okSplit && reason === 'shop') {
+      if (!autoMove) {
+        toast('분할했어요 · 확인하고 저장을 눌러 주세요');
+        return;
+      }
       toast('분할했어요 · 업로드 탭으로 보냈어요');
       saveStudio();
     }
@@ -5182,7 +5240,13 @@
       btn.disabled = false;
       lb.textContent = oldLb;
       if (!filled) return;
-      /* 분석 결과를 그대로 저장 — 품번이 있으면 상품관리 + 공유함까지 (같은 저장 흐름) */
+      /* 분석 결과를 그대로 저장 — 품번이 있으면 상품관리 + 공유함까지 (같은 저장 흐름)
+         v22 — 자동 이동이 OFF면 저장하지 않고 1번 탭에 머문다(가단·총장·가격·분할컷을 확인한 뒤 직접 저장) */
+      if (!autoMove) {
+        paintAutoMove();
+        toast('AI가 채웠어요 · 확인하고 저장을 눌러 주세요');
+        return;
+      }
       var no = getNo();
       if (!no) {
         toast('AI가 채웠어요 · 품번을 적고 저장을 눌러 주세요');
@@ -8846,8 +8910,16 @@
         t0Split('auto');
       }
     });
-    $('stChK').addEventListener('click', function () { chK = !chK; paintChannels(); });
-    $('stChB').addEventListener('click', function () { chB = !chB; paintChannels(); });
+    /* '등록할 곳' 층은 v22에서 화면에서 빠졌다 — 버튼이 있을 때만 동작을 붙인다 */
+    if ($('stChK')) $('stChK').addEventListener('click', function () { chK = !chK; paintChannels(); });
+    if ($('stChB')) $('stChB').addEventListener('click', function () { chB = !chB; paintChannels(); });
+    /* v22 — 1면 맨 아래 아주 작은 스위치: AI 분석·분할 후 2번 탭으로 자동 이동 (기본 OFF) */
+    $('stAutoMove').addEventListener('click', function () {
+      autoMove = !autoMove;
+      try { localStorage.setItem(LS_AUTOMOVE, autoMove ? '1' : '0'); } catch (e) {}
+      paintAutoMove();
+      toast(T('AI 분석 후 자동 이동') + (autoMove ? ' ON' : ' OFF'));
+    });
     $('stSplit').addEventListener('click', function () { t0Split('shop'); });
     $('stQuality').addEventListener('change', function () {
       meta.quality = this.value;
@@ -8880,6 +8952,7 @@
   render();
   bind();
   paintChannels();
+  paintAutoMove();
   paintStamps();
   paintHeadNo();
   /* 품번은 빈칸으로 두지 않는다 — 저장 안 된 첫 상품도 A001부터 보이게 */
