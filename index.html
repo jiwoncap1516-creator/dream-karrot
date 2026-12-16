@@ -4556,6 +4556,8 @@
 
     setTab('capture');
     try { $('viewCapture').scrollTop = 0; } catch (e) {}
+    saveCaptureTextDraft();
+    saveCaptureMediaDraft();
 
     if (item && item.photoKey) {
       var wantId = item.id;
@@ -4594,12 +4596,150 @@
     paintAIStatus('');
     $('stSave').textContent = T('⬆️ 저장 · 공유함 보내기');
     status('사진을 올리면 바로 분할돼요.');
+    clearCaptureDraft();          /* v24 — 저장·비우기로 끝나면 1번 탭 초안도 깨끗이 */
   }
   function closeStudio() {
     editingId = null;
     photos = [];
     cuts = [];
     setTab('share');
+  }
+
+  /* ══════════════════ v24 — 1번 탭(찍기·분할) 초안 임시저장 ══════════════════
+     알트탭·새로고침으로 앱이 다시 열려도 입력 중이던 품번·상품명·가격·가단·총장·멘트·설명·사진·분할컷이 남는다.
+     · 글자는 localStorage(dkpw_capture_draft_v1)에 입력 즉시
+     · 사진·분할컷은 IndexedDB(dkpw_capture_draft / kv / 'capture')에 따로 (사진은 커서~컷까지 통째)
+     · saveStudio() 저장 완료 · clearCapture()(비우기)에서 초안을 깨끗이 비운다 */
+  var LS_CAPTURE_DRAFT = 'dkpw_capture_draft_v1';
+  var _ddbP = null;
+  function openDraftDB() {
+    if (_ddbP) return _ddbP;
+    _ddbP = new Promise(function (res, rej) {
+      if (!window.indexedDB) { rej(new Error('no-idb')); return; }
+      var rq = indexedDB.open('dkpw_capture_draft', 1);
+      rq.onupgradeneeded = function () {
+        var db = rq.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      };
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { rej(rq.error || new Error('idb')); };
+    });
+    return _ddbP;
+  }
+  function draftIdbSet(key, val) {
+    return openDraftDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    }).catch(function () {});
+  }
+  function draftIdbGet(key) {
+    return openDraftDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var rq = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    }).catch(function () { return null; });
+  }
+  function draftIdbDel(key) {
+    return openDraftDB().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').delete(key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { res(false); };
+      });
+    }).catch(function () {});
+  }
+  function captureTextSnapshot() {
+    return {
+      v: 1, at: Date.now(),
+      editingId: editingId || null,
+      no: $('stNoInput') ? $('stNoInput').value : '',
+      name: $('stName') ? $('stName').value : '',
+      price: $('stPrice') ? $('stPrice').value : '',
+      chest: $('stChest') ? $('stChest').value : '',
+      len: $('stLen') ? $('stLen').value : '',
+      note: $('stNote') ? $('stNote').value : '',
+      desc: aiBody || '',
+      aiNoteAuto: !!aiNoteAuto
+    };
+  }
+  function saveCaptureTextDraft() {
+    try { localStorage.setItem(LS_CAPTURE_DRAFT, JSON.stringify(captureTextSnapshot())); } catch (e) {}
+  }
+  function saveCaptureMediaDraft() {
+    var list = photos.filter(function (p) { return p && /^data:/.test(p.src || ''); });
+    var cl = cuts.filter(function (c) { return c && /^data:/.test(c.src || ''); });
+    if (!list.length && !cl.length) { draftIdbDel('capture'); return; }
+    draftIdbSet('capture', { photos: list, cuts: cl, at: Date.now() });
+  }
+  function clearCaptureDraft() {
+    try { localStorage.removeItem(LS_CAPTURE_DRAFT); } catch (e) {}
+    draftIdbDel('capture');
+  }
+  /* 부팅 시 — 글자 초안 복원 (동기 · localStorage) */
+  function restoreCaptureTextDraft() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(LS_CAPTURE_DRAFT) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') return false;
+    if (d.editingId) editingId = d.editingId;
+    if (typeof d.no === 'string') $('stNoInput').value = d.no;
+    if (typeof d.name === 'string') $('stName').value = d.name;
+    if (typeof d.price === 'string') $('stPrice').value = d.price;
+    if (typeof d.chest === 'string') $('stChest').value = d.chest;
+    if (typeof d.len === 'string') $('stLen').value = d.len;
+    if (typeof d.note === 'string') $('stNote').value = d.note;
+    if (typeof d.desc === 'string') aiBody = d.desc;
+    aiNoteAuto = !!d.aiNoteAuto;
+    if (editingId) {
+      $('stSave').textContent = T('💾 수정 저장');
+      $('stSub').textContent = T('품번·실측 고치고 다시 저장');
+    }
+    renderPost();
+    return true;
+  }
+  /* 부팅 시 — 사진·분할컷 초안 복원 (비동기 · IndexedDB) */
+  function restoreCaptureMediaDraft() {
+    return draftIdbGet('capture').then(function (m) {
+      if (photos.length || cuts.length) return;        /* 그사이 새 사진을 올렸으면 건드리지 않는다 */
+      if (m) {
+        if (Array.isArray(m.photos)) photos = m.photos.filter(function (p) { return p && p.src; });
+        if (Array.isArray(m.cuts)) cuts = m.cuts.filter(function (c) { return c && c.src; });
+      }
+      if (photos.length || cuts.length) {
+        renderPhotos();
+        renderCuts();
+        renderPost();
+        renderSaveLabels();
+        renderPfxChips();
+        paintHeadNo();
+        syncInch();
+        if (photos.length && !cuts.length) t0Split('auto');
+        else maybeRestoreEditPhoto();
+        status('임시저장한 사진·입력값을 불러왔어요.', 'ok');
+      } else {
+        maybeRestoreEditPhoto();
+      }
+    });
+  }
+  /* 수정 중이던 상품(editingId)인데 사진이 초안에 없으면 상품 사진으로 다시 불러와 분할한다 */
+  function maybeRestoreEditPhoto() {
+    if (!editingId || photos.length) return;
+    var it = null;
+    for (var i = 0; i < items.length; i++) if (items[i].id === editingId) { it = items[i]; break; }
+    if (!it || !it.photoKey) return;
+    var wantId = editingId;
+    photoURL(it.photoKey).then(function (u) {
+      if (!u || editingId !== wantId || photos.length) return;
+      photos = [{ src: u, name: 'saved.jpg' }];
+      renderPhotos();
+      t0Split('auto');
+    });
   }
 
   /* 품번 빠른 선택 칩—— A (A001) · V (V001) · 숫자만 · 그동안 쓴 영문 접두사 */
@@ -4623,6 +4763,7 @@
       paintHeadNo();
       renderPost();
       renderPfxChips();
+      saveCaptureTextDraft();
       if (photos.length) t0Split('auto');
       toast('다음 품번 {no}', { no: noLabel(getNo()) || '' });
     }
@@ -4667,6 +4808,8 @@
     }
     renderPhotos();
     if (list.length > take.length) toast('최대 {n}장까지 담겨요', { n: MAX_PHOTOS });
+    saveCaptureTextDraft();
+    saveCaptureMediaDraft();          /* v24 — 올린 사진을 바로 임시저장 */
     if (photos.length) t0Split('auto');
   }
 
@@ -4688,6 +4831,7 @@
         renderPhotos();
         if (photos.length) t0Split('auto');
         else { cuts = []; renderCuts(); renderPost(); status('사진을 올리면 바로 분할돼요.'); }
+        saveCaptureMediaDraft();          /* v24 — 지운 사진을 초안에도 반영 */
       });
       d.appendChild(del);
       g.appendChild(d);
@@ -4960,6 +5104,7 @@
       renderCuts();
       renderPost();
       renderSaveLabels();
+      saveCaptureMediaDraft();          /* v24 — 분할된 컷도 임시저장 */
       var sec = (ms / 1000).toFixed(ms < 995 ? 2 : 1);
       status(res.length
         ? '✓ {sec}초 만에 {n}컷 완성 · 마지막 컷에 {stamp} 찍힘'
@@ -5227,6 +5372,7 @@
       if (note) aiBody = note;
       syncInch();
       renderPost();
+      saveCaptureTextDraft();        /* v24 — AI가 채운 값도 초안에 바로 */
       paintAIStatus('AI가 채웠어요 · 가격은 직접 넣어 주세요', 'ok');
       return true;
     }).catch(function (err) {
@@ -5293,7 +5439,7 @@
     var blob = dataUrlToBlob(c.src);
     if (!blob) { toast('저장이 막혔어요'); return; }
     var url = URL.createObjectURL(blob);
-    triggerDownload(url, c.name);
+    triggerDownload(url, shareStampFileName(c.name, shareTimeStamp()));
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
   }
@@ -5361,10 +5507,11 @@
   function saveZip() {
     if (!cuts.length) { toast('먼저 ⚡ 분할을 눌러 주세요'); status('먼저 분할을 해 주세요.', 'warn'); return; }
     try {
-      var files = cuts.map(function (c) { return { name: c.name, bytes: dataUrlBytes(c.src) }; });
+      var stamp = shareTimeStamp();     /* v24 — ZIP 이름과 안의 사진 이름에 같은 시분초를 붙인다 */
+      var files = cuts.map(function (c) { return { name: shareStampFileName(c.name, stamp), bytes: dataUrlBytes(c.src) }; });
       var url = URL.createObjectURL(buildZip(files));
       var total = files.reduce(function (s, f) { return s + f.bytes.length; }, 0);
-      triggerDownload(url, getNo() + '_karrot_' + files.length + 'cuts.zip');
+      triggerDownload(url, getNo() + '_karrot_' + files.length + 'cuts_' + stamp + '.zip');
       setTimeout(function () { URL.revokeObjectURL(url); }, 90000);
       toast('{n}컷 ZIP 저장 ({mb}MB) → 다운로드', { n: files.length, mb: (total / 1048576).toFixed(1) });
       status('📦 {n}컷을 ZIP 하나로 저장했어요.', 'ok', { n: files.length });
@@ -5440,6 +5587,7 @@
       saveItems();
       saveMeta();
       render();
+      clearCaptureDraft();           /* v24 — 저장이 끝나면 1번 탭 초안을 깨끗이 */
     }
 
     var pPhoto = Promise.resolve({ key: undefined, thumb: undefined });
@@ -5581,8 +5729,14 @@
 
   /* ══════════════════ 탭 (📸 찍기·분할 → 📤 업로드·공유 → 🥕 상품·출고관리) ══════════════════ */
   var VIEWS = { capture: 'viewCapture', share: 'viewShare', karrot: 'viewKarrot' };
+  /* v24 — 마지막으로 보고 있던 탭을 기억한다 (알트탭·새로고침으로 다시 열려도 그 탭으로) */
+  var LS_TAB = 'dkpw_tab_v1';
+  function readSavedTab() {
+    try { var t = localStorage.getItem(LS_TAB); return (t && VIEWS[t]) ? t : ''; } catch (e) { return ''; }
+  }
   function setTab(tab) {
     state.tab = VIEWS[tab] ? tab : 'capture';
+    try { localStorage.setItem(LS_TAB, state.tab); } catch (e) {}
     Object.keys(VIEWS).forEach(function (k) { $(VIEWS[k]).hidden = k !== state.tab; });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
       var on = b.getAttribute('data-tab') === state.tab;
@@ -5871,7 +6025,7 @@
       var b = dataUrlToBlob(it.thumb);
       if (!b) { toast('저장할 사진이 없어요'); return; }
       var u = URL.createObjectURL(b);
-      triggerDownload(u, base + '_1.jpg');
+      triggerDownload(u, shareStampFileName(base + '_1.jpg', shareTimeStamp()));
       setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
       toast('사진 1장 저장 → 다운로드');
     }
@@ -5879,7 +6033,7 @@
     idbGet(it.photoKey).then(function (b) {
       if (!b) { fallback(); return; }
       var u = URL.createObjectURL(b);
-      triggerDownload(u, base + '_1.jpg');
+      triggerDownload(u, shareStampFileName(base + '_1.jpg', shareTimeStamp()));
       setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
       toast('사진 1장 저장 → 다운로드');
     }, fallback);
@@ -7037,19 +7191,20 @@
     share.mode = 'live';
     try {
       sync.fs.onSnapshot(shareColRef(), function (qs) {
-        var arr = [], seen = {}, had = {};
-        share.items.forEach(function (x) { had[x.id] = 1; });
+        var arr = [], seen = {}, had = {}, prev = {};
+        share.items.forEach(function (x) { had[x.id] = 1; prev[x.id] = x; });
         qs.forEach(function (d) {
           var o = d.data() || {};
           seen[d.id] = 1;
-          arr.push({
-            id: d.id, no: o.no || '', price: +o.price || 0, note: o.note || '',
-            name: o.name || '', chest: o.chest || '', len: o.len || '', desc: o.desc || '',
-            ts: +o.ts || 0, at: +o.at || 0, uid: o.uid || '', n: +o.n || 0,
-            done: !!o.done, doneAt: +o.doneAt || 0, aiAt: +o.aiAt || 0, aiSex: o.aiSex || '',
-            bjq: +o.bjq || 0,
-            ths: Array.isArray(o.ths) ? o.ths.filter(Boolean) : []
-          });
+          /* v24 — 같은 상품은 같은 객체를 다시 쓴다(입력칸이 잡고 있는 객체와 화면이 어긌날지 않게) */
+          var x = prev[d.id] || {};
+          x.id = d.id; x.no = o.no || ''; x.price = +o.price || 0; x.note = o.note || '';
+          x.name = o.name || ''; x.chest = o.chest || ''; x.len = o.len || ''; x.desc = o.desc || '';
+          x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0;
+          x.done = !!o.done; x.doneAt = +o.doneAt || 0; x.aiAt = +o.aiAt || 0; x.aiSex = o.aiSex || '';
+          x.bjq = +o.bjq || 0;
+          x.ths = Array.isArray(o.ths) ? o.ths.filter(Boolean) : [];
+          arr.push(x);
         });
         arr.sort(function (a, b) {
           var d = (b.ts || b.at) - (a.ts || a.at);
@@ -7061,8 +7216,10 @@
         Object.keys(share.photos).forEach(function (id) { if (!seen[id]) delete share.photos[id]; });
         /* 사라진 상품은 체크에서도 뺀다 */
         Object.keys(sharePick).forEach(function (id) { if (!seen[id]) delete sharePick[id]; });
-        renderShare(true);
+        arr.forEach(shareDraftApply);      /* v24 — 아직 못 보낸 입력이 있으면 그 값을 우선 보여 준다 */
+        renderShare();                     /* v24 — 같은 내용이면 다시 그리지 않는다(입력 중 화면 유지) */
         paintShareBadge();
+        shareDraftFlushAll();              /* v24 — 못 보낸 입력(새로고침 전 등)이 있으면 지금 보낸다 */
         if (!share.first && fresh.length && state.tab !== 'share') {
           toast('직원이 사진을 올렸어요 · {no}', { no: noLabel(fresh[0].no) || '' });
         }
@@ -7299,22 +7456,29 @@
     }, function () { toast('바꾸지 못했어요 · 잠시 뒤 다시 눌러 주세요'); });
   }
 
+  /* 지금 화면에 보이는 카드들의 지문 — 이게 같으면 다시 그리지 않는다(v24: 내 저장이 되돌아올 때 입력 중인 화면이 갈아 끼워지지 않게) */
+  function shareSigCalc() {
+    var rows = shareRowsVisible();
+    var waitN = share.items.filter(function (x) { return !x.done; }).length;
+    return JSON.stringify([curLang, state.share, state.shQ, share.mode, share.items.length, waitN, rows.map(function (x) {
+      return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n,
+        (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0];
+    })]);
+  }
   function renderShare(force) {
     var box = $('shList');
     if (!box) return;
     var rows = shareRowsVisible();
-    var sig = JSON.stringify([curLang, state.share, state.shQ, share.mode, rows.map(function (x) {
-      return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.ts, x.done, x.n,
-        (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0];
-    })]);
+    var sig = shareSigCalc();
     if (!force && sig === share.sig) { shareSelPaint(); return; }
     share.sig = sig;
 
     /* 다시 그려도 입력 중인 칸의 커서를 잃지 않게 */
-    var focused = document.activeElement, fKey = '';
+    var focused = document.activeElement, fKey = '', fSel = null;
     if (focused && box.contains(focused) && focused.getAttribute && focused.getAttribute('data-k')) {
       var fc = focused.closest('.scard');
       fKey = (fc ? fc.dataset.id : '') + '|' + focused.getAttribute('data-k');
+      try { fSel = [focused.selectionStart, focused.selectionEnd]; } catch (e) { fSel = null; }
     }
 
     Array.prototype.forEach.call(document.querySelectorAll('#shFilter [data-sf]'), function (b) {
@@ -7357,14 +7521,115 @@
         try {
           inp.focus();
           var v = inp.value;
-          inp.setSelectionRange(v.length, v.length);
+          if (fSel && typeof fSel[0] === 'number' && inp.setSelectionRange) {
+            inp.setSelectionRange(Math.min(fSel[0], v.length), Math.min(fSel[1], v.length));
+          } else {
+            inp.setSelectionRange(v.length, v.length);
+          }
         } catch (e) {}
       }
     }
     shareSelPaint();
   }
 
-  /* 카드 안에서 바로 고치는 칸 (품번·제목·가격·가단·총장 → 저장하면 공용 저장소에 바로 반영) */
+  /* ══════════════════ v24 — 2번 탭 카드 입력 자동 저장 ══════════════════
+     · 입력하는 즉시(300ms 디바운스) 공용 저장소에 저장 — 커서를 뺀 채 알트탭해도 값이 남는다
+     · 알트탭·앱 전환(visibilitychange hidden · pagehide · blur)이면 대기 중인 저장을 바로 보낸다
+     · 보내다 만 값은 이 폰(localStorage)에 남겨 두고 다음에 열 때 다시 보내고 화면에도 그 값을 보여 준다 */
+  var LS_SHARE_DRAFT = 'dkpw_share_draft_v1';
+  var shareDraft = {};
+  try {
+    var _sdRaw = JSON.parse(localStorage.getItem(LS_SHARE_DRAFT) || '{}');
+    if (_sdRaw && typeof _sdRaw === 'object' && !Array.isArray(_sdRaw)) shareDraft = _sdRaw;
+  } catch (e) { shareDraft = {}; }
+  var shareAuto = { timers: {}, busy: {}, again: {} };
+  function shareDraftPersist() {
+    try {
+      var has = Object.keys(shareDraft).some(function (id) { return shareDraft[id] && Object.keys(shareDraft[id]).length; });
+      if (has) localStorage.setItem(LS_SHARE_DRAFT, JSON.stringify(shareDraft));
+      else localStorage.removeItem(LS_SHARE_DRAFT);
+    } catch (e) {}
+  }
+  function shareDraftSet(id, key, v) {
+    if (!shareDraft[id]) shareDraft[id] = {};
+    shareDraft[id][key] = v;
+    shareDraftPersist();
+  }
+  function shareDraftApply(x) {
+    var d = x && shareDraft[x.id];
+    if (!d) return;
+    Object.keys(d).forEach(function (k) { x[k] = d[k]; });
+  }
+  function shareFind(id) {
+    for (var i = 0; i < share.items.length; i++) if (share.items[i].id === id) return share.items[i];
+    return null;
+  }
+  function shareCardNote(x, txt, warn) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    var n = card && card.querySelector('.seditnote');
+    if (n) { n.className = 'seditnote' + (warn ? ' warn' : ''); n.textContent = T(txt); }
+  }
+  function sharePaintPrice(x) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    if (!card) return;
+    var i = card.querySelector('.sline2 .f.ro i');
+    if (i) i.textContent = sharePriceOf(x) ? fmtPrice(sharePriceOf(x)) : T('가격 없음');
+  }
+  function sharePaintNo(x) {
+    var card = document.querySelector('#shList .scard[data-id="' + x.id + '"]');
+    var b = card && card.querySelector('.sno');
+    if (b) b.textContent = x.no ? noLabel(x.no) : T('품번 없음');
+  }
+  function shareEditFocused(x) {
+    var a = document.activeElement;
+    if (!a || !a.closest || !a.getAttribute) return false;
+    var c = a.closest('.scard');
+    return !!(c && c.dataset && c.dataset.id === x.id && a.getAttribute('data-k'));
+  }
+  function shareDraftFlush(x) {
+    if (!x || !x.id) return;
+    clearTimeout(shareAuto.timers[x.id]); delete shareAuto.timers[x.id];
+    var d = shareDraft[x.id];
+    if (!d) return;
+    var keys = Object.keys(d);
+    if (!keys.length) { delete shareDraft[x.id]; shareDraftPersist(); return; }
+    if (share.mode !== 'live' || !sync.fs) return;      /* 연결되면 listenShare가 다시 보낸다 */
+    if (shareAuto.busy[x.id]) { shareAuto.again[x.id] = 1; return; }
+    var patch = {};
+    keys.forEach(function (k) { patch[k] = d[k]; });
+    shareAuto.busy[x.id] = 1;
+    shareCardNote(x, '저장 중…', false);
+    shareEditSave(x, patch).then(function () {
+      delete shareAuto.busy[x.id];
+      var cur = shareDraft[x.id];
+      if (cur) {
+        Object.keys(patch).forEach(function (k) { if (cur[k] === patch[k]) delete cur[k]; });
+        if (!Object.keys(cur).length) delete shareDraft[x.id];
+        shareDraftPersist();
+      }
+      shareCardNote(x, '저장됨 ✓', false);
+      shareSneedPaint(x);
+      sharePaintPrice(x);
+      share.sig = shareSigCalc();
+      shareAuto.again[x.id] = 0;
+      if (!shareEditFocused(x)) renderShare(true);
+      if (shareDraft[x.id] && !shareAuto.busy[x.id]) {
+        shareDraftFlush(shareFind(x.id) || x);      /* 저장 중에 더 칠 것이 있었지 확인 */
+      }
+    }, function () {
+      delete shareAuto.busy[x.id];
+      shareAuto.again[x.id] = 0;
+      shareCardNote(x, '저장하지 못했어요', true);
+    });
+  }
+  function shareDraftFlushAll() {
+    Object.keys(shareDraft).forEach(function (id) {
+      var x = shareFind(id);
+      if (x) shareDraftFlush(x);
+    });
+  }
+
+  /* 카드 안에서 바로 고치는 칸 (품번·제목·가격·가단·총장 → 입력하는 동안 저장, 화면에는 바로 반영) */
   function shareField(x, key, label, numeric, cls, ph) {
     var f = h('label', 'f' + (cls ? ' ' + cls : ''));
     if (label) f.appendChild(h('b', null, label));
@@ -7377,33 +7642,34 @@
     if (ph) inp.placeholder = ph;
     var val = key === 'price' ? (x.price || '') : (x[key] || '');
     inp.value = val === 0 ? '' : String(val);
-    var timer = null, note = null;
+    var timer = null;
     function put(v) { if (x[key] !== v) x[key] = v; }
-    inp.addEventListener('input', function () {
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; shareDraftFlush(x); }, 300);
+    }
+    inp.addEventListener('input', function (e) {
       var raw = this.value;
       if (key === 'no') this.value = raw.replace(/[^0-9A-Za-z_\-]/g, '').slice(0, 12);
       else if (numeric === 'int') this.value = raw.replace(/[^0-9]/g, '');
       else if (numeric === 'num') this.value = raw.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
       else this.value = raw.slice(0, 120);            /* 상품명은 글자 그대로 */
-      put(key === 'price' ? parsePrice(this.value) : this.value.trim());
-      shareSneedPaint(x);          /* 치는 동안에도 ⛔ 안내가 바로 따라온다 */
+      var v = key === 'price' ? parsePrice(this.value) : this.value.trim();
+      put(v);
+      shareDraftSet(x.id, key, v);      /* v24 — 입력 즉시 임시저장(알트탭 대비) */
+      share.sig = shareSigCalc();       /* 내 저장이 되돌아올 때 화면을 다시 그리지 않게 */
+      shareSneedPaint(x);               /* 치는 동안에도 ⛔ 안내가 바로 따라온다 */
+      sharePaintPrice(x);
+      if (key === 'no') sharePaintNo(x);
+      if (e && e.isComposing) return;   /* 한글 조합 중에는 잠시 미룬다 */
+      schedule();
     });
+    inp.addEventListener('compositionend', function () { if (shareDraft[x.id]) schedule(); });
     inp.addEventListener('change', function () {
-      var card = f.closest('.scard');
-      note = card && card.querySelector('.seditnote');
-      if (note) { note.className = 'seditnote'; note.textContent = T('저장 중…'); }
-      var patch = {};
-      patch[key] = key === 'price' ? parsePrice(this.value) : this.value.trim();
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        shareEditSave(x, patch).then(function () {
-          if (note) { note.className = 'seditnote'; note.textContent = T('저장됨 ✓'); }
-          share.sig = '';                 /* 필수값 안내(⛔) 다시 계산 */
-          renderShare(true);
-        }, function () {
-          if (note) { note.className = 'seditnote warn'; note.textContent = T('저장하지 못했어요'); }
-        });
-      }, 120);
+      /* 포커스가 빠지는 순간 — 대기 중인 저장이 있으면 바로 보낸다.
+         (화면은 입력할 때마다 이미 맞춰 두었으니 여기서 전체를 다시 그리지 않는다 — 누르던 버튼이 갈아 끼워지지 않게) */
+      clearTimeout(timer); timer = null;
+      shareDraftFlush(x);
     });
     f.appendChild(inp);
     return f;
@@ -7579,12 +7845,22 @@
         ta.setAttribute('data-k', 'desc');
         ta.placeholder = T('상세내용을 적어 주세요');
         ta.value = txt;
-        ta.addEventListener('input', function () { x.desc = this.value; });
+        var taTimer = null;
+        function taFlushSoon() {
+          clearTimeout(taTimer);
+          taTimer = setTimeout(function () { taTimer = null; shareDraftFlush(x); }, 300);
+        }
+        ta.addEventListener('input', function (e) {
+          x.desc = this.value;
+          shareDraftSet(x.id, 'desc', this.value);     /* v24 — 입력 즉시 임시저장 */
+          share.sig = shareSigCalc();
+          if (e && e.isComposing) return;
+          taFlushSoon();
+        });
+        ta.addEventListener('compositionend', function () { if (shareDraft[x.id]) taFlushSoon(); });
         ta.addEventListener('change', function () {
-          var v = this.value;
-          shareEditSave(x, { desc: v }).then(function () {
-            share.sig = '';
-          }, function () { toast('저장하지 못했어요'); });
+          clearTimeout(taTimer); taTimer = null;
+          shareDraftFlush(x);
         });
         body.appendChild(ta);
       } else {
@@ -8001,19 +8277,40 @@
     var keep = rows.filter(function (r) { return r.kind !== 'orig'; });
     return keep.length ? keep : rows;
   }
-  function sharePhotoName(no, row, n) {
-    var base = String(no || 'photo');
-    if (row.kind === 'cut') return base + '_cut_' + String(n).padStart(2, '0');
-    if (row.kind === 'ai') return base + '_ai_' + n;
-    return base + '_' + n;
+  /* ── v24 — 다운로드 파일 이름 끝에 시분초(_163012)를 붙인다 ──
+     같은 품번을 다시 받아도 안드로이드 크롬이 "파일을 다시 다운로드하시겠습니까?" 창을 띄우지 않게.
+     한 배치(전체 저장·ZIP·공유)의 사진들은 모두 같은 타임스탬프를 쓴다. 같은 초에 여러 번 받으면 -2, -3을 붙인다. */
+  var shareStampLast = '', shareStampSeq = 0;
+  function shareTimeStamp() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : String(n); };
+    var s = p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    if (s === shareStampLast) { shareStampSeq += 1; s = s + '-' + (shareStampSeq + 1); }
+    else { shareStampLast = s; shareStampSeq = 0; }
+    return s;
   }
-  /* 종류별로 1부터 번호 (원본 1,2… · 분할 01,02… · AI 1,2…) */
+  /* 'A001_cut_01.jpg' → 'A001_cut_01_163012.jpg' (확장자 유지) */
+  function shareStampFileName(name, stamp) {
+    var s = String(name || 'photo');
+    var m = s.match(/^(.*?)(\.[A-Za-z0-9]+)$/);
+    var base = m ? m[1] : s, ext = m ? m[2] : '';
+    return base + '_' + (stamp || shareTimeStamp()) + ext;
+  }
+  function sharePhotoName(no, row, n, stamp) {
+    var base = String(no || 'photo');
+    var tail = stamp ? '_' + stamp : '';
+    if (row.kind === 'cut') return base + '_cut_' + String(n).padStart(2, '0') + tail;
+    if (row.kind === 'ai') return base + '_ai_' + n + tail;
+    return base + '_' + n + tail;
+  }
+  /* 종류별로 1부터 번호 (원본 1,2… · 분할 01,02… · AI 1,2…) — 한 배치 모두 같은 타임스탬프 */
   function shareNamesFor(no, rows) {
     var c = { orig: 0, cut: 0, ai: 0 };
+    var stamp = shareTimeStamp();
     return rows.map(function (r) {
       var k = r.kind || 'orig';
       c[k] = (c[k] || 0) + 1;
-      return sharePhotoName(no, r, c[k]);
+      return sharePhotoName(no, r, c[k], stamp);
     });
   }
   function shareDownloadOne(dataUrl, name) {
@@ -8068,7 +8365,7 @@
     return files;
   }
   /* ── 저장 · 공유 (모바일에서도 6장이 빠짐없이 저장되게) ── */
-  var zoomState = { x: null, rows: [], names: [], i: 0 };
+  var zoomState = { x: null, rows: [], names: [], i: 0, saved: {} };
 
   /* OS 공유 창으로 여러 장 한 번에 (카톡 → 사진 저장) */
   function shareSendFiles(x, list, names, onFail) {
@@ -8229,7 +8526,7 @@
     var rows = zoomState.rows || [];
     var d = rows[i] ? rows[i].d : ((x.ths || [])[i] || '');
     var name = (zoomState.names && zoomState.names[i]) ||
-      (rows[i] ? sharePhotoName(x.no, rows[i], i + 1) : (String(x.no || 'photo') + '_' + (i + 1)));
+      (rows[i] ? sharePhotoName(x.no, rows[i], i + 1, shareTimeStamp()) : (String(x.no || 'photo') + '_' + (i + 1) + '_' + shareTimeStamp()));
     return { d: d, name: name };
   }
   function shareZoomStep(d) {
@@ -8239,9 +8536,19 @@
     zoomState.i = i;
     shareZoomPaint();
   }
+  /* 같은 사진을 다시 저장할 때는 이번 배치의 이름을 새 시분초로 다시 계산 (같은 이름 → 크롬 중복 창) */
+  function shareZoomNameForSave(i) {
+    if (zoomState.saved[i]) {
+      zoomState.names = zoomState.rows.length ? shareNamesFor((zoomState.x || {}).no, zoomState.rows) : [];
+      zoomState.saved = {};
+    }
+    var z = shareZoomData(i);
+    if (z.d) zoomState.saved[i] = 1;
+    return z;
+  }
   function shareZoomSave() {
     var i = zoomState.i;
-    var z = shareZoomData(i);
+    var z = shareZoomNameForSave(i);
     if (!z.d) { toast('사진이 없어요'); return; }
     if (shareDownloadOne(z.d, z.name)) toast('{n}번째 사진 저장 → 다운로드 폴더', { n: i + 1 });
     else toast('저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요');
@@ -8256,7 +8563,7 @@
   /* ⬇️ 저장하고 다음 ▶ — 한 손으로 톡톡 누르면 1 → 2 → … → 6번이 한 번에 저장된다(누를 때마다 제스처 안에서 1장) */
   function shareZoomSaveNext() {
     var i = zoomState.i, total = shareZoomTotal();
-    var z = shareZoomData(i);
+    var z = shareZoomNameForSave(i);
     if (!z.d) { toast('사진이 없어요'); return; }
     if (!shareDownloadOne(z.d, z.name)) { toast('저장이 막혔어요 · 사진을 길게 눌러 저장해 주세요'); return; }
     if (i + 1 < total) {
@@ -8326,6 +8633,7 @@
     var box = $('zoomBox');
     zoomState.x = x;
     zoomState.i = Math.max(0, i || 0);
+    zoomState.saved = {};
     zoomState.rows = shareShowRows(x) || [];
     zoomState.names = zoomState.rows.length ? shareNamesFor(x.no, zoomState.rows) : [];
     shareZoomPaint();
@@ -8334,6 +8642,7 @@
     shareRows(x).then(function () {
       if (zoomState.x !== x) return;
       zoomState.rows = shareShowRows(x) || [];
+      zoomState.saved = {};
       zoomState.names = shareNamesFor(x.no, zoomState.rows);
       shareZoomPaint();
     }, function () {});
@@ -8857,6 +9166,11 @@
       });
     }
 
+    /* v24 — 알트탭(앱 전환)·페이지 숨김·포커스 아웃이면 2번 탭 카드의 대기 중인 입력을 바로 저장 */
+    document.addEventListener('visibilitychange', function () { if (document.hidden) shareDraftFlushAll(); });
+    window.addEventListener('pagehide', function () { shareDraftFlushAll(); });
+    window.addEventListener('blur', function () { shareDraftFlushAll(); });
+
     /* 찍기 · 분할 탭 */
     $('stBack2').addEventListener('click', function () {
       clearCapture(true);
@@ -8868,6 +9182,7 @@
     $('stClear').addEventListener('click', function () {
       photos = []; cuts = [];
       renderPhotos(); renderCuts(); renderPost(); status('사진을 모두 지웠어요.');
+      saveCaptureMediaDraft();       /* v24 — 지운 사진을 초안에서도 지운다 */
     });
     $('stNoInput').addEventListener('input', function () {
       /* 영문+숫자 모두 — 소문자로 쳐도 A001처럼 대문자로 */
@@ -8876,6 +9191,7 @@
       paintHeadNo();
       renderPost();
       renderPfxChips();
+      saveCaptureTextDraft();        /* v24 — 입력 즉시 임시저장 */
       if (photos.length) {
         renderCuts();
         if (stampNo) scheduleSplit();
@@ -8886,6 +9202,7 @@
       paintHeadNo();
       renderPost();
       renderPfxChips();
+      saveCaptureTextDraft();
       toast('다음 품번 {no}', { no: noLabel(getNo()) || '' });
       if (photos.length) t0Split('auto');
     });
@@ -8893,6 +9210,7 @@
       $(id).addEventListener('input', function () {
         if (id === 'stPrice') this.value = this.value.replace(/[^0-9]/g, '');
         renderPost();
+        saveCaptureTextDraft();      /* v24 — 입력 즉시 임시저장 */
       });
     });
     ['stChest', 'stLen'].forEach(function (id) {
@@ -8900,9 +9218,14 @@
         this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
         syncInch();
         renderPost();
+        saveCaptureTextDraft();      /* v24 — 입력 즉시 임시저장 */
       });
     });
-    $('stNote').addEventListener('input', function () { aiNoteAuto = false; renderPost(); });
+    $('stNote').addEventListener('input', function () {
+      aiNoteAuto = false;
+      renderPost();
+      saveCaptureTextDraft();        /* v24 — 입력 즉시 임시저장 */
+    });
     $('stStampNo').addEventListener('click', function () {
       stampNo = !stampNo;
       paintStamps();
@@ -8961,6 +9284,7 @@
   paintChannels();
   paintAutoMove();
   paintStamps();
+  restoreCaptureTextDraft();     /* v24 — 알트탭·새로고침 전에 입력하던 1번 탭 글자 초안 복원 */
   paintHeadNo();
   /* 품번은 빈칸으로 두지 않는다 — 저장 안 된 첫 상품도 A001부터 보이게 */
   if ($('stNoInput') && !$('stNoInput').value) $('stNoInput').value = meta.nextNo || 'A001';
@@ -8973,8 +9297,11 @@
   paintAIKey();
   renderPfxChips();
   renderShare(true);
+  var savedTab = readSavedTab();  /* v24 — 마지막으로 보고 있던 탭으로 복원 (없으면 1번) */
+  if (savedTab) state.tab = savedTab;
   setTab(state.tab);
   bootSync();
+  restoreCaptureMediaDraft();     /* v24 — 1번 탭 사진·분할컷 초안 복원 (IndexedDB) */
   if (window.MutationObserver) {
     new MutationObserver(function () { scheduleApply(); })
       .observe(document.body, { childList: true, subtree: true, characterData: true });
