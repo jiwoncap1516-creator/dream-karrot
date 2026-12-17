@@ -1685,6 +1685,7 @@
   .k2sum-row.tot .k2sum-n{color:#1C1917}
   .k2sum-row.tot .k2sum-p{font-size:27px;color:#E15E06}
   .k2sum-row.tot .k2sum-p em{color:#B08453}
+  .k2sum-sub{margin-top:3px;text-align:right;font-size:10.5px;font-weight:800;color:#9A9288;min-height:13px}
 
   /* 서브탭 [🥕 당근·번장 | 🛍️ 당근셀러] */
   .k2src{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#EDE8E0;border-radius:16px;padding:4px;min-width:0}
@@ -1940,6 +1941,7 @@
         <b class="k2sum-n" id="k2SumNT">0</b>
         <b class="k2sum-p" id="k2SumPT">0</b>
       </div>
+      <div class="k2sum-sub" id="k2SumSub"></div>
     </section>
 
     <!-- 서브탭 — 🥕 당근·번장(직접 등록·출고) / 🛍️ 당근셀러(셀러 앱과 실시간 연결) -->
@@ -4244,6 +4246,7 @@
       "되돌리지 못했어요 · 인터넷을 확인해 주세요": "กู้คืนไม่สำเร็จ · ตรวจสอบอินเทอร์เน็ต",
       "매출 이력을 저장하지 못했어요 · 이 폰에는 남겨 뒀어요": "บันทึกประวัติยอดขายไม่สำเร็จ · เก็บไว้ในเครื่องนี้แล้ว",
       "✏️ 출고지시서 수정": "✏️ แก้ไขใบสั่งส่ง",
+      "✅ {a} 완료 · 📋 {b} 남음": "✅ ส่งแล้ว {a} · 📋 เหลือ {b}",
       "💾 저장": "💾 บันทึก",
       "출고지시서": "ใบสั่งส่ง"
     },
@@ -4279,6 +4282,7 @@
       "되돌리지 못했어요 · 인터넷을 확인해 주세요": "Couldn't restore · check the internet",
       "매출 이력을 저장하지 못했어요 · 이 폰에는 남겨 뒀어요": "Couldn't save sales history · kept on this phone",
       "✏️ 출고지시서 수정": "✏️ Edit pack list",
+      "✅ {a} 완료 · 📋 {b} 남음": "✅ {a} done · 📋 {b} left",
       "💾 저장": "💾 Save",
       "출고지시서": "Pack list"
     }
@@ -11144,6 +11148,12 @@
     if (d) d.textContent = k2DayLabel(k2TodayMd());
     k2SetN('k2SumN1', mine.length); k2SetN('k2SumN2', sell.length); k2SetN('k2SumNT', mine.length + sell.length);
     k2SetP('k2SumP1', k2Sum(mine)); k2SetP('k2SumP2', k2Sum(sell)); k2SetP('k2SumPT', k2Sum(mine) + k2Sum(sell));
+    /* 합계에는 오늘 완료한 건도 들어간다 — 완료/남은 건수를 작게 알려 준다 */
+    var doneMine = mine.filter(function (x) { return ksStage(x) === 2; }).length;
+    var doneSell = sell.filter(function (r) { return !!r.doneAt; }).length;
+    var doneN = doneMine + doneSell, leftN = (mine.length + sell.length) - doneN;
+    var sub = $('k2SumSub');
+    if (sub) sub.textContent = T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
   }
 
   /* ── 날짜별 묶음 (같은 날짜는 무조건 한 번만 — 키를 MM/DD 하나로 정규화) ── */
