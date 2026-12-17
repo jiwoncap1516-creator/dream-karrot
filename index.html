@@ -1540,6 +1540,8 @@
     border:1.5px solid #FFD2B0;border-radius:999px;padding:4px 9px;white-space:nowrap;flex:none;
   }
   .k2c-shots{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-width:0}
+  .k2c-shots.one{grid-template-columns:1fr}
+  .k2c-shots.one .k2c-shot{aspect-ratio:4/3}
   .k2c-shot{
     position:relative;display:block;width:100%;aspect-ratio:1/1;border:0;padding:0;overflow:hidden;
     border-radius:14px;background:#EFEAE2;box-shadow:0 0 0 1.5px rgba(17,24,39,.06);
@@ -10791,8 +10793,13 @@
     el.appendChild(head);
 
     var shots = h('div', 'k2c-shots');
-    [['', it.photoKey, it.thumb, '사진 1', '📷'],
-     [' k2c-s2', it.photoKey2, it.thumb2, '사진 2', '📷']].forEach(function (r) {
+    var shotList = [['', it.photoKey, it.thumb, '사진 1'],
+                    [' k2c-s2', it.photoKey2, it.thumb2, '사진 2']];
+    /* 사진이 1장뿐인 예전 지시서는 한 장을 크게 — 2장이면 나란히 (순서 상관없음) */
+    var have = shotList.filter(function (r) { return r[1] || r[2]; });
+    if (!have.length) have = [shotList[0]];
+    if (have.length === 1) shots.classList.add('one');
+    have.forEach(function (r) {
       var b = h('button', 'k2c-shot' + r[0]);
       b.type = 'button';
       b.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T(r[3]));
@@ -10805,7 +10812,7 @@
         b.appendChild(im);
         b.addEventListener('click', function () { zoomPhoto(r[1], { thumb: r[2] }); });
       } else {
-        b.appendChild(h('i', 'k2ph-ico', r[4]));
+        b.appendChild(h('i', 'k2ph-ico', '📷'));
       }
       b.appendChild(h('span', 'k2cap', r[3]));
       shots.appendChild(b);
