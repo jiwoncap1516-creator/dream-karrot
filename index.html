@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v31 (2026-12-17) — 4번 탭 기본 화면: 패킹할 지시서가 남아 있을 때만 📋 지시서부터,
+     완료 내역만 있으면 사진 2장 화면부터 (칩은 '✅ 출고 완료 N건 보기')
      v30 (2026-12-17) — 4번 탭 🥕 당근 출고 v2: 사진 2장 → AI 5칸 → 📋 출고지시서 (확정 시안 _karrot_kship_v2_preview)
      · 사진 ①상품 사진 · ②수거 정보를 올리면 AI가 품번 · 출고 날짜 · 수거번호 · 상품명 · 판매금액을 읽어 채운다
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜) · 수거일별 묶음
@@ -3738,6 +3740,7 @@
       "🥕 당근 출고": "🥕 ส่งคารอท",
       "📋 출고지시서 {n}건 보기": "📋 ดูใบสั่งส่ง {n} ใบ",
       "📋 출고지시서 · 출고 대기 보기": "📋 ดูใบสั่งส่ง · รอส่ง",
+      "✅ 출고 완료 {n}건 보기": "✅ ดูรายการส่งแล้ว {n} รายการ",
       "달력에서 날짜 고르기": "เลือกวันที่จากปฏิทิน",
       "상품 사진": "รูปสินค้า",
       "수거 정보": "ข้อมูลรับของ",
@@ -3794,6 +3797,7 @@
       "🥕 당근 출고": "🥕 Karrot ship",
       "📋 출고지시서 {n}건 보기": "📋 See {n} pack lists",
       "📋 출고지시서 · 출고 대기 보기": "📋 See pack lists · to ship",
+      "✅ 출고 완료 {n}건 보기": "✅ See {n} shipped",
       "달력에서 날짜 고르기": "Pick a date on the calendar",
       "상품 사진": "Item photo",
       "수거 정보": "Pickup info",
@@ -10805,8 +10809,9 @@
     var form = $('k2Form'), sheet = $('k2Sheet');
     if (!form || !sheet) return;
     var wait = k2Rows(0), pend = k2Rows(1), done = k2Rows(2);
-    /* 사장님이 직접 고르기 전에는 자료가 들어오는 대로 다시 정한다 — 지시서가 있으면 지시서 화면부터 */
-    if (!K2.manual) K2.view = (pend.length || done.length) ? 'sheet' : 'form';
+    /* 사장님이 직접 고르기 전에는 자료가 들어오는 대로 다시 정한다
+       v31 — 패킹할 지시서가 남아 있을 때만 지시서 화면부터, 완료 내역만 있으면 사진 2장 화면부터 */
+    if (!K2.manual) K2.view = pend.length ? 'sheet' : 'form';
     if (!K2.view) K2.view = 'form';
     form.hidden = (K2.view !== 'form');
     sheet.hidden = (K2.view !== 'sheet');
@@ -10815,7 +10820,8 @@
     if (tl) {
       var show = (K2.view === 'form') && (pend.length || wait.length || done.length);
       tl.hidden = !show;
-      if (show) tl.textContent = pend.length ? T('📋 출고지시서 {n}건 보기', { n: pend.length }) : T('📋 출고지시서 · 출고 대기 보기');
+      if (show) tl.textContent = pend.length ? T('📋 출고지시서 {n}건 보기', { n: pend.length })
+        : (wait.length ? T('📋 출고지시서 · 출고 대기 보기') : T('✅ 출고 완료 {n}건 보기', { n: done.length }));
     }
     var bb = $('badgeKS');
     if (bb) { bb.hidden = !pend.length; bb.textContent = String(pend.length); }
