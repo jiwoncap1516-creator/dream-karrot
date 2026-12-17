@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v32 (2026-12-17) — 📋 지시서 화면(#k2Sheet) 맨 위에 '＋ 판매완료 등록 · 사진 2장 → 🤖 AI 5칸' 버튼
+     · 누르면 바로 사진 2장 화면(#k2Form)으로 · 한·태·영
      v31 (2026-12-17) — 4번 탭 기본 화면: 패킹할 지시서가 남아 있을 때만 📋 지시서부터,
      완료 내역만 있으면 사진 2장 화면부터 (칩은 '✅ 출고 완료 N건 보기')
      v30 (2026-12-17) — 4번 탭 🥕 당근 출고 v2: 사진 2장 → AI 5칸 → 📋 출고지시서 (확정 시안 _karrot_kship_v2_preview)
@@ -1323,6 +1325,20 @@
   .k2head{display:flex;align-items:baseline;gap:7px;padding:0 2px;min-width:0}
   .k2head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.4px;color:#1C1917;white-space:nowrap}
   .k2head .k2right{margin-left:auto;font-size:11.5px;font-weight:900;color:#E15E06;white-space:nowrap}
+  /* 지시서 맨 위 — 바로 사진 2장으로 새 판매완료를 등록하는 버튼 (당근셀러 전용 앱의 ＋ 판매완료 등록과 같은 모양) */
+  .k2addtop{
+    display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;
+    background:var(--k2add-bg,#FFF1E6);border:1.5px dashed var(--k2add-line,#FFD2B0);
+    border-radius:14px;padding:11px 12px;
+  }
+  .k2addtop b{font-size:13.5px;font-weight:900;color:var(--k2add-ink,#C2410C);white-space:nowrap}
+  .k2addtop b .k2plus{color:var(--k2add-plus,#FF6F0F);margin-right:2px}
+  .k2addtop small{
+    font-size:10.5px;font-weight:700;color:var(--k2add-sub,#8A8177);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  .k2addtop i{margin-left:auto;font-style:normal;color:var(--k2add-ink,#C2410C);font-size:17px;font-weight:900;flex:none}
+  .k2addtop:active{background:var(--k2add-bg2,#FFE7D3)}
   .k2hint{margin:-3px 2px 0;font-size:11.5px;font-weight:700;color:#6E675D;line-height:1.4}
   .k2hint b{color:#E15E06;font-weight:900}
   /* 지시서가 이미 있으면 사진 화면에서 바로 지시서로 건너뛰는 칩 */
@@ -1812,6 +1828,11 @@
         <h2>📋 출고지시서</h2>
         <span class="k2right" id="k2SheetRight"></span>
       </div>
+      <button type="button" class="k2addtop" id="k2AddTop">
+        <b><span class="k2plus" aria-hidden="true">＋</span>판매완료 등록</b>
+        <small>사진 2장 → 🤖 AI 5칸</small>
+        <i aria-hidden="true">›</i>
+      </button>
       <div class="k2strip" id="k2Strip" hidden>
         <span class="k2ok" aria-hidden="true">✓</span><span>사진 · 품번 · 수거번호 그대로 들어갔어요</span>
       </div>
@@ -3790,7 +3811,9 @@
       "AI 응답이 늦어요 · 잠시 뒤 다시": "AI ตอบช้า · ลองใหม่ภายหลัง",
       "칸을 채웠어요": "เติมแล้ว",
       "AI가 읽은 값이 없어요 · 직접 적어 주세요": "AI อ่านค่าไม่ได้ · พิมพ์เอง",
-      "당근 604D": "คารอท 604D"
+      "당근 604D": "คารอท 604D",
+      "판매완료 등록": "ลงทะเบียนขายแล้ว",
+      "사진 2장 → 🤖 AI 5칸": "รูป 2 → 🤖 AI 5 ช่อง"
     },
     en: {
       "사진 2장 → 지시서": "2 photos → list",
@@ -3847,7 +3870,9 @@
       "AI 응답이 늦어요 · 잠시 뒤 다시": "AI is slow · try again shortly",
       "칸을 채웠어요": "filled in",
       "AI가 읽은 값이 없어요 · 직접 적어 주세요": "AI read no values · type them yourself",
-      "당근 604D": "Karrot 604D"
+      "당근 604D": "Karrot 604D",
+      "판매완료 등록": "Register sold",
+      "사진 2장 → 🤖 AI 5칸": "2 photos → 🤖 AI 5 fields"
     }
   };
   (function () {
@@ -11154,6 +11179,7 @@
       toast(T('사진 2장이 이미 있어요 · 사진을 눌러 바꿔요'));
     });
     if ($('k2ToList')) $('k2ToList').addEventListener('click', k2GoSheet);
+    if ($('k2AddTop')) $('k2AddTop').addEventListener('click', k2GoForm);
     if ($('k2AiFill')) $('k2AiFill').addEventListener('click', function () { k2Ai(); });
     if ($('k2Make')) $('k2Make').addEventListener('click', k2Make);
     if ($('k2Price')) $('k2Price').addEventListener('blur', k2PriceFmt);
