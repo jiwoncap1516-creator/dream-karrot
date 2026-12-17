@@ -1323,6 +1323,13 @@
   .k2head .k2right{margin-left:auto;font-size:11.5px;font-weight:900;color:#E15E06;white-space:nowrap}
   .k2hint{margin:-3px 2px 0;font-size:11.5px;font-weight:700;color:#6E675D;line-height:1.4}
   .k2hint b{color:#E15E06;font-weight:900}
+  /* 지시서가 이미 있으면 사진 화면에서 바로 지시서로 건너뛰는 칩 */
+  .k2tolist{
+    display:flex;align-items:center;gap:6px;width:100%;border:1.5px solid #FFD2B0;background:#FFF1E6;
+    color:#E15E06;border-radius:12px;padding:9px 11px;font-size:12px;font-weight:900;text-align:left;
+    letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .k2tolist:active{background:#FFE7D3}
   /* ① 사진 2장 */
   .k2shotcard{
     background:#fff;border:1.5px solid #E9E3D9;border-radius:18px;padding:12px;
@@ -1715,6 +1722,7 @@
         <span class="k2right">사진 2장 → 지시서</span>
       </div>
       <p class="k2hint" data-i18n-html="k2hint">사진 2장만 올리면 <b>AI가 5칸을 채워요</b> · 고칠 곳만 고치세요</p>
+      <button type="button" class="k2tolist" id="k2ToList" hidden>📋 출고지시서 보기</button>
 
       <section class="k2shotcard">
         <div class="k2shotrow">
@@ -3728,6 +3736,8 @@
     th: {
       "사진 2장 → 지시서": "2 รูป → ใบสั่ง",
       "🥕 당근 출고": "🥕 ส่งคารอท",
+      "📋 출고지시서 {n}건 보기": "📋 ดูใบสั่งส่ง {n} ใบ",
+      "📋 출고지시서 · 출고 대기 보기": "📋 ดูใบสั่งส่ง · รอส่ง",
       "달력에서 날짜 고르기": "เลือกวันที่จากปฏิทิน",
       "상품 사진": "รูปสินค้า",
       "수거 정보": "ข้อมูลรับของ",
@@ -3782,6 +3792,8 @@
     en: {
       "사진 2장 → 지시서": "2 photos → list",
       "🥕 당근 출고": "🥕 Karrot ship",
+      "📋 출고지시서 {n}건 보기": "📋 See {n} pack lists",
+      "📋 출고지시서 · 출고 대기 보기": "📋 See pack lists · to ship",
       "달력에서 날짜 고르기": "Pick a date on the calendar",
       "상품 사진": "Item photo",
       "수거 정보": "Pickup info",
@@ -10510,7 +10522,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, busy: false, view: '', box: '' };
+  var K2 = { a: null, b: null, busy: false, view: '', box: '', manual: false };
   var K2_WD = {
     ko: ['일', '월', '화', '수', '목', '금', '토'],
     th: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
@@ -10601,11 +10613,13 @@
   /* ── 화면 ── */
   function k2GoForm() {
     K2.view = 'form';
+    K2.manual = true;
     renderKs(true);
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
   function k2GoSheet() {
     K2.view = 'sheet';
+    K2.manual = true;
     renderKs(true);
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
@@ -10791,9 +10805,18 @@
     var form = $('k2Form'), sheet = $('k2Sheet');
     if (!form || !sheet) return;
     var wait = k2Rows(0), pend = k2Rows(1), done = k2Rows(2);
-    if (!K2.view) K2.view = (wait.length || pend.length || done.length) ? 'sheet' : 'form';
+    /* 사장님이 직접 고르기 전에는 자료가 들어오는 대로 다시 정한다 — 지시서가 있으면 지시서 화면부터 */
+    if (!K2.manual) K2.view = (pend.length || done.length) ? 'sheet' : 'form';
+    if (!K2.view) K2.view = 'form';
     form.hidden = (K2.view !== 'form');
     sheet.hidden = (K2.view !== 'sheet');
+    /* 사진 화면인데 지시서·출고 대기가 있으면 건너뛰는 칩 */
+    var tl = $('k2ToList');
+    if (tl) {
+      var show = (K2.view === 'form') && (pend.length || wait.length || done.length);
+      tl.hidden = !show;
+      if (show) tl.textContent = pend.length ? T('📋 출고지시서 {n}건 보기', { n: pend.length }) : T('📋 출고지시서 · 출고 대기 보기');
+    }
     var bb = $('badgeKS');
     if (bb) { bb.hidden = !pend.length; bb.textContent = String(pend.length); }
     if (K2.view !== 'sheet') return;
@@ -11058,6 +11081,7 @@
       saveItems();
       try { render(); } catch (e) {}
       K2.view = 'sheet';
+      K2.manual = true;
       renderKs(true);
       try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
       toast(no ? T('📋 {no} 출고지시서를 만들었어요', { no: noLabel(no) }) : T('📋 출고지시서를 만들었어요'));
@@ -11092,6 +11116,7 @@
     ksSetStage(it, 1);
     saveItems();
     K2.view = 'sheet';
+    K2.manual = true;
     renderKs(true);
     toast(T('📋 지시서로 옮겼어요'));
   }
@@ -11122,6 +11147,7 @@
       if (!K2.b) { try { $('k2FileB').click(); } catch (e) {} return; }
       toast(T('사진 2장이 이미 있어요 · 사진을 눌러 바꿔요'));
     });
+    if ($('k2ToList')) $('k2ToList').addEventListener('click', k2GoSheet);
     if ($('k2AiFill')) $('k2AiFill').addEventListener('click', function () { k2Ai(); });
     if ($('k2Make')) $('k2Make').addEventListener('click', k2Make);
     if ($('k2Price')) $('k2Price').addEventListener('blur', k2PriceFmt);
