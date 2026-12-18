@@ -1959,18 +1959,18 @@
 
     <!-- 머리 — 큼직한 2칸 전환 바 (사진 화면 · 지시서 화면 어디서나 늘 보인다) -->
     <div class="k2switch" id="k2Switch" role="tablist" aria-label="당근 출고 화면">
-      <button type="button" class="k2sw on" id="k2TabForm" role="tab" aria-selected="true">
+      <button type="button" class="k2sw" id="k2TabForm" role="tab" aria-selected="false">
         <span class="k2sw-i" aria-hidden="true">📝</span>
         <span class="k2sw-t">출고지시서 만들기</span>
       </button>
-      <button type="button" class="k2sw" id="k2TabList" role="tab" aria-selected="false">
+      <button type="button" class="k2sw on" id="k2TabList" role="tab" aria-selected="true">
         <span class="k2sw-i" aria-hidden="true">📋</span>
         <span class="k2sw-t">출고지시서 <b id="k2TabN">(0건)</b></span>
       </button>
     </div>
 
     <!-- ① 사진 2장 → ② 고칠 칸 → 📋 출고지시서 만들기 -->
-    <section id="k2Form">
+    <section id="k2Form" hidden>
       <p class="k2hint" data-i18n-html="k2hint">사진 2장을 <b>순서 상관없이</b> 올리면 <b>AI가 알아서 읽고 5칸을 채워요</b> · 고칠 곳만 고치세요</p>
 
       <section class="k2shotcard">
@@ -2054,7 +2054,7 @@
     </section>
 
     <!-- 📋 출고지시서 — 사진 2장 · 수거번호 · 출고 날짜 · 품번 · 상품명 · 판매금액 -->
-    <section class="k2sheet" id="k2Sheet" hidden>
+    <section class="k2sheet" id="k2Sheet">
       <div class="k2head">
         <span class="k2right" id="k2SheetRight"></span>
       </div>
@@ -7310,6 +7310,7 @@
     } else if (state.tab === 'kship') {
       $('brandTitle').innerHTML = T('🥕 당근 <em>출고</em>');
       $('brandSub').textContent = T('사진 2장 → 지시서');
+      try { k2EnterTab(); } catch (e) {}
       renderKs(true);
     } else {
       $('brandTitle').innerHTML = T('📸 찍기 <em>분할</em>');
@@ -10975,7 +10976,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, busy: false, view: '', box: '', manual: false, sel: {}, undo: [], src: 'main' };
+  var K2 = { a: null, b: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], src: 'main' };
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -11600,6 +11601,21 @@
   }
 
   /* ── 화면 ── */
+  /* v35 — 지시서 만들기 화면에 올린 사진이나 적은 칸이 있는지 (출고 날짜는 늘 채워져 있어 뺀다) */
+  function k2FormBusy() {
+    if (K2.a || K2.b) return true;
+    var ids = ['k2No', 'k2Kno', 'k2Name', 'k2Price'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el && String(el.value || '').trim()) return true;
+    }
+    return false;
+  }
+  /* v35 — 4번 탭에 들어오면 기본은 📋 출고지시서 전체 목록.
+     사진·칸을 채워 작업 중인 만들기 화면은 그대로 둔다 */
+  function k2EnterTab() {
+    if (!k2FormBusy()) K2.manual = false;
+  }
   function k2GoForm() {
     K2.view = 'form';
     K2.manual = true;
@@ -11903,10 +11919,10 @@
     var sellerBox = $('k2Seller'), sw = $('k2Switch');
     var wait = k2Rows(0), pend = k2Rows(1), done = k2Rows(2);
     var onSeller = (K2.src === 'seller');
-    /* 사장님이 직접 고르기 전에는 자료가 들어오는 대로 다시 정한다
-       v31 — 패킹할 지시서가 남아 있을 때만 지시서 화면부터, 완료 내역만 있으면 사진 2장 화면부터 */
-    if (!K2.manual) K2.view = pend.length ? 'sheet' : 'form';
-    if (!K2.view) K2.view = 'form';
+    /* v35 — 4번 탭에 들어가면 기본은 📋 출고지시서 전체 목록.
+       사진을 올려 지시서를 만드는 중이거나 사장님이 직접 고른 화면은 그대로 둔다 */
+    if (!K2.manual) K2.view = 'sheet';
+    if (!K2.view) K2.view = 'sheet';
     /* 맨 위 오늘 출고·매출 카드와 서브탭은 두 화면 모두 늘 보인다 */
     k2PaintSum();
     k2PaintSrc();
