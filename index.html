@@ -1500,6 +1500,8 @@
     color:transparent;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;
   }
   .k2all[aria-checked="true"] .k2ckb{background:#FF6F0F;border-color:#FF6F0F;color:#fff}
+  /* v36 — ☑️ 오늘만 체크 (전체선택 바로 옆 · 오늘 지시서가 없으면 비활성) */
+  .k2today-sel:disabled{opacity:.45}
   .k2bar .k2seln{
     margin-left:auto;font-size:11.5px;font-weight:900;color:#9A9288;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;min-width:0;
@@ -1598,6 +1600,9 @@
   @media (max-width:359px){
     .k2sw{height:54px;font-size:12.5px;padding:0 5px}
     .k2sw .k2sw-i{font-size:16px}
+    .k2bar .k2bt{gap:5px}
+    .k2bar .k2all{font-size:11.5px;padding:0 8px 0 5px;gap:4px}
+    .k2bar .k2all .k2ckb{width:22px;height:22px;font-size:14px;border-radius:7px}
     .k2c-kno b{font-size:19px}
     .k2c-nm{font-size:14px}
     .k2c-price{font-size:17px}
@@ -2062,6 +2067,9 @@
         <div class="k2bt">
           <button type="button" class="k2all" id="k2SelAll" role="checkbox" aria-checked="false">
             <span class="k2ckb" aria-hidden="true">✓</span><span>전체선택</span>
+          </button>
+          <button type="button" class="k2all k2today-sel" id="k2SelToday" role="checkbox" aria-checked="false" disabled>
+            <span class="k2ckb" aria-hidden="true">✓</span><span>오늘만 체크</span>
           </button>
           <span class="k2seln" id="k2SelN">체크한 지시서 없음</span>
         </div>
@@ -4291,6 +4299,21 @@
     Object.keys(DICT_V34).forEach(function (lg) {
       if (!DICT[lg]) DICT[lg] = {};
       Object.keys(DICT_V34[lg]).forEach(function (k) { DICT[lg][k] = DICT_V34[lg][k]; });
+    });
+  })();
+  /* v36 — 4번 탭 ☑️ 오늘만 체크 */
+  var DICT_V36 = {
+    th: {
+      "오늘만 체크": "เลือกเฉพาะวันนี้"
+    },
+    en: {
+      "오늘만 체크": "Today only"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V36).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V36[lg]).forEach(function (k) { DICT[lg][k] = DICT_V36[lg][k]; });
     });
   })();
   var REV = { th: {}, en: {} };
@@ -11795,6 +11818,18 @@
     var all = pend.length > 0 && n === pend.length;
     var allBtn = $('k2SelAll');
     if (allBtn) allBtn.setAttribute('aria-checked', all ? 'true' : 'false');
+    /* v36 — 오늘만 체크: 오늘(MM/DD · KST) 지시서가 모두 골라졌을 때만 체크 표시 · 오늘 건이 없으면 비활성 */
+    var tmd = k2TodayMd(), tRows = [], tN = 0;
+    pend.forEach(function (x) {
+      if (k2DayKey(x.kdate) !== tmd) return;
+      tRows.push(x);
+      if (K2.sel[x.id]) tN++;
+    });
+    var todayBtn = $('k2SelToday');
+    if (todayBtn) {
+      todayBtn.setAttribute('aria-checked', (tRows.length && tN === tRows.length) ? 'true' : 'false');
+      todayBtn.disabled = !tRows.length;
+    }
     var selN = $('k2SelN');
     if (selN) selN.textContent = n ? T('{n} 선택', { n: k2Cnt(n) }) : T('체크한 지시서 없음');
     var done = $('k2DoneSel');
@@ -11835,6 +11870,18 @@
     var n = pend.filter(function (x) { return !!K2.sel[x.id]; }).length;
     if (pend.length && n === pend.length) K2.sel = {};
     else pend.forEach(function (x) { K2.sel[x.id] = 1; });
+    k2PaintCards();
+    k2PaintSel();
+  }
+
+  /* v36 — 오늘만 체크 — 오늘(MM/DD · KST) 출고지시서만 한 번에 체크 / 다시 누르면 오늘 것만 해제 */
+  function k2SelToggleToday() {
+    var pend = k2Rows(1), tmd = k2TodayMd();
+    var today = pend.filter(function (x) { return k2DayKey(x.kdate) === tmd; });
+    if (!today.length) return;
+    var on = today.every(function (x) { return !!K2.sel[x.id]; });
+    if (on) today.forEach(function (x) { delete K2.sel[x.id]; });
+    else today.forEach(function (x) { K2.sel[x.id] = 1; });
     k2PaintCards();
     k2PaintSel();
   }
@@ -12292,6 +12339,7 @@
     if ($('ksRevTo')) { $('ksRevTo').addEventListener('change', ksRevPaint); }
     if ($('keSave')) $('keSave').addEventListener('click', k2SaveEdit);
     if ($('k2SelAll')) $('k2SelAll').addEventListener('click', k2SelToggleAll);
+    if ($('k2SelToday')) $('k2SelToday').addEventListener('click', k2SelToggleToday);
     if ($('k2DoneSel')) $('k2DoneSel').addEventListener('click', k2DoneSelected);
     if ($('k2Undo')) $('k2Undo').addEventListener('click', k2UndoLast);
     if ($('k2AiFill')) $('k2AiFill').addEventListener('click', function () { k2Ai(); });
