@@ -1,5 +1,20 @@
 # 드림 당근·번장 관리 (설치형 웹앱 · PWA)
 
+## v42 (2026-12-19) — 📸 1번 탭 연속 카메라 · 음성 인식 한국어(ko) 고정
+
+**1번 탭 `1. 사진` — 📸 연속 카메라** (승인 시안 `work/_karrot_cam_preview` 그대로)
+- 기존 `카메라로 찍기` 자리를 **`📸 연속 카메라 / 여러 장 바로 찍기`** 버튼으로 바꾸고, 그 아래 점선 보조 버튼 **`📷 기본 카메라로 한 장만 찍기`**(기존 `<input id="stCam" capture="environment">` 그대로)를 둡니다. `🖼️ 앨범에서 여러 장`은 그대로.
+- `📸 연속 카메라` → 풀스크린 카메라(`#camScreen`): `getUserMedia({video:{facingMode:{ideal}, width:{ideal:1920}, height:{ideal:1920}}, audio:false})` · 상단 `✕ 닫기` · `● 연속 촬영 · N장` · `⚡ 자동`(기기 `torch` 지원 시 토글, 미지원이면 비활성) · 뷰파인더 가이드 프레임(`옷 전체가 프레임 안에 들어오게 맞춰 주세요`) · 하단 썸네일 가로 줄(최대 6장 `MAX_PHOTOS`, 각 `✕` 삭제) · `🔄 전환`(전/후면) · 큰 원형 셔터(깜빡임 + canvas JPEG 캡처) · `✅ 완료 (N장)`.
+- `완료` → 스트림 트랙 모두 `stop()` · 촬영분을 `File` 로 만들어 기존 `addFiles(files)`에 한꺼번에 넘겨 1번 탭 분할·저장 흐름 그대로. 권한 거부·미지원 브라우저는 토스트 + 기본 카메라(`stCam.click()`)로 안전 폴백.
+- 한·태·영 번역 (`DICT_V42`). 시안 3의 기술 줄(`OpenAI Whisper 요청 …`)은 실제 화면에 넣지 않음.
+
+**음성 인식 언어 고정 (`micTranscribe`)**
+- `mpLang` 기본값이 `auto` 였고 `FormData`에 전혀 실리지 않던 것을 **상단 앱 언어(`curLang`)에 맞춤**(`ko`→`ko`, `th`→`th`, `en`→`en` + `auto` 선택지). 사용자가 직접 고르면 `localStorage`(`dkpw_miclang_v1`)에 유지되고, 따로 고른 적이 없으면 앱 언어를 바꿀 때 함께 따라갑니다.
+- `micTranscribe()`에서 `lang !== 'auto'` 이면 **`fd.append('language', lang)`** 실제 전달. `prompt` 힌트는 `ko`→한국어만, `th`→태국어만, `en`→영어만 넣어 다른 언어로 튀지 않게 함.
+- `가단·총장·가격·상품명` 채움 시 방금 채워진 칸을 주황 테두리(`.voiced`)로 잠깐 강조하고 `✅ N칸을 채웠어요 · 확인하고 고쳐 주세요` 표시(완료 상태에서도 인식 언어 선택 유지).
+- `sw.js` 캐시 `dream-karrot-v42` · `data-app-version="42"`.
+- 검증: `_test/v42/test_v42.py` (getUserMedia 모사 — 연속 3장 촬영 → 1장 삭제 → 2장 완료 추가 · 390/320 넘침·겹침 0 · Whisper `language=ko`·`가단 54 총장 68 가격 35000 폴로 패딩 조끼` 파싱) · `_test/v42/live_v42_readonly.py` (라이브 md5 일치 · 읽기 전용 · 390px 스크린샷).
+
 ## v41 (2026-12-19) — 🔍 렌즈 403 해결 (sandbox iframe · Origin: null)
 
 v40의 2번 탭 `🔍 렌즈` 버튼이 실제 브라우저에서 `https://lens.google.com/v3/upload` **HTTP 403 (Forbidden)** 으로 막히던 문제를 고쳤습니다.

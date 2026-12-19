@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="41">
+<html lang="ko" data-app-version="42">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -684,7 +684,9 @@
   .mp-opt label{display:flex;align-items:center;gap:5px;font-weight:800}
   .mp-opt input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
   .micpanel.done .mp-lvl,.micpanel.done .mp-live,.micpanel.done .mp-big,
-  .micpanel.done .mp-opt,.micpanel.done .mp-note{display:none}
+  .micpanel.done .mp-note{display:none}
+  .micpanel.done .mp-opt{margin-top:6px}
+  .micpanel.done .mp-opt > label:first-child{display:none}
   .mp-opt select{
     font-family:inherit;font-size:11.5px;font-weight:800;color:var(--sub);
     background:var(--input);border:1px solid var(--line);border-radius:8px;padding:4px 6px;
@@ -2258,6 +2260,169 @@
     .v37-meas .f.v40-price input{font-size:14px}
     .v37-meas .f.v40-price i{font-size:8.5px}
   }
+  /* ══════════════ v42 — 1번 탭 연속 카메라 + 음성 언어/채운 칸 강조 ══════════════ */
+  .shoot.v2{gap:8px}
+  .shoot.v2 .shot{
+    min-height:98px;padding:13px 6px;gap:4px;border-radius:14px;transition:transform .08s ease;
+  }
+  .shoot.v2 .shot .ico{font-size:27px;line-height:1}
+  .shoot.v2 .shot .lb{font-size:13.5px;font-weight:900;letter-spacing:-.35px;line-height:1.2}
+  .shoot.v2 .shot .sub{font-size:10.5px;font-weight:700;letter-spacing:-.1px;line-height:1.3}
+  .shoot.v2 .shot.cam{
+    background:linear-gradient(180deg,rgba(194,109,45,.19),rgba(194,109,45,.10));
+    border-color:var(--accent);color:var(--accent);
+    box-shadow:0 4px 12px -8px rgba(194,109,45,.85);
+  }
+  .shoot.v2 .shot.cam .sub{color:var(--accent);opacity:.95}
+  .shoot.v2 .shot.album{border-color:var(--line2);border-style:dashed}
+  .cam1btn{
+    display:flex;align-items:center;justify-content:center;gap:5px;width:100%;
+    margin:9px 0 0;padding:8px 10px;border:1px dashed var(--line2);border-radius:10px;
+    background:transparent;color:var(--sub);font-size:11.5px;font-weight:800;
+    letter-spacing:-.2px;line-height:1.2;white-space:nowrap;
+  }
+  .cam1btn .ico{font-size:12px;line-height:1}
+  .cam1btn:active{background:var(--soft)}
+
+  /* 연속 촬영 풀스크린 카메라 */
+  .camscreen{
+    position:fixed;inset:0;z-index:94;display:none;flex-direction:column;
+    width:100%;height:100vh;height:100dvh;overflow:hidden;
+    background:#0c0b0a;color:#fff;
+  }
+  .camscreen.on{display:flex}
+  .camscreen .em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;font-style:normal;line-height:1}
+  .camtop{
+    position:relative;z-index:4;flex:none;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;
+    padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#0c0b0a;
+  }
+  .campill{
+    display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 12px;
+    border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.17);
+    color:#fff;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+  }
+  .campill.off{opacity:.42}
+  .camclose{grid-column:1;justify-self:start;padding-left:11px}
+  .camflash{grid-column:3;justify-self:end}
+  .cambadge{
+    grid-column:2;justify-self:center;display:inline-flex;align-items:center;gap:6px;
+    height:38px;padding:0 14px 0 11px;border-radius:999px;background:#c26d2d;color:#fff;
+    font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+    box-shadow:0 5px 16px -6px rgba(194,109,45,.95);font-variant-numeric:tabular-nums;
+  }
+  .recdot{width:9px;height:9px;border-radius:50%;background:#ff6154;flex:none;box-shadow:0 0 0 3px rgba(255,97,84,.28)}
+  .camview{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#141210}
+  .camview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#141210}
+  .camview::after{
+    content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 80%,rgba(0,0,0,.36));
+  }
+  .camwait{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+    font-size:12.5px;font-weight:800;color:rgba(255,255,255,.8);white-space:nowrap;
+  }
+  .camfx{position:absolute;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none;transition:opacity .13s ease}
+  .camfx.on{opacity:.78;transition:none}
+  .vfframe{
+    position:absolute;left:24px;right:24px;top:28px;bottom:30px;z-index:2;
+    border-radius:22px;border:1.5px solid rgba(255,255,255,.34);
+    box-shadow:0 0 0 9999px rgba(8,7,6,.20);pointer-events:none;
+  }
+  .vfgrid{position:absolute;inset:0;border-radius:20px;overflow:hidden}
+  .vfgrid i{position:absolute;background:rgba(255,255,255,.13)}
+  .vfgrid .v{top:0;bottom:0;width:1px}
+  .vfgrid .h{left:0;right:0;height:1px}
+  .vfgrid .v1{left:33.33%}
+  .vfgrid .v2{left:66.66%}
+  .vfgrid .h1{top:33.33%}
+  .vfgrid .h2{top:66.66%}
+  .vfcorner{position:absolute;width:30px;height:30px;border:0 solid rgba(255,255,255,.95);filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+  .vfcorner.tl{left:-1px;top:-1px;border-left-width:4px;border-top-width:4px;border-top-left-radius:20px}
+  .vfcorner.tr{right:-1px;top:-1px;border-right-width:4px;border-top-width:4px;border-top-right-radius:20px}
+  .vfcorner.bl{left:-1px;bottom:-1px;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:20px}
+  .vfcorner.br{right:-1px;bottom:-1px;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:20px}
+  .vftip{
+    position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:2;
+    margin:0;padding:7px 13px;border-radius:999px;background:rgba(12,11,10,.62);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    color:rgba(255,255,255,.94);font-size:12px;font-weight:800;letter-spacing:-.2px;
+    white-space:nowrap;line-height:1.2;
+  }
+  .cambottom{
+    position:relative;z-index:4;flex:none;margin-top:-22px;
+    padding:14px 12px calc(12px + env(safe-area-inset-bottom));
+    background:#151311;border-radius:24px 24px 0 0;
+    border-top:1px solid rgba(255,255,255,.09);box-shadow:0 -14px 34px rgba(0,0,0,.55);
+  }
+  .shotshead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+  .shotshead b{font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:rgba(255,255,255,.88)}
+  .shotshead b em{font-style:normal;color:#f2a566;margin-left:3px;font-variant-numeric:tabular-nums}
+  .shotshead span{font-size:11px;font-weight:700;color:rgba(255,255,255,.48);white-space:nowrap}
+  .shotslist{
+    display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);gap:8px;
+    margin:0;padding:0;list-style:none;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .shotslist:empty{display:none}
+  .shotitem{position:relative;min-width:0}
+  .shotthumb{
+    position:relative;display:block;width:100%;aspect-ratio:1/1;border-radius:14px;
+    background:#242220;object-fit:cover;border:2px solid rgba(255,255,255,.17);overflow:hidden;
+  }
+  .shotx{
+    position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    background:rgba(12,11,10,.84);border:1.5px solid rgba(255,255,255,.45);color:#fff;
+    font-size:11.5px;font-weight:900;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.45);
+  }
+  .shotcap{
+    display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.1px;color:rgba(255,255,255,.92);
+    white-space:nowrap;line-height:1.2;
+  }
+  .shotcap i{
+    font-style:normal;display:inline-flex;align-items:center;justify-content:center;
+    min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#c26d2d;color:#fff;
+    font-size:9.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .camctrl{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:12px;height:86px}
+  .camswitch{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;height:46px;padding:0 13px;
+    border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.17);
+    color:#fff;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+  }
+  .shutter{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:86px;height:86px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 1px rgba(0,0,0,.4),0 8px 20px -8px rgba(0,0,0,.9);
+  }
+  .shutter:active{transform:translate(-50%,-50%) scale(.94)}
+  .shutter i{display:block;width:66px;height:66px;border-radius:50%;background:#fff}
+  .camdone{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;height:58px;padding:0 13px;
+    border-radius:17px;background:linear-gradient(180deg,#2bb15f,#178a45);color:#fff;
+    font-size:15.5px;font-weight:900;letter-spacing:-.3px;line-height:1;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 8px 20px -8px rgba(23,138,69,.9),inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .camhint{margin:6px 0 0;text-align:center;font-size:11px;font-weight:600;line-height:1.4;color:rgba(255,255,255,.52);letter-spacing:-.1px;word-break:keep-all}
+
+  /* 음성으로 방금 채운 칸 — 주황 테두리 강조 */
+  .mline.voiced,.input.voiced,.bignum.voiced{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+    background:var(--card);
+  }
+  .mline.voiced .inch{background:var(--accent-soft)}
+  .mline.voiced input,.bignum.voiced input{color:var(--text)}
+  @media (max-width:359px){
+    .camscreen .camdone{font-size:13px;padding:0 8px;gap:3px}
+    .camscreen .shutter{width:74px;height:74px;border-width:3.5px}
+    .camscreen .shutter i{width:56px;height:56px}
+    .camscreen .camswitch{padding:0 10px;font-size:12px}
+    .mp-row button{font-size:11px;letter-spacing:-.4px;padding:10px 3px}
+  }
 </style>
 </head>
 <body>
@@ -2636,20 +2801,21 @@
       <h2>1. 사진</h2>
       <span class="cnt" id="stPhotoCnt">0장</span>
     </div>
-    <div class="shoot">
-      <label class="shot cam">
-        <span class="ico">📸</span>
-        <span class="lb">카메라로 찍기</span>
-        <span class="sub">누르면 바로 카메라</span>
-        <input type="file" id="stCam" accept="image/*" capture="environment" />
-      </label>
+    <div class="shoot v2">
+      <button type="button" class="shot cam" id="stCamCont" aria-label="연속 카메라 — 여러 장 바로 찍기">
+        <span class="ico" aria-hidden="true">📸</span>
+        <span class="lb">연속 카메라</span>
+        <span class="sub">여러 장 바로 찍기</span>
+      </button>
       <label class="shot album">
-        <span class="ico">🖼️</span>
+        <span class="ico" aria-hidden="true">🖼️</span>
         <span class="lb">앨범에서 여러 장</span>
         <span class="sub">한 번에 2~6장</span>
         <input type="file" id="stAlbum" accept="image/*" multiple />
       </label>
     </div>
+    <button type="button" class="cam1btn" id="stCamOne"><span class="ico" aria-hidden="true">📷</span>기본 카메라로 한 장만 찍기</button>
+    <input type="file" id="stCam" accept="image/*" capture="environment" hidden />
     <div class="pgrid" id="stPGrid"></div>
     <p class="hint" id="stPHint">사진 장수에 맞춰 나눠요 — 1~4장 7컷 · 5장 8컷 · 6장 9컷. 마지막 컷에 품번이 찍혀요.</p>
     <button type="button" class="linkbtn" id="stClear" style="display:none">사진 모두 지우기</button>
@@ -2977,13 +3143,44 @@
     <span class="sp"></span>
     <label class="mp-sel" for="mpLang"><span>인식 언어</span>
       <select id="mpLang">
+        <option value="ko">한국어 (ko)</option>
+        <option value="th">태국어 (th)</option>
+        <option value="en">영어 (en)</option>
         <option value="auto">자동</option>
-        <option value="ko">한국어</option>
-        <option value="th">태국어</option>
       </select>
     </label>
   </div>
   <p class="mp-note" id="mpNote">말끝에 “끝”·“다음”이라고 하면 바로 끝나고, 조용해져도 1.8초 뒤 자동으로 끝나요</p>
+</div>
+
+<!-- ══════════════ 📸 연속 카메라 (전체 화면 · v42) ══════════════ -->
+<div class="camscreen" id="camScreen" role="dialog" aria-modal="true" aria-label="연속 촬영 카메라" aria-hidden="true">
+  <header class="camtop">
+    <button type="button" class="campill camclose" id="camClose">✕ 닫기</button>
+    <div class="cambadge"><span class="recdot" aria-hidden="true"></span><span id="camBadge">연속 촬영 · 0장</span></div>
+    <button type="button" class="campill camflash" id="camFlash" aria-label="플래시 자동">⚡ 자동</button>
+  </header>
+  <div class="camview">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <div class="camwait" id="camWait">카메라 여는 중…</div>
+    <div class="camfx" id="camFx" aria-hidden="true"></div>
+    <div class="vfframe">
+      <div class="vfgrid" aria-hidden="true"><i class="v v1"></i><i class="v v2"></i><i class="h h1"></i><i class="h h2"></i></div>
+      <i class="vfcorner tl" aria-hidden="true"></i><i class="vfcorner tr" aria-hidden="true"></i>
+      <i class="vfcorner bl" aria-hidden="true"></i><i class="vfcorner br" aria-hidden="true"></i>
+      <p class="vftip">옷 전체가 프레임 안에 들어오게 맞춰 주세요</p>
+    </div>
+  </div>
+  <section class="cambottom">
+    <div class="shotshead"><b>찍은 사진 <em id="camCount">0장</em></b><span id="camMax">최대 6장</span></div>
+    <ol class="shotslist" id="camShots"></ol>
+    <div class="camctrl">
+      <button type="button" class="camswitch" id="camSwitch" aria-label="카메라 전환">🔄 전환</button>
+      <button type="button" class="shutter" id="camShutter" aria-label="사진 찍기"><i aria-hidden="true"></i></button>
+      <button type="button" class="camdone" id="camDone"><span class="em" aria-hidden="true">✅</span><span id="camDoneTxt">완료 (0장)</span></button>
+    </div>
+    <p class="camhint">셔터를 누르면 한 장씩 담기고, 완료하면 1번 탭에 한꺼번에 올라가요</p>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4975,6 +5172,95 @@
   Object.keys(DICT_V40).forEach(function (lg) {
     Object.keys(DICT_V40[lg]).forEach(function (key) { DICT[lg][key] = DICT_V40[lg][key]; });
   });
+  /* v42 — 1번 탭 연속 카메라 · 음성 인식 언어(ko/th/en) */
+  var DICT_V42 = {
+    th: {
+      "연속 카메라": "กล้องต่อเนื่อง",
+      "여러 장 바로 찍기": "ถ่ายหลายรูปทันที",
+      "연속 카메라 — 여러 장 바로 찍기": "กล้องต่อเนื่อง — ถ่ายหลายรูปทันที",
+      "기본 카메라로 한 장만 찍기": "กล้องปกติถ่ายรูปเดียว",
+      "연속 촬영 카메라": "กล้องถ่ายต่อเนื่อง",
+      "✕ 닫기": "✕ ปิด",
+      "연속 촬영 · {n}장": "ถ่ายต่อเนื่อง · {n} รูป",
+      "⚡ 자동": "⚡ อัตโนมัติ",
+      "⚡ 켜짐": "⚡ เปิด",
+      "플래시 자동": "แฟลชอัตโนมัติ",
+      "플래시 켜짐": "แฟลชเปิด",
+      "플래시 미지원": "ไม่รองรับแฟลช",
+      "이 기기는 플래시를 지원하지 않아요": "อุปกรณ์นี้ไม่รองรับแฟลช",
+      "옷 전체가 프레임 안에 들어오게 맞춰 주세요": "จัดเสื้อให้อยู่ในกรอบทั้งหมด",
+      "찍은 사진": "รูปที่ถ่าย",
+      "최대 {n}장": "สูงสุด {n} รูป",
+      "사진": "รูป",
+      "🔄 전환": "🔄 สลับกล้อง",
+      "카메라 전환": "สลับกล้อง",
+      "사진 찍기": "ถ่ายรูป",
+      "완료 ({n}장)": "เสร็จ ({n} รูป)",
+      "셔터를 누르면 한 장씩 담기고, 완료하면 1번 탭에 한꺼번에 올라가요": "กดชัตเตอร์ทีละรูป แล้วกดเสร็จเพื่อเพิ่มลงแท็บ 1 พร้อมกัน",
+      "카메라 여는 중…": "กำลังเปิดกล้อง…",
+      "카메라 화면을 기다리는 중…": "กำลังรอภาพจากกล้อง…",
+      "사진을 먼저 찍어 주세요": "ถ่ายรูปก่อนนะ",
+      "찍은 사진 {n}장을 버릴까요?": "ทิ้งรูปที่ถ่ายไว้ {n} รูปไหม?",
+      "사진을 저장하지 못했어요": "บันทึกรูปไม่สำเร็จ",
+      "카메라를 허락해 주세요 · 기본 카메라로 열게요": "กรุณาอนุญาตกล้อง · จะเปิดกล้องปกติให้",
+      "카메라를 찾을 수 없어요 · 기본 카메라로 열게요": "ไม่พบกล้อง · จะเปิดกล้องปกติให้",
+      "카메라를 열 수 없어요 · 기본 카메라로 열게요": "เปิดกล้องไม่ได้ · จะเปิดกล้องปกติให้",
+      "이 브라우저에서는 연속 카메라를 못 써요 · 기본 카메라로 열게요": "เบราว์เซอร์นี้ใช้กล้องต่อเนื่องไม่ได้ · จะเปิดกล้องปกติให้",
+      "카메라를 바꾸지 못했어요": "สลับกล้องไม่ได้",
+      "플래시를 켤 수 없어요": "เปิดแฟลชไม่ได้",
+      "인식 언어": "ภาษาที่รับรู้",
+      "한국어 (ko)": "เกาหลี (ko)",
+      "태국어 (th)": "ไทย (th)",
+      "영어 (en)": "อังกฤษ (en)",
+      "자동": "อัตโนมัติ"
+    },
+    en: {
+      "연속 카메라": "Burst camera",
+      "여러 장 바로 찍기": "Shoot several in a row",
+      "연속 카메라 — 여러 장 바로 찍기": "Continuous camera — shoot several in a row",
+      "기본 카메라로 한 장만 찍기": "Phone camera, one photo",
+      "연속 촬영 카메라": "Continuous camera",
+      "✕ 닫기": "✕ Close",
+      "연속 촬영 · {n}장": "Burst · {n} shots",
+      "⚡ 자동": "⚡ Auto",
+      "⚡ 켜짐": "⚡ On",
+      "플래시 자동": "Flash auto",
+      "플래시 켜짐": "Flash on",
+      "플래시 미지원": "No flash",
+      "이 기기는 플래시를 지원하지 않아요": "This device has no flash",
+      "옷 전체가 프레임 안에 들어오게 맞춰 주세요": "Fit the whole garment inside the frame",
+      "찍은 사진": "Shots taken",
+      "최대 {n}장": "Up to {n}",
+      "사진": "Photo",
+      "🔄 전환": "🔄 Flip",
+      "카메라 전환": "Switch camera",
+      "사진 찍기": "Take photo",
+      "완료 ({n}장)": "Done ({n})",
+      "셔터를 누르면 한 장씩 담기고, 완료하면 1번 탭에 한꺼번에 올라가요": "Tap the shutter for each shot; Done adds them all to tab 1",
+      "카메라 여는 중…": "Opening camera…",
+      "카메라 화면을 기다리는 중…": "Waiting for the camera…",
+      "사진을 먼저 찍어 주세요": "Take a photo first",
+      "찍은 사진 {n}장을 버릴까요?": "Discard {n} captured photos?",
+      "사진을 저장하지 못했어요": "Couldn't save the photo",
+      "카메라를 허락해 주세요 · 기본 카메라로 열게요": "Allow camera access · opening the phone camera instead",
+      "카메라를 찾을 수 없어요 · 기본 카메라로 열게요": "No camera found · opening the phone camera instead",
+      "카메라를 열 수 없어요 · 기본 카메라로 열게요": "Couldn't open the camera · opening the phone camera instead",
+      "이 브라우저에서는 연속 카메라를 못 써요 · 기본 카메라로 열게요": "This browser can't use the burst camera · opening the phone camera instead",
+      "카메라를 바꾸지 못했어요": "Couldn't switch camera",
+      "플래시를 켤 수 없어요": "Couldn't turn on the flash",
+      "인식 언어": "Speech language",
+      "한국어 (ko)": "Korean (ko)",
+      "태국어 (th)": "Thai (th)",
+      "영어 (en)": "English (en)",
+      "자동": "Auto"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V42).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V42[lg]).forEach(function (k) { DICT[lg][k] = DICT_V42[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -5085,8 +5371,14 @@
   }
   function setLang(lg) {
     if (lg !== 'ko' && !DICT[lg]) lg = 'ko';
+    var prevLang = curLang;
     curLang = lg;
     try { localStorage.setItem(LS_LANG, lg); } catch (e) {}
+    /* 음성 인식 언어 — 따로 고른 적이 없으면 앱 언어를 따라간다 */
+    try {
+      var mlg = localStorage.getItem('dkpw_miclang_v1');
+      if (!mlg || mlg === prevLang) localStorage.setItem('dkpw_miclang_v1', lg);
+    } catch (e) {}
     document.documentElement.setAttribute('lang', lg);
     document.title = T('드림 당근·번장 관리');
     paintLangBar();
@@ -5100,6 +5392,7 @@
       if ($('manualSheet').classList.contains('on')) renderManual();
       if ($('addrSheet').classList.contains('on')) { asSave(true); renderAddr(); }
       micPaintBig(); micPaintOpts();
+      try { camPaint(); } catch (e0) {}
       if ($('micPanel').classList.contains('on') && !mic.busy) {
         $('mpNote').textContent = T('말끝에 “끝”·“다음”이라고 하면 바로 끝나고, 조용해져도 1.8초 뒤 자동으로 끝나요');
         $('mpStop').textContent = T('■ 그만');
@@ -5592,7 +5885,7 @@
   }
 
   function syncLock() {
-    var on = !!document.querySelector('.sheet.on') || !!document.querySelector('.zoom.on') || !$('gate').hidden;
+    var on = !!document.querySelector('.sheet.on') || !!document.querySelector('.zoom.on') || !!document.querySelector('.camscreen.on') || !$('gate').hidden;
     document.body.classList.toggle('lock', on);
   }
 
@@ -7163,6 +7456,222 @@
     $('stPHint').textContent = !photos.length
       ? T('4장 7컷 · 5장 8컷 · 6장 9컷 · 마지막 컷에 품번')
       : T('{n}장 → {c}컷으로 나눠요. 마지막 컷에 품번이 찍혀요.', { n: photos.length, c: cutTarget(photos.length) });
+  }
+
+  /* ── v42 — 📸 연속 카메라 (한 화면에서 여러 장 찍어 1번 탭에 한꺼번에) ── */
+  var cam = { open: false, stream: null, seq: 0, facing: 'environment', switchPrev: '', torch: false, torchCap: false, shots: [], fxTimer: null };
+
+  function camRoom() { return Math.max(0, MAX_PHOTOS - photos.length); }
+  function camStream(facing) {
+    return navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1920 } },
+      audio: false
+    });
+  }
+  function camStopTracks() {
+    if (cam.stream) { try { cam.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+    cam.stream = null;
+    var v = $('camVideo');
+    if (v) { try { v.pause(); } catch (e) {} try { v.srcObject = null; } catch (e) {} }
+  }
+  function camFlashPaint() {
+    var b = $('camFlash');
+    if (!b) return;
+    b.disabled = !cam.torchCap;
+    b.classList.toggle('off', !cam.torchCap);
+    var al = !cam.torchCap ? '이 기기는 플래시를 지원하지 않아요' : (cam.torch ? '플래시 켜짐' : '플래시 자동');
+    b.setAttribute('aria-label', T(al));
+    b.title = T(!cam.torchCap ? '플래시 미지원' : (cam.torch ? '플래시 켜짐' : '플래시 자동'));
+    b.textContent = cam.torch ? T('⚡ 켜짐') : T('⚡ 자동');
+  }
+  function camTorchInit(stream) {
+    var t = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+    var cap = null;
+    try { cap = (t && t.getCapabilities) ? t.getCapabilities() : null; } catch (e) { cap = null; }
+    cam.torchCap = !!(cap && cap.torch);
+    cam.torch = false;
+    camFlashPaint();
+  }
+  function camPaintShots() {
+    var ol = $('camShots');
+    if (!ol) return;
+    ol.textContent = '';
+    cam.shots.forEach(function (s, i) {
+      var li = document.createElement('li'); li.className = 'shotitem';
+      var img = document.createElement('img'); img.className = 'shotthumb';
+      img.src = s.url; img.alt = T('사진 {n}', { n: i + 1 });
+      var x = document.createElement('button'); x.type = 'button'; x.className = 'shotx'; x.textContent = '✕';
+      x.setAttribute('aria-label', T('사진 {n} 지우기', { n: i + 1 }));
+      x.addEventListener('click', function () { camRemoveShot(i); });
+      var cap = document.createElement('span'); cap.className = 'shotcap';
+      var num = document.createElement('i'); num.textContent = String(i + 1);
+      var lb = document.createElement('span'); lb.textContent = T('사진');
+      cap.appendChild(num); cap.appendChild(lb);
+      li.appendChild(img); li.appendChild(x); li.appendChild(cap);
+      ol.appendChild(li);
+    });
+  }
+  function camPaint() {
+    var n = cam.shots.length;
+    var badge = $('camBadge'); if (badge) badge.textContent = T('연속 촬영 · {n}장', { n: n });
+    var cnt = $('camCount'); if (cnt) cnt.textContent = T('{n}장', { n: n });
+    var dt = $('camDoneTxt'); if (dt) dt.textContent = T('완료 ({n}장)', { n: n });
+    var mx = $('camMax'); if (mx) mx.textContent = T('최대 {n}장', { n: MAX_PHOTOS });
+    camFlashPaint();
+    camPaintShots();
+  }
+  function camFxFlash() {
+    var fx = $('camFx');
+    if (!fx) return;
+    if (cam.fxTimer) clearTimeout(cam.fxTimer);
+    fx.classList.add('on');
+    cam.fxTimer = setTimeout(function () { cam.fxTimer = null; fx.classList.remove('on'); }, 130);
+  }
+  function camAttach(stream) {
+    cam.stream = stream;
+    cam.switchPrev = '';
+    var v = $('camVideo');
+    if (v) {
+      v.srcObject = stream;
+      try { var pl = v.play(); if (pl && pl.catch) pl.catch(function () {}); } catch (e) {}
+    }
+    var wait = $('camWait'); if (wait) wait.hidden = true;
+    camTorchInit(stream);
+    camPaint();
+  }
+  function camFailOpen(err) {
+    camClose(true);
+    var nm = (err && err.name) || '';
+    toast((nm === 'NotAllowedError' || nm === 'SecurityError')
+      ? '카메라를 허락해 주세요 · 기본 카메라로 열게요'
+      : (nm === 'NotFoundError' ? '카메라를 찾을 수 없어요 · 기본 카메라로 열게요' : '카메라를 열 수 없어요 · 기본 카메라로 열게요'));
+    try { $('stCam').click(); } catch (e) {}
+  }
+  function camStart() {
+    camStopTracks();
+    var wait = $('camWait'); if (wait) wait.hidden = false;
+    cam.torchCap = false; cam.torch = false; camFlashPaint();
+    var seq = ++cam.seq, facing = cam.facing;
+    camStream(facing).then(function (stream) {
+      if (seq !== cam.seq || !cam.open) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return;
+      }
+      camAttach(stream);
+    }).catch(function (err) {
+      if (seq !== cam.seq || !cam.open) return;
+      if (cam.switchPrev) {
+        cam.facing = cam.switchPrev; cam.switchPrev = '';
+        toast('카메라를 바꾸지 못했어요');
+        camStart();
+        return;
+      }
+      camFailOpen(err);
+    });
+  }
+  function camOpen() {
+    if (cam.open) return;
+    if (camRoom() <= 0) { toast('사진은 최대 {n}장까지예요', { n: MAX_PHOTOS }); return; }
+    var scr = $('camScreen');
+    if (!scr) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('이 브라우저에서는 연속 카메라를 못 써요 · 기본 카메라로 열게요');
+      try { $('stCam').click(); } catch (e) {}
+      return;
+    }
+    cam.open = true;
+    cam.shots = [];
+    cam.switchPrev = '';
+    scr.classList.add('on');
+    scr.setAttribute('aria-hidden', 'false');
+    var wait = $('camWait'); if (wait) wait.hidden = false;
+    camPaint();
+    syncLock();
+    camStart();
+  }
+  function camRevoke() {
+    cam.shots.forEach(function (s) { try { URL.revokeObjectURL(s.url); } catch (e) {} });
+  }
+  function camClose(silent) {
+    if (!cam.open) return;
+    if (!silent && cam.shots.length && !window.confirm(T('찍은 사진 {n}장을 버릴까요?', { n: cam.shots.length }))) return;
+    cam.open = false;
+    cam.seq++;
+    cam.switchPrev = '';
+    camStopTracks();
+    var fx = $('camFx'); if (fx) fx.classList.remove('on');
+    var wait = $('camWait'); if (wait) wait.hidden = true;
+    camRevoke();
+    cam.shots = [];
+    camPaint();
+    var scr = $('camScreen');
+    if (scr) { scr.classList.remove('on'); scr.setAttribute('aria-hidden', 'true'); }
+    syncLock();
+  }
+  function camRemoveShot(i) {
+    if (i < 0 || i >= cam.shots.length) return;
+    try { URL.revokeObjectURL(cam.shots[i].url); } catch (e) {}
+    cam.shots.splice(i, 1);
+    camPaint();
+  }
+  function camShoot() {
+    if (!cam.open) return;
+    if (cam.shots.length >= camRoom()) { toast('사진은 최대 {n}장까지예요', { n: MAX_PHOTOS }); return; }
+    var v = $('camVideo');
+    if (!v || !v.videoWidth || !v.videoHeight) { toast('카메라 화면을 기다리는 중…'); return; }
+    var w = v.videoWidth, h = v.videoHeight, lim = 1920;
+    if (Math.max(w, h) > lim) { var s = lim / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    try { c.getContext('2d').drawImage(v, 0, 0, w, h); }
+    catch (e) { toast('사진을 저장하지 못했어요'); return; }
+    camFxFlash();
+    c.toBlob(function (blob) {
+      if (!cam.open) return;
+      if (!blob) { toast('사진을 저장하지 못했어요'); return; }
+      cam.shots.push({ blob: blob, url: URL.createObjectURL(blob) });
+      camPaint();
+    }, 'image/jpeg', 0.92);
+  }
+  function camFlashTap() {
+    if (!cam.torchCap || !cam.stream) return;
+    var t = cam.stream.getVideoTracks()[0];
+    if (!t) return;
+    var next = !cam.torch;
+    function ok() { cam.torch = next; camFlashPaint(); }
+    function fail() { toast('플래시를 켤 수 없어요'); }
+    try {
+      var r = t.applyConstraints ? t.applyConstraints({ advanced: [{ torch: next }] }) : null;
+      if (r && r.then) r.then(ok, fail); else ok();
+    } catch (e) { fail(); }
+  }
+  function camSwitchTap() {
+    if (!cam.open) return;
+    cam.switchPrev = cam.facing;
+    cam.facing = cam.facing === 'environment' ? 'user' : 'environment';
+    camStart();
+  }
+  function camFinish() {
+    if (!cam.open) return;
+    var n = cam.shots.length;
+    if (!n) { toast('사진을 먼저 찍어 주세요'); return; }
+    var files = [], urls = [], t0 = Date.now();
+    cam.shots.forEach(function (s, i) {
+      urls.push(s.url);
+      try { files.push(new File([s.blob], 'camera-' + t0 + '-' + (i + 1) + '.jpg', { type: 'image/jpeg', lastModified: t0 })); }
+      catch (e) { files.push(s.blob); }
+    });
+    cam.open = false;
+    cam.seq++;
+    cam.switchPrev = '';
+    camStopTracks();
+    var wait = $('camWait'); if (wait) wait.hidden = true;
+    cam.shots = [];
+    camPaint();
+    var scr = $('camScreen');
+    if (scr) { scr.classList.remove('on'); scr.setAttribute('aria-hidden', 'true'); }
+    syncLock();
+    var revoke = function () { urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); };
+    Promise.resolve(addFiles(files)).then(revoke, revoke);
   }
 
   /* ── 분할 (당근 3:4) ── */
@@ -8876,11 +9385,26 @@
   function micGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function micSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function micVadOn() { return micGet('dkpw_vad_v1', '1') !== '0'; }
+  function micLangGet() {
+    var v = micGet('dkpw_miclang_v1', '');
+    if (v === 'ko' || v === 'th' || v === 'en' || v === 'auto') return v;
+    return (curLang === 'th' || curLang === 'en') ? curLang : 'ko';
+  }
   function micLangCode() {
-    var v = micGet('dkpw_miclang_v1', 'auto');
+    var v = micLangGet();
     if (v === 'ko') return 'ko-KR';
     if (v === 'th') return 'th-TH';
-    return curLang === 'th' ? 'th-TH' : 'ko-KR';
+    if (v === 'en') return 'en-US';
+    if (curLang === 'th') return 'th-TH';
+    if (curLang === 'en') return 'en-US';
+    return 'ko-KR';
+  }
+  /* Whisper prompt 힌트 — 고른 언어의 낱말만 넣어 다른 언어로 튀지 않게 */
+  function micPromptFor(lang) {
+    if (lang === 'ko') return '가단 가슴단면 총장 기장 가격 원 상품명 수거번호 품번 A001 V001 401 오만원 만오천원';
+    if (lang === 'th') return 'รหัส อก ยาว ราคา วอน ห้าหมื่น สองหมื่น หนึ่งหมื่นห้า พัน หมื่น แสน เสื้อ แจ็คเก็ต กางเกง';
+    if (lang === 'en') return 'chest length price item name A001 V001 401 fifty thousand thirty-five thousand';
+    return '가단 가슴단면 총장 기장 가격 원 상품명 수거번호 품번 A001 V001 401 오만원 만오천원 รหัส อก ยาว ราคา วอน';
   }
   function micState(s) {
     var el = $('mpState');
@@ -8944,7 +9468,7 @@
     var cb = $('mpVad');
     if (cb) cb.checked = micVadOn();
     var sel = $('mpLang');
-    if (sel) sel.value = micGet('dkpw_miclang_v1', 'auto');
+    if (sel) sel.value = micLangGet();
   }
   /* ── 음량 게이지 + 무음 자동 종료(VAD) ── */
   function micLevelStop() {
@@ -9195,7 +9719,9 @@
     fd.append('file', blob, 'voice.' + ext);
     fd.append('model', 'whisper-1');
     fd.append('response_format', 'json');
-    fd.append('prompt', '가단 가슴단면 총장 기장 가격 원 상품명 수거번호 품번 A001 V001 401 오만원 만오천원 รหัส อก ยาว ราคา วอน');
+    var mlang = micLangGet();
+    if (mlang !== 'auto') fd.append('language', mlang);
+    fd.append('prompt', micPromptFor(mlang));
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 60000) : null;
     fetch('https://api.openai.com/v1/audio/transcriptions', {
@@ -9256,8 +9782,13 @@
     var d = s.replace(/[^0-9]/g, '');
     return d;
   }
+  var micHlTimer = null;
+  function micHlClear() {
+    var old = document.querySelectorAll('.voiced');
+    for (var i = 0; i < old.length; i++) old[i].classList.remove('voiced');
+  }
   function micFill(ctx, out) {
-    var n = 0;
+    var n = 0, hits = [];
     (ctx.fields || []).forEach(function (f) {
       var v = out[f.k];
       if (v === undefined || v === null) return;
@@ -9272,8 +9803,16 @@
       if (!el) return;
       el.value = v;
       n++;
+      var box = (el.closest && (el.closest('.mline') || el.closest('.bignum'))) || el;
+      hits.push(box);
     });
     if (ctx.after) ctx.after();
+    if (hits.length) {
+      if (micHlTimer) { clearTimeout(micHlTimer); micHlTimer = null; }
+      micHlClear();
+      hits.forEach(function (b) { if (b && b.classList) b.classList.add('voiced'); });
+      micHlTimer = setTimeout(function () { micHlTimer = null; micHlClear(); }, 6000);
+    }
     return n;
   }
 
@@ -13994,6 +14533,13 @@
     });
     $('stSave').addEventListener('click', saveStudio);
     $('stCam').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
+    $('stCamCont').addEventListener('click', camOpen);
+    $('stCamOne').addEventListener('click', function () { $('stCam').click(); });
+    $('camClose').addEventListener('click', function () { camClose(false); });
+    $('camFlash').addEventListener('click', camFlashTap);
+    $('camSwitch').addEventListener('click', camSwitchTap);
+    $('camShutter').addEventListener('click', camShoot);
+    $('camDone').addEventListener('click', camFinish);
     $('stAlbum').addEventListener('change', function () { addFiles(this.files); this.value = ''; });
     $('stClear').addEventListener('click', function () {
       photos = []; cuts = [];
