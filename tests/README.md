@@ -1,5 +1,8 @@
 # 회귀 테스트
 
+새 기기 첫 입장 meta.nextNo 보호: `python tests/test_meta_new_device.py`.
+로컬 모사 Firestore로 새 폰 입장·작업 공간 전환·스냅샷 지연 경합을 검사한다(운영 요청 0건, 결과 `meta_new_device_results.json`).
+
 일별 매출과 작업 공간 전환: `python tests/test_daily_sales.py --benchmark`.
 빠른 반복 검사는 `--timezone Asia/Seoul`, 모든 성공 항목까지 보려면 `--verbose`를 추가한다.
 한 브라우저에서 시간대별 분리 컨텍스트를 사용하며 외부 요청과 실제 Firebase 초기화를 막는다.

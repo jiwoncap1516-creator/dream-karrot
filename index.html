@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="47">
+<html lang="ko" data-app-version="48">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -6011,7 +6011,9 @@
   var SYNC_FIELDS = SYNC_FIELDS_SHOP;
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
-    timer: null, pending: null, err: '', backfill: false, deleting: {}, initP: null
+    timer: null, pending: null, err: '', backfill: false, deleting: {}, initP: null,
+    /* v48 — 첫 원격 meta 스냅샷 확인 전에는 pushMeta 하지 않는다(새 폰 기본 품번이 원격 번호를 덮어쓰는 사고 방지) */
+    metaReady: false, metaPending: false, metaDirty: false, remoteNextNo: ''
   };
 
   /* ══════════════════ v44 — 권한(역할)과 작업 공간 ══════════════════
@@ -6178,16 +6180,15 @@
   /* 지금 작업 공간(WS)의 저장소에 맞춰 실시간 듣기를 다시 붙인다 */
   function bindWorkspaceListeners() {
     if (sync.mode !== 'live' || !sync.fs) return;
+    /* v48 — 입장 직후 pushMeta()를 부르지 않는다. 첫 원격 meta 스냅샷을 받아 병합한 뒤에만 필요할 때 올린다 */
     if (isSeller()) {
       listenAll(); listenShare();
       try { sksListen(); } catch (e) {}
-      pushMeta();
       setTimeout(backfillThumbs, 1200);
     } else {
       listenAll(); listenShare();
       listenSeller();       /* v34 — 당근셀러(shops/dream-karrot-only) 읽기 전용 실시간 */
       listenHistory();      /* v34 — 출고완료 매출 이력(shops/dream/ksales) */
-      pushMeta();
       setTimeout(backfillThumbs, 1200);
     }
   }
@@ -6240,16 +6241,46 @@
     if (typeof un === 'function') SYNC_STOPS.push(un);
     var un2 = f.onSnapshot(f.doc(sync.db, 'shops', shopAt, 'meta', 'main'), function (snap) {
       if (wsAt !== WS) return;
-      if (!snap.exists()) return;
+      sync.metaReady = true;
+      if (!snap.exists()) {
+        /* 공용 저장소에 meta 문서가 아직 없을 때만 이 폰의 값으로 만든다 */
+        sync.metaPending = false;
+        saveMetaRaw();
+        pushMeta();
+        return;
+      }
       var m = snap.data() || {};
+      var rNo = String(m.nextNo || '');
+      var prevNo = meta.nextNo;
+      if (rNo) sync.remoteNextNo = rNo;
       var changed = false;
-      if (m.nextNo && m.nextNo !== meta.nextNo) { meta.nextNo = m.nextNo; changed = true; }
+      if (rNo && rNo !== meta.nextNo) {
+        if (sync.metaDirty && !isLowerNextNo(meta.nextNo, rNo)) {
+          /* 이 폰에서 방금 올린 번호가 원격보다 우선 — 아래에서 다시 올려 맞춘다 */
+          sync.metaPending = true;
+        } else {
+          meta.nextNo = rNo;
+          sync.metaDirty = false;
+          changed = true;
+        }
+      } else if (rNo && rNo === meta.nextNo) {
+        sync.metaDirty = false;
+      }
       if (typeof m.note === 'string' && m.note !== meta.note && m.uid !== sync.uid) { meta.note = m.note; changed = true; }
       if (!isSeller() && m.lastCollect && m.lastCollect !== meta.lastCollect) { meta.lastCollect = m.lastCollect; changed = true; }
       if (changed) {
         if (isSeller()) ensureSellerNo(true);
+        syncNextNoInput(prevNo);
         saveMetaRaw();
         try { paintHeadNo(); renderPfxChips(); } catch (e) {}
+      }
+      if (isSeller() && sync.remoteNextNo && meta.nextNo !== sync.remoteNextNo && !isLowerNextNo(meta.nextNo, sync.remoteNextNo)) {
+        sync.metaDirty = true;      /* 셀러 최대 번호+1 로 보정한 값은 다시 올려 맞춘다 */
+        sync.metaPending = true;
+      }
+      if (sync.metaPending) {
+        sync.metaPending = false;
+        if (sync.metaDirty) pushMeta();
       }
     }, function () {});
     if (typeof un2 === 'function') SYNC_STOPS.push(un2);
@@ -6333,18 +6364,54 @@
     });
   }
 
+  /* v48 — 품번 비교: 같은 접두사에서 숫자가 더 작은지 (다른 접두사면 비교하지 않음) */
+  function nextNoRank(no) {
+    var q = noParts(no);
+    return { p: String(q.p || '').toUpperCase(), n: q.digits ? q.n : -1, has: !!q.digits };
+  }
+  function isLowerNextNo(localNo, remoteNo) {
+    var a = nextNoRank(localNo), b = nextNoRank(remoteNo);
+    if (!b.has) return false;
+    if (!a.has) return true;
+    if (a.p !== b.p) return false;
+    return a.n < b.n;
+  }
+  function isDefaultStartNo(no) {
+    var a = nextNoRank(no);
+    return a.has && a.n === 1;      /* A001 · B001 · SR-001 같은 시작 번호 */
+  }
+  /* v48 — 원격 meta.nextNo 를 받은 뒤 아직 손대지 않은 품번 칸(빈 칸이거나 자동으로 채워졌던 예전 번호)을 새 번호로 맞춘다 */
+  function syncNextNoInput(prevNo) {
+    var inp = $('stNoInput');
+    if (!inp || editingId) return;
+    var v = String(inp.value || '').trim().toUpperCase();
+    if (v && v !== String(prevNo || '').trim().toUpperCase()) return;   /* 사용자가 적은 번호는 덮지 않는다 */
+    inp.value = meta.nextNo || (isSeller() ? 'B001' : 'A001');
+  }
   function pushMeta() {
     if (sync.mode !== 'live' || !sync.fs) return;
     try {
+      /* v48 — 첫 원격 meta 스냅샷이 확인되기 전에는 쓰지 않고, 확인 후에 올리도록 예약만 한다 */
+      if (!sync.metaReady) { sync.metaPending = true; return; }
+      var nextVal = String(meta.nextNo || '');
+      /* v48 — 시작 기본값이나 원격보다 작은 번호로 원격 meta.nextNo 를 덮어쓰지 않는다 */
+      if (sync.remoteNextNo && (isLowerNextNo(nextVal, sync.remoteNextNo) || (isDefaultStartNo(nextVal) && nextVal !== sync.remoteNextNo))) {
+        nextVal = sync.remoteNextNo;
+        if (meta.nextNo !== nextVal) {
+          meta.nextNo = nextVal;
+          saveMetaRaw();
+          try { paintHeadNo(); renderPfxChips(); } catch (e) {}
+        }
+      }
       if (isSeller()) {
         /* dream-karrot-only v12 pushMeta 와 같은 필드만 */
         sync.fs.setDoc(metaDoc(), {
-          nextNo: meta.nextNo || '', note: meta.note || '', updatedAt: Date.now(), uid: sync.uid
+          nextNo: nextVal, note: meta.note || '', updatedAt: Date.now(), uid: sync.uid
         }, { merge: true }).catch(function () {});
         return;
       }
       sync.fs.setDoc(metaDoc(), {
-        nextNo: meta.nextNo || '', note: meta.note || '', lastCollect: meta.lastCollect || '',
+        nextNo: nextVal, note: meta.note || '', lastCollect: meta.lastCollect || '',
         recentCollects: meta.recentCollects || [], updatedAt: Date.now(), uid: sync.uid
       }, { merge: true }).catch(function () {});
     } catch (e) {}
@@ -6663,6 +6730,7 @@
     sharePre = { q: [], busy: false, timer: null, bad: {} };
     blockPaint = {}; descOpen = {}; aiPick = {}; aiGen = {};
     sync.sig = {}; sync.pushed = {}; sync.deleting = {}; sync.backfill = false; sync.err = '';
+    sync.metaReady = false; sync.metaPending = false; sync.metaDirty = false; sync.remoteNextNo = '';
     KS_S = { dispatches: [], done: [], trash: [], mode: 'off', err: '', stop: [] };
     KS_H = { dream: [], local: [], mode: 'off', stop: null };
     KS_TARGET = null;
@@ -6885,6 +6953,7 @@
   }
   function saveMeta() {
     saveMetaRaw();
+    sync.metaDirty = true;
     pushMeta();
   }
 

@@ -10,8 +10,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
 SOURCE = RUNTIME + ['.gitignore', 'README.md', 'RELEASE_v40.md', 'DB_SCHEMA.md', 'requirements-dev.txt',
-                    'RELEASE_v41.md', 'RELEASE_v45.md', 'RELEASE_v46.md', 'RELEASE_v47.md', 'tests/test_v40.py', 'tests/test_daily_sales.py', 'tests/README.md', 'tools/build_release.py']
-EVIDENCE = ['tests/results.json', 'tests/test_manifest.json', 'tests/audit_run.log', 'tests/daily_results.json', 'tests/daily_manifest.json', 'tests/daily_benchmark.json']
+                    'RELEASE_v41.md', 'RELEASE_v45.md', 'RELEASE_v46.md', 'RELEASE_v47.md', 'RELEASE_v48.md', 'tests/test_v40.py', 'tests/test_daily_sales.py', 'tests/test_meta_new_device.py', 'tests/README.md', 'tools/build_release.py']
+EVIDENCE = ['tests/results.json', 'tests/test_manifest.json', 'tests/audit_run.log', 'tests/daily_results.json', 'tests/daily_manifest.json', 'tests/daily_benchmark.json', 'tests/meta_new_device_results.json']
 
 def archive(path, names):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:

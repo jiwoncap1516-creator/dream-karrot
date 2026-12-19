@@ -1,0 +1,170 @@
+{
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "name": "S1 새 폰 첫 입장 — 원격 meta.nextNo A049 유지",
+      "passed": true,
+      "extra": {
+        "live": true,
+        "remote": "A049"
+      }
+    },
+    {
+      "name": "S1 새 폰 — 로컬 meta A049 로 동기화",
+      "passed": true,
+      "extra": {
+        "nextNo": "A049",
+        "prefix": "A",
+        "note": "빈티지 특성상 미세 사용감 있을 수 있습니다",
+        "stampNo": true,
+        "stampCollect": true,
+        "quality": "720",
+        "lastCollect": "",
+        "recentCollects": []
+      }
+    },
+    {
+      "name": "S1 새 폰 — 입장 직후 meta 쓰기 0건(원격 덮어쓰기 없음)",
+      "passed": true,
+      "extra": []
+    },
+    {
+      "name": "S1 새 폰 — 1번 탭 품번 칸·상단 품번이 A049",
+      "passed": true,
+      "extra": {
+        "inp": "A049",
+        "head": "A049"
+      }
+    },
+    {
+      "name": "S1 새 폰 — 원격 상품 내려받기(2건)",
+      "passed": true,
+      "extra": 2
+    },
+    {
+      "name": "S4 기본값 A001·더 작은 A030 으로 push 해도 원격 A049 유지",
+      "passed": true,
+      "extra": "A049"
+    },
+    {
+      "name": "S4 차단된 기본값/작은 번호 meta 쓰기 0건",
+      "passed": true,
+      "extra": []
+    },
+    {
+      "name": "S4 로컬 meta 도 원격 A049 로 되돌아옴",
+      "passed": true,
+      "extra": "A049"
+    },
+    {
+      "name": "S5 정상 전진 A050 → 원격 반영",
+      "passed": true,
+      "extra": "A050"
+    },
+    {
+      "name": "S5 정상 전진 A061 → 원격 반영",
+      "passed": true,
+      "extra": "A061"
+    },
+    {
+      "name": "S7 다른 폰의 원격 meta A062 를 따라옴",
+      "passed": true,
+      "extra": "A062"
+    },
+    {
+      "name": "S7 품번 칸도 A062 로 갱신",
+      "passed": true,
+      "extra": "A062"
+    },
+    {
+      "name": "S1~S7 콘솔·페이지 오류 0건",
+      "passed": true,
+      "extra": []
+    },
+    {
+      "name": "S2 사장님 첫 입장 — 매장 A049 유지",
+      "passed": true,
+      "extra": {
+        "okA": true,
+        "remote": "A049"
+      }
+    },
+    {
+      "name": "S2 당근셀러 B 전환 — 원격 B008 유지·로컬 B008",
+      "passed": true,
+      "extra": {
+        "okB": true,
+        "remote": "B008"
+      }
+    },
+    {
+      "name": "S2 당근셀러 품번 칸 B008",
+      "passed": true,
+      "extra": "B008"
+    },
+    {
+      "name": "S2 매장 A 복귀 — A049 유지·품번 칸 A049",
+      "passed": true,
+      "extra": {
+        "okA2": true,
+        "inp": "A049",
+        "remote": "A049"
+      }
+    },
+    {
+      "name": "S2 전환 중 원격 meta 를 낮춘 쓰기 0건",
+      "passed": true,
+      "extra": {
+        "A": [],
+        "B": []
+      }
+    },
+    {
+      "name": "S3 스냅샷 전에는 metaReady=false 이고 pushMeta 쓰기 없음",
+      "passed": true,
+      "extra": {
+        "live": true,
+        "pre": {
+          "ready": false,
+          "mode": "live"
+        },
+        "writes": []
+      }
+    },
+    {
+      "name": "S3 스냅샷 지연 중 로컬 A050 저장 — 원격이 A049 로 덮이지 않고 A050",
+      "passed": true,
+      "extra": {
+        "remote": "A050",
+        "local": "A050",
+        "conv": true
+      }
+    },
+    {
+      "name": "S3 A050 보다 낮춘 meta 쓰기 0건",
+      "passed": true,
+      "extra": []
+    },
+    {
+      "name": "S6 원격 meta 가 없으면 이 폰 값으로 문서 생성(A001)",
+      "passed": true,
+      "extra": {
+        "nextNo": "A001",
+        "note": "빈티지 특성상 미세 사용감 있을 수 있습니다",
+        "lastCollect": "",
+        "recentCollects": [],
+        "updatedAt": 1797724111063,
+        "uid": "uhu266p"
+      }
+    },
+    {
+      "name": "전체 콘솔·페이지 오류 0건",
+      "passed": true,
+      "extra": []
+    }
+  ],
+  "source": "/workspace/work/dream-karrot-pwa/index.html",
+  "firestore": "mock-local",
+  "data": "synthetic"
+}
