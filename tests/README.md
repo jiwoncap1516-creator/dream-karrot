@@ -1,4 +1,12 @@
-# v40 회귀 테스트
+# 회귀 테스트
+
+일별 매출과 작업 공간 전환: `python tests/test_daily_sales.py --benchmark`.
+빠른 반복 검사는 `--timezone Asia/Seoul`, 모든 성공 항목까지 보려면 `--verbose`를 추가한다.
+한 브라우저에서 시간대별 분리 컨텍스트를 사용하며 외부 요청과 실제 Firebase 초기화를 막는다.
+실패하거나 중단한 실행의 예전 성공 결과로 배포하지 않도록, 실행 시작 시 결과를 비우고 소스·테스트 해시를 함께 기록한다.
+릴리스 생성은 전체 시간대 검사를 통과한 뒤 `python tools/build_release.py --require-daily-tests --out releases`로 한다.
+
+## v40 사진·기존 기능 검사
 
 합성 사진을 생성하고 모사 Firestore로 앱을 실행한다. 소스는 메모리에서 관찰용 함수만 노출하며 원본 파일을 변경하지 않는다. 운영 API로 나가는 요청은 차단한다.
 
