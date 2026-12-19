@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="44">
+<html lang="ko" data-app-version="46">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -14256,7 +14256,9 @@
     var itemId = String(o.itemId || o.id || '');
     return {
       key: src + '|' + itemId, id: String(o.id || ''), itemId: itemId, src: src,
-      no: o.no || '', name: o.name || '', price: +o.price || 0, kdate: o.kdate || '',
+      /* Resolve legacy MM/DD while its creation/completion date is still available.
+         Dropping that anchor first makes valid completed items disappear from daily totals. */
+      no: o.no || '', name: o.name || '', price: +o.price || 0, kdate: kdtISO(o.kdate, o) || o.kdate || '',
       doneAt: +o.doneAt || 0, doneIso: o.doneIso || k2KstIso(o.doneAt),
       thumb: o.thumb || '', thumb2: o.thumb2 || ''
     };
@@ -14285,13 +14287,27 @@
   /* 이력 = Firestore ksales + 이 폰 사본 + 예전 완료 건(kst=2) + 당근셀러 완료 보관함(done) */
   function ksHistAll() {
     var map = {}, out = [];
-    function put(r) { r = ksHistRec(r); if (!r.itemId || map[r.key]) return; map[r.key] = 1; out.push(r); }
+    function put(r) {
+      r = r || {};
+      var itemId = String(r.itemId || r.id || '');
+      if (!itemId) return;
+      var key = (r.src === 'seller' ? 'seller' : 'dream') + '|' + itemId;
+      var saved = map[key];
+      if (saved) {
+        /* One sale stays one sale. A matching current item may supply the missing
+           year of an older history copy without replacing its price or identity. */
+        if (!ksRevIso(saved) && ksRevIso(r)) saved.kdate = ksRevIso(r);
+        return;
+      }
+      r = ksHistRec(r);
+      map[r.key] = r; out.push(r);
+    }
     (KS_H.dream || []).forEach(function (r) { put(r); });
     (KS_H.local || []).forEach(function (r) { put(r); });
     items.forEach(function (it) {
       if (ksStage(it) !== 2) return;
       put({ id: it.id, itemId: it.id, src: 'dream', no: it.no, name: it.name, price: it.price,
-            kdate: it.kdate, doneIso: String(it.packDate || '').slice(0, 10),
+            kdate: kdtISO(it.kdate, it) || it.kdate, doneIso: String(it.packDate || '').slice(0, 10),
             thumb: it.thumb, thumb2: it.thumb2 });
     });
     (KS_S.done || []).forEach(function (r) {
@@ -14323,16 +14339,18 @@
   function listenHistory() {
     if (!sync.fs || !sync.db || KS_H.stop) return;
     ksHistLoad();
+    var active = true, wsAt = WS;
     try {
-      KS_H.stop = sync.fs.onSnapshot(ksalesCol(), function (qs) {
+      var unsubscribe = sync.fs.onSnapshot(ksalesCol(), function (qs) {
+        if (!active || wsAt !== WS) return;
         var out = [];
         qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
         KS_H.dream = out;
         KS_H.mode = 'live';
         if (state.tab === 'kship') renderKs(true);
-        var sh = $('ksaleSheet');
-        if (sh && sh.classList.contains('on')) ksRevPaint();
-      }, function () { KS_H.mode = 'err'; });
+        else ksRevRefreshIfOpen();
+      }, function () { if (active && wsAt === WS) KS_H.mode = 'err'; });
+      KS_H.stop = function () { active = false; if (typeof unsubscribe === 'function') unsubscribe(); };
     } catch (e) { KS_H.mode = 'err'; }
   }
   /* 지운 당근셀러 지시서 사본 — ↩️ 복구할 때 dispatches 로 되돌린다 */
@@ -14341,31 +14359,34 @@
   function listenSeller() {
     if (!sync.fs || !sync.db || KS_S.stop.length) return;
     KS_S.mode = 'wait';
+    var active = true, wsAt = WS;
     [['dispatches', 'dispatches'], ['done', 'done']].forEach(function (pair) {
       try {
         var un = sync.fs.onSnapshot(sellerCol(pair[0]), function (qs) {
+          if (!active || wsAt !== WS) return;
           var out = [];
           qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
           KS_S[pair[1]] = out;
           KS_S.mode = 'live';
           if (state.tab === 'kship') renderKs(true);
-          var sh = $('ksaleSheet');
-          if (sh && sh.classList.contains('on')) ksRevPaint();
+          else ksRevRefreshIfOpen();
         }, function (e) {
+          if (!active || wsAt !== WS) return;
           KS_S.err = String((e && e.message) || e);
           KS_S.mode = 'err';
           if (state.tab === 'kship') renderKs(true);
         });
-        if (typeof un === 'function') KS_S.stop.push(un);
+        if (typeof un === 'function') KS_S.stop.push(function () { active = false; un(); });
       } catch (e) { KS_S.err = String(e); KS_S.mode = 'err'; }
     });
     try {
       var un2 = sync.fs.onSnapshot(k2TrashCol(), function (qs) {
+        if (!active || wsAt !== WS) return;
         var out = [];
         qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
         KS_S.trash = out;
       }, function () {});
-      if (typeof un2 === 'function') KS_S.stop.push(un2);
+      if (typeof un2 === 'function') KS_S.stop.push(function () { active = false; un2(); });
     } catch (e) {}
   }
 
@@ -14562,25 +14583,24 @@
     var body = $('ksaleBody');
     if (!body) return;
     body.textContent = '';
-    var all = ksHistAll();
-    var list = all;
-    if (KS_REV.tab === 'range') {
-      var from = ($('ksRevFrom') && $('ksRevFrom').value) || '';
-      var to = ($('ksRevTo') && $('ksRevTo').value) || '';
-      list = all.filter(function (r) {
-        var d = ksRevIso(r);
-        return (!from || d >= from) && (!to || d <= to);
-      });
-    }
+    var range = KS_REV.tab === 'range';
+    var from = range && $('ksRevFrom') ? $('ksRevFrom').value : '';
+    var to = range && $('ksRevTo') ? $('ksRevTo').value : '';
+    var list = [], map = {}, groups = [];
+    /* Compute each date once per render. No persistent cache can hide fresh sales. */
+    ksHistAll().forEach(function (r) {
+      var key = ksRevDateKey(r);
+      if (range && (!key || (from && key < from) || (to && key > to))) return;
+      list.push(r);
+      if (!map[key]) { map[key] = { key: key, rows: [] }; groups.push(map[key]); }
+      map[key].rows.push(r);
+    });
     body.appendChild(h('p', 'ksale-cap', KS_REV.tab === 'range' ? '고른 기간에 출고완료한 건' : '출고 날짜 기준 · 완료한 건'));
     body.appendChild(ksRevTriple(KS_REV.tab === 'range' ? '기간 합계' : '전체 합계', list));
-    var map = {}, groups = [];
-    list.forEach(function (r) {
-      var k = ksRevDateKey(r);
-      if (!map[k]) { map[k] = { key: k, rows: [] }; groups.push(map[k]); }
-      map[k].rows.push(r);
+    groups.sort(function (a, b) {
+      var ak = a.key || '9999-99-99', bk = b.key || '9999-99-99';
+      return ak < bk ? 1 : (ak > bk ? -1 : 0);
     });
-    groups.sort(function (a, b) { return k2DayNum(b.key) - k2DayNum(a.key); });
     if (!groups.length) {
       var em = h('div', 'ksale-empty');
       em.appendChild(h('b', null, '매출 이력이 없어요'));
@@ -14589,6 +14609,10 @@
       return;
     }
     groups.forEach(function (g) { body.appendChild(ksRevDay(g)); });
+  }
+  function ksRevRefreshIfOpen() {
+    var sheet = $('ksaleSheet');
+    if (sheet && sheet.classList.contains('on')) ksRevPaint();
   }
   function ksRevTabPaint() {
     var day = KS_REV.tab !== 'range';
@@ -14604,7 +14628,7 @@
       var t = k2TodayIso();
       if ($('ksRevFrom') && !$('ksRevFrom').value) $('ksRevFrom').value = t.slice(0, 8) + '01';
       if ($('ksRevTo') && !$('ksRevTo').value) $('ksRevTo').value = t;
-      KS_REV.open[k2TodayMd()] = true;
+      KS_REV.open[k2TodayIso()] = true;
     }
     ksRevPaint();
     openSheet('ksaleSheet');
@@ -15056,6 +15080,7 @@
     if (!K2.view) K2.view = 'sheet';
     /* 맨 위 오늘 출고·매출 카드와 서브탭은 두 화면 모두 늘 보인다 */
     k2PaintSum();
+    ksRevRefreshIfOpen();
     k2PaintSrc();
     k2PaintSwitch();
     if (sw) sw.hidden = onSeller;
@@ -15672,17 +15697,9 @@
   }
   /* ── 출고완료 매출 이력 날짜(YYYY-MM-DD) — 출고 날짜(kdate) 기준, 해는 완료 시각(doneAt · KST)에서 ── */
   function sksDoneDateKey(d) {
-    var t = Number(d.doneAt) || Number(d.updatedAt) || Date.now();
-    var kd = new Date(t + 9 * 3600 * 1000);
-    var y = kd.getUTCFullYear(), dm = kd.getUTCMonth() + 1;
-    var m = sksDateKeyOf(d.kdate).match(/^(\d{2})\/(\d{2})$/);
-    if (m) {
-      var mm = parseInt(m[1], 10);
-      if (mm === 12 && dm === 1) y -= 1;
-      if (mm === 1 && dm === 12) y += 1;
-      return y + '-' + m[1] + '-' + m[2];
-    }
-    return y + '-' + sksPad2(dm) + '-' + sksPad2(kd.getUTCDate());
+    d = d || {};
+    return kdtISO(d.kdate, d) || kdtISO(d.doneIso || d.packDate || '', d) ||
+      k2KstIso(d.doneAt || d.updatedAt || d.createdAt || d.at || d.ts);
   }
   function sksIsoLabel(iso) {
     var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -15709,6 +15726,7 @@
   function sksDoneInRange(list, from, to) {
     return list.filter(function (d) {
       var k = sksDoneDateKey(d);
+      if (!k) return false;
       if (from && k < from) return false;
       if (to && k > to) return false;
       return true;
@@ -15785,6 +15803,7 @@
       });
       sksSave();
       if (state.tab === 'kship') sksRender(true);
+      else if ($('sksSalesSheet') && $('sksSalesSheet').classList.contains('on')) sksSalesPaint();
     }
   }
   function sksStopListen() {
@@ -16112,8 +16131,21 @@
       sks.rangeFrom = sks.rangeFrom || d.from; sks.rangeTo = sks.rangeTo || d.to;
       sksSave();
     }
-    body.innerHTML = sksSalesHTML();
+    sksSalesPaint();
     openSheet('sksSalesSheet');
+  }
+  function sksSalesPaint() {
+    var body = $('sksSalesBody');
+    if (!body) return;
+    var focused = document.activeElement;
+    var focusId = body.contains(focused) && focused ? focused.id : '';
+    var scrollTop = body.scrollTop;
+    body.innerHTML = sksSalesHTML();
+    if (focusId === 'sksFrom' || focusId === 'sksTo') {
+      var next = $(focusId);
+      if (next) { try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); } }
+    }
+    body.scrollTop = scrollTop;
   }
   function sksSalesLinkHTML() {
     var dn = sks.done.length, sum = sksSumOf(sks.done);
@@ -16170,6 +16202,7 @@
     else if (sks.sub === 'make') html += sksFormHTML();
     else html += sksBulkHTML() + sksListHTML() + sksSalesLinkHTML();
     if (el.innerHTML !== html) el.innerHTML = html;
+    if ($('sksSalesSheet') && $('sksSalesSheet').classList.contains('on')) sksSalesPaint();
     uiRestoreKick('kship');     /* v44 — 출고지시서 목록이 그려진 직후 보던 스크롤 자리로 */
   }
 

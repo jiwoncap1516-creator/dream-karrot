@@ -12,4 +12,7 @@ tests/results.json
 tests/test_manifest.json
 tests/audit_run.log
 tests/synthetic-backup.json
+tests/daily_results.json
+tests/daily_manifest.json
+tests/daily_benchmark.json
 releases/
