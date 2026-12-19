@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="46">
+<html lang="ko" data-app-version="47">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -5727,6 +5727,34 @@
   Object.keys(DICT_V43).forEach(function (lg) {
     if (!DICT[lg]) DICT[lg] = {};
     Object.keys(DICT_V43[lg]).forEach(function (k) { DICT[lg][k] = DICT_V43[lg][k]; });
+  });
+  var DICT_V47 = {
+    th: {
+      '판매 토탈': 'ยอดขายรวม', '오늘 판매': 'ยอดขายวันนี้',
+      '완료 월 누적': 'ยอดส่งแล้วสะสมรายเดือน',
+      '✅ {n}건 출고 완료 · 토탈 유지': '✅ ส่งแล้ว {n} รายการ · ยอดรวมคงเดิม',
+      '출고 날짜 기준 · 출고대기·지시서·완료 포함': 'ตามวันที่จัดส่ง · รวมรอส่ง ใบจัดส่ง และส่งแล้ว',
+      '출고대기·지시서도 등록 즉시 포함해요': 'รวมรายการรอส่งและใบจัดส่งทันทีที่บันทึก',
+      '등록된 판매가 없어요': 'ยังไม่มีรายการขาย',
+      '지시서를 등록하면 토탈에 바로 반영돼요': 'บันทึกใบจัดส่งแล้วรวมยอดทันที',
+      '이 기간에는 등록된 판매가 없어요': 'ไม่มีรายการขายในช่วงนี้',
+      '날짜 미지정': 'ยังไม่ระบุวันที่'
+    },
+    en: {
+      '판매 토탈': 'Total sales', '오늘 판매': "Today's sales",
+      '완료 월 누적': 'Monthly shipped total',
+      '✅ {n}건 출고 완료 · 토탈 유지': '✅ {n} shipped · sales total unchanged',
+      '출고 날짜 기준 · 출고대기·지시서·완료 포함': 'By shipping date · waiting, instructions and shipped included',
+      '출고대기·지시서도 등록 즉시 포함해요': 'Pending shipments and instructions count as soon as saved',
+      '등록된 판매가 없어요': 'No registered sales',
+      '지시서를 등록하면 토탈에 바로 반영돼요': 'Saved instructions are included in the total immediately',
+      '이 기간에는 등록된 판매가 없어요': 'No registered sales in this period',
+      '날짜 미지정': 'Date not set'
+    }
+  };
+  Object.keys(DICT_V47).forEach(function (lg) {
+    if (!DICT[lg]) DICT[lg] = {};
+    Object.keys(DICT_V47[lg]).forEach(function (key) { DICT[lg][key] = DICT_V47[lg][key]; });
   });
   var REV = { th: {}, en: {} };
   (function () {
@@ -14159,14 +14187,17 @@
     });
   }
   function k2PaintSum() {
-    var mine = k2TodayMine(), sell = k2TodaySeller();
+    var today = k2TodayIso();
+    var all = ksSaleRows().filter(function (r) { return ksRevIso(r) === today; });
+    var mine = all.filter(function (r) { return r.src === 'dream'; });
+    var sell = all.filter(function (r) { return r.src === 'seller'; });
     var d = $('k2SumDate');
     if (d) d.textContent = k2DayLabel(k2TodayMd());
     k2SetN('k2SumN1', mine.length); k2SetN('k2SumN2', sell.length); k2SetN('k2SumNT', mine.length + sell.length);
     k2SetP('k2SumP1', k2Sum(mine)); k2SetP('k2SumP2', k2Sum(sell)); k2SetP('k2SumPT', k2Sum(mine) + k2Sum(sell));
     /* 합계에는 오늘 완료한 건도 들어간다 — 완료/남은 건수를 작게 알려 준다 */
-    var doneMine = mine.filter(function (x) { return ksStage(x) === 2; }).length;
-    var doneSell = sell.filter(function (r) { return !!r.doneAt; }).length;
+    var doneMine = mine.filter(function (x) { return x._saleState === 'done'; }).length;
+    var doneSell = sell.filter(function (r) { return r._saleState === 'done'; }).length;
     var doneN = doneMine + doneSell, leftN = (mine.length + sell.length) - doneN;
     var sub = $('k2SumSub');
     if (sub) sub.textContent = T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
@@ -14316,6 +14347,33 @@
             thumb: r.img || r.src || '', thumb2: r.img2 || '' });
     });
     return out;
+  }
+  /* v47 — sales totals include saved shipping queues immediately. This view is
+     derived from existing records; it never completes a shipment or writes a second sale. */
+  function ksSaleRows() {
+    var out = [], seen = Object.create(null);
+    function add(o, src, id, stage, canonical) {
+      id = String(id || '');
+      if (!id) return;
+      var key = src + '|' + id;
+      if (seen[key]) return;
+      seen[key] = true;
+      var row = canonical ? o : ksHistRec(Object.assign({}, o, { src: src, itemId: id }));
+      row._saleState = stage;
+      out.push(row);
+    }
+    ksHistAll().forEach(function (r) { add(r, r.src, r.itemId, 'done', true); });
+    ksAll().forEach(function (r) {
+      if (ksStage(r) >= 2) return;
+      add(Object.assign({}, r, { doneAt: 0, doneIso: '' }), 'dream', r.id, ksStage(r) === 0 ? 'waiting' : 'instruction');
+    });
+    (KS_S.dispatches || []).forEach(function (r) {
+      add(Object.assign({}, r, { doneAt: 0, doneIso: '', thumb: r.img || r.src || '', thumb2: r.img2 || '' }), 'seller', r.id, 'instruction');
+    });
+    return out;
+  }
+  function ksSaleStateLabel(r) {
+    return T(r && r._saleState === 'waiting' ? '출고 대기' : (r && r._saleState === 'instruction' ? '출고지시서' : '출고완료'));
   }
   function ksHistAdd(it, at) {
     var rec = ksHistRec({ id: it.id, itemId: it.id, src: 'dream', no: it.no, name: it.name, price: it.price,
@@ -14523,7 +14581,7 @@
     var a = ksRevSum(list, 'dream'), b = ksRevSum(list, 'seller');
     box.appendChild(ksRevRow('🥕', T('당근·번장'), a.n, a.p));
     box.appendChild(ksRevRow('🛍️', T('당근셀러'), b.n, b.p));
-    box.appendChild(ksRevRow('', T('전체 합계'), a.n + b.n, a.p + b.p, 'tot'));
+    box.appendChild(ksRevRow('', T('판매 토탈'), a.n + b.n, a.p + b.p, 'tot'));
     return box;
   }
   function ksRevSrcRow(ico, label, s) {
@@ -14550,6 +14608,7 @@
     var tx = h('div', 'tx');
     tx.appendChild(h('b', null, (r.src === 'seller' ? '🛍️ ' : '🥕 ') + (noLabel(r.no) || T('품번 없음'))));
     tx.appendChild(h('span', null, r.name || T('상품명 없음')));
+    tx.appendChild(h('span', null, ksSaleStateLabel(r)));
     row.appendChild(tx);
     var amt = h('b', 'amt');
     amt.textContent = k2Won(r.price);
@@ -14588,14 +14647,14 @@
     var to = range && $('ksRevTo') ? $('ksRevTo').value : '';
     var list = [], map = {}, groups = [];
     /* Compute each date once per render. No persistent cache can hide fresh sales. */
-    ksHistAll().forEach(function (r) {
+    ksSaleRows().forEach(function (r) {
       var key = ksRevDateKey(r);
       if (range && (!key || (from && key < from) || (to && key > to))) return;
       list.push(r);
       if (!map[key]) { map[key] = { key: key, rows: [] }; groups.push(map[key]); }
       map[key].rows.push(r);
     });
-    body.appendChild(h('p', 'ksale-cap', KS_REV.tab === 'range' ? '고른 기간에 출고완료한 건' : '출고 날짜 기준 · 완료한 건'));
+    body.appendChild(h('p', 'ksale-cap', T('출고 날짜 기준 · 출고대기·지시서·완료 포함')));
     body.appendChild(ksRevTriple(KS_REV.tab === 'range' ? '기간 합계' : '전체 합계', list));
     groups.sort(function (a, b) {
       var ak = a.key || '9999-99-99', bk = b.key || '9999-99-99';
@@ -14603,8 +14662,8 @@
     });
     if (!groups.length) {
       var em = h('div', 'ksale-empty');
-      em.appendChild(h('b', null, '매출 이력이 없어요'));
-      em.appendChild(h('span', null, '출고완료를 누르면 여기에 날짜별로 쌓여요'));
+      em.appendChild(h('b', null, T('등록된 판매가 없어요')));
+      em.appendChild(h('span', null, T('지시서를 등록하면 토탈에 바로 반영돼요')));
       body.appendChild(em);
       return;
     }
@@ -15655,6 +15714,18 @@
   function sksPic2(d) { return (d && d.img2) || ''; }
   function sksPicsOf(d) { return [sksPic1(d), sksPic2(d)].filter(Boolean); }
   function sksSumOf(list) { return list.reduce(function (a, b) { return a + (Number(b.price) || 0); }, 0); }
+  function sksSaleRows() {
+    var out = [], seen = Object.create(null);
+    function add(r, stage) {
+      var id = String(r && r.id || '');
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      out.push(Object.assign({}, r, { _saleState: stage }));
+    }
+    sks.done.forEach(function (r) { add(r, 'done'); });
+    sks.dispatches.forEach(function (r) { add(r, 'instruction'); });
+    return out;
+  }
 
   /* ── 날짜별 묶음 — 모든 날짜 표기를 MM/DD 표준 키 하나로 합쳐 같은 날짜 그룹이 두 번 나오지 않는다 ── */
   function sksDateKeyOf(kdate) {
@@ -15687,17 +15758,18 @@
   /* ── 상단 집계 — 이 앱 자기 지시서(sks.dispatches)만으로 계산한다 ──
      오늘 출고 = 출고 날짜(kdate 정규화 MM/DD)가 KST 오늘인 지시서 · 전체 지시서 = 목록 전체 */
   function sksStatsCalc(list) {
-    var all = list || sks.dispatches;
-    var today = sksTodayKey();
-    var t = all.filter(function (r) { return sksDateKeyOf(r.kdate) === today; });
+    var all = list || sksSaleRows();
+    var today = k2TodayIso();
+    var t = all.filter(function (r) { return sksDoneDateKey(r) === today; });
     return {
-      todayKey: today, todayCount: t.length, todaySum: sksSumOf(t),
+      todayKey: sksTodayKey(), todayCount: t.length, todaySum: sksSumOf(t),
       allCount: all.length, allSum: sksSumOf(all)
     };
   }
   /* ── 출고완료 매출 이력 날짜(YYYY-MM-DD) — 출고 날짜(kdate) 기준, 해는 완료 시각(doneAt · KST)에서 ── */
   function sksDoneDateKey(d) {
     d = d || {};
+    if (d._saleState && d._saleState !== 'done') return kdtISO(d.kdate, d);
     return kdtISO(d.kdate, d) || kdtISO(d.doneIso || d.packDate || '', d) ||
       k2KstIso(d.doneAt || d.updatedAt || d.createdAt || d.at || d.ts);
   }
@@ -15904,17 +15976,17 @@
     var s = sksStatsCalc();
     return '<section class="dks-stats" aria-label="' + sksEsc(T('출고 집계')) + '">' +
       '<div class="dks-stathd">' +
-        '<span class="ttl">' + sksEsc(T('출고 현황')) + '</span>' +
+        '<span class="ttl">' + sksEsc(T('판매 토탈')) + '</span>' +
         '<button type="button" class="dks-salesbtn" data-dks="salesmodal">' + sksEsc(T('📊 매출확인')) + '</button>' +
       '</div>' +
       '<div class="dks-statgrid">' +
         '<div class="dks-stat today">' +
-          '<span class="lb"><span>' + sksEsc(T('오늘 출고')) + '</span><i>' + sksEsc(sksDateLabel(s.todayKey)) + '</i></span>' +
+          '<span class="lb"><span>' + sksEsc(T('오늘 판매')) + '</span><i>' + sksEsc(sksDateLabel(s.todayKey)) + '</i></span>' +
           '<b class="cnt" data-kstat="today-count">' + sksEsc(T('{n}건', { n: s.todayCount })) + '</b>' +
           '<b class="amt" data-kstat="today-amt">' + sksEsc(sksMoney(s.todaySum)) + '<small>' + sksEsc(T('원')) + '</small></b>' +
         '</div>' +
         '<div class="dks-stat all">' +
-          '<span class="lb"><span>' + sksEsc(T('전체 지시서')) + '</span></span>' +
+          '<span class="lb"><span>' + sksEsc(T('판매 토탈')) + '</span></span>' +
           '<b class="cnt" data-kstat="all-count">' + sksEsc(T('{n}건', { n: s.allCount })) + '</b>' +
           '<b class="amt" data-kstat="all-amt">' + sksEsc(sksMoney(s.allSum)) + '<small>' + sksEsc(T('원')) + '</small></b>' +
         '</div>' +
@@ -16063,16 +16135,16 @@
     return '<article class="dks-mrow" data-id="' + sksEsc(d.id) + '">' +
       '<div class="dks-mthumb">' + (pic ? '<img src="' + sksEsc(pic) + '" alt="" />' : '<span aria-hidden="true">🥕</span>') + '</div>' +
       '<div class="dks-mmain"><b>' + sksEsc(d.name || '') + '</b>' +
-        '<span>' + sksEsc([d.no || '', d.kno || '', sksDateLabel(d.kdate)].filter(Boolean).join(' · ')) + '</span></div>' +
+        '<span>' + sksEsc([d.no || '', d.kno || '', sksDateLabel(d.kdate), ksSaleStateLabel(d)].filter(Boolean).join(' · ')) + '</span></div>' +
       '<span class="dks-mamt">' + sksEsc(sksMoney(d.price)) + '<small>' + sksEsc(T('원')) + '</small></span>' +
     '</article>';
   }
-  function sksPeriodHTML() {
+  function sksPeriodHTML(saleRows) {
     var from = sks.rangeFrom || '', to = sks.rangeTo || '';
     if (from && to && from > to) {
       return '<div class="dks-mrescard"><div class="dks-emptynote">' + sksEsc(T('시작일이 종료일보다 늦어요')) + '</div></div>';
     }
-    var items = sksDoneInRange(sks.done, from, to).slice().sort(function (a, b) {
+    var items = sksDoneInRange(saleRows || sksSaleRows(), from, to).slice().sort(function (a, b) {
       var ka = sksDoneDateKey(a), kb = sksDoneDateKey(b);
       if (ka !== kb) return ka < kb ? 1 : -1;
       return (Number(b.doneAt) || 0) - (Number(a.doneAt) || 0);
@@ -16089,16 +16161,16 @@
         '<b class="amt" data-km="period-amt">' + sksEsc(sksMoney(sum)) + '<small>' + sksEsc(T('원')) + '</small></b></div>' +
       (strip ? '<div class="dks-mstrip">' + strip + '</div>' : '') +
       (items.length ? '<div class="dks-mrowlist">' + items.map(sksDoneRowHTML).join('') + '</div>'
-        : '<div class="dks-emptynote">' + sksEsc(T('이 기간에는 출고완료가 없어요')) + '</div>') +
+        : '<div class="dks-emptynote">' + sksEsc(T('이 기간에는 등록된 판매가 없어요')) + '</div>') +
     '</div>';
   }
   function sksSalesHTML() {
-    var done = sks.done;
-    var totalSum = sksSumOf(done);
-    var groups = sksDoneGroups(done);
+    var saleRows = sksSaleRows();
+    var totalSum = sksSumOf(saleRows);
+    var groups = sksDoneGroups(saleRows);
     var html = '<div class="dks-mtop">' +
-      '<div><span>' + sksEsc(T('전체 출고완료 매출')) + '</span>' +
-        '<b data-km="all-cnt">' + sksEsc(T('{n}건', { n: done.length })) + '</b></div>' +
+      '<div><span>' + sksEsc(T('판매 토탈')) + '</span>' +
+        '<b data-km="all-cnt">' + sksEsc(T('{n}건', { n: saleRows.length })) + '</b></div>' +
       '<b class="dks-mtopamt" data-km="all-amt">' + sksEsc(sksMoney(totalSum)) + '<small>' + sksEsc(T('원')) + '</small></b>' +
     '</div>';
     html += '<section class="dks-msec"><h4>' + sksEsc(T('📅 기간조회 매출')) + '</h4>' +
@@ -16107,14 +16179,15 @@
         '<i aria-hidden="true">~</i>' +
         '<label><span>' + sksEsc(T('종료일')) + '</span><input type="date" id="sksTo" value="' + sksEsc(sks.rangeTo) + '" /></label>' +
       '</div>' +
-      '<div id="sksPeriodRes">' + sksPeriodHTML() + '</div></section>';
+      '<div id="sksPeriodRes">' + sksPeriodHTML(saleRows) + '</div></section>';
+    html += '<p class="dks-emptynote">' + sksEsc(T('출고대기·지시서도 등록 즉시 포함해요')) + '</p>';
     html += '<section class="dks-msec"><h4>' + sksEsc(T('📆 날마다 매출')) + '</h4>';
     if (!groups.length) {
-      html += '<div class="dks-emptynote">' + sksEsc(T('출고완료된 매출이 없어요')) + '</div>';
+      html += '<div class="dks-emptynote">' + sksEsc(T('등록된 판매가 없어요')) + '</div>';
     } else {
       html += '<div class="dks-mdays">' + groups.map(function (g) {
         return '<div class="dks-mday" data-mdate="' + sksEsc(g.key) + '">' +
-          '<div class="dks-mdayhd"><b class="d">' + sksEsc(sksIsoLabel(g.key)) + '</b>' +
+          '<div class="dks-mdayhd"><b class="d">' + sksEsc(g.key ? sksIsoLabel(g.key) : T('날짜 미지정')) + '</b>' +
             '<span class="m">' + sksEsc(T('{n}건 · {total}원', { n: g.count, total: sksMoney(g.sum) })) + '</span></div>' +
           '<div class="dks-mdayrows">' + g.items.map(sksDoneRowHTML).join('') + '</div>' +
         '</div>';
@@ -16148,7 +16221,7 @@
     body.scrollTop = scrollTop;
   }
   function sksSalesLinkHTML() {
-    var dn = sks.done.length, sum = sksSumOf(sks.done);
+    var rows = sksSaleRows(), dn = rows.length, sum = sksSumOf(rows);
     return '<button type="button" class="dks-salesrow" data-dks="salesopen">' +
       '<span aria-hidden="true">✅</span><span>' + sksEsc(T('매출 보기')) + '</span>' +
       '<b>' + sksEsc(T('{n}건 · {total}원', { n: dn, total: sksMoney(sum) })) + '</b><i aria-hidden="true">›</i></button>';
@@ -16157,6 +16230,7 @@
     var done = sks.done.slice().sort(function (a, b) { return (Number(b.doneAt) || 0) - (Number(a.doneAt) || 0); });
     var doneSum = sksSumOf(done);
     var sales = sks.sales || sksDefaultSales();
+    var saleRows = sksSaleRows();
     var monthNum = Number(String(sales.month || sksYmNow()).split('-')[1]) || (new Date().getMonth() + 1);
     var html = '<div class="dks-saleshead"><button type="button" class="dks-salesback" data-dks="salesback">' + sksEsc(T('← 출고지시서')) + '</button></div>' +
       '<article class="dks-sumcard">' +
@@ -16164,7 +16238,10 @@
         '<span class="dks-cnt">' + sksEsc(T('{n}건', { n: done.length })) + '</span>' +
         '<button type="button" class="dks-reset" data-dks="reset">' + sksEsc(T('🗑️ 매출 초기화')) + '</button></div>' +
       '<div class="dks-sumnum">' + sksEsc(sksMoney(doneSum)) + '<em>' + sksEsc(T('원')) + '</em></div>' +
-      '<div class="dks-sumtotal"><span>' + sksEsc(T('총 판매 금액')) + '</span>' +
+      '<div class="dks-sumtotal"><span>' + sksEsc(T('판매 토탈')) + '</span>' +
+        '<b data-km="sale-total-amt">' + sksEsc(sksMoney(sksSumOf(saleRows))) + '<small>' + sksEsc(T('원')) + '</small></b>' +
+        '<small>' + sksEsc(T('{n}건', { n: saleRows.length })) + '</small></div>' +
+      '<div class="dks-sumtotal"><span>' + sksEsc(T('완료 월 누적')) + '</span>' +
         '<b>' + sksEsc(sksMoney(sales.monthTotal)) + sksEsc(T('원')) + '</b>' +
         '<small>' + sksEsc(T('{m}월 누적', { m: monthNum })) + '</small></div>' +
     '</article>';
@@ -16415,7 +16492,7 @@
     sks.sel = {};
     sksSave();
     sksRender(true);
-    toast('✅ {n}건 출고 완료 · 매출에 더했어요', { n: recs.length });
+    toast('✅ {n}건 출고 완료 · 토탈 유지', { n: recs.length });
   }
   function sksDeleteOne(id) {
     var idx = -1;
