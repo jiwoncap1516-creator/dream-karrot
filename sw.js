@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v44';   /* v44: 드림 당근·번장 + 당근셀러 권한 통합 — 3종 PIN(매장 직원 · 당근셀러 · 사장님) · 사장님 전환 바(🏪 매장 A ↔ 🤝 당근셀러 B) · 저장소/품번(A·B)/탭 분리 · 2번 탭 품번·상품명 검색 점프 · planCuts 원본 보존(6장→9컷) · 📋 당근 복사(가단·총장cm(인치)·품번) · 가단·총장 인치 병기 · 보던 탭·필터·검색어·스크롤 기억
+const CACHE = 'dream-karrot-v44';   /* v44: 드림 당근·번장 + 당근셀러 권한 통합 — 3종 PIN(매장 직원 · 당근셀러 · 사장님) · 사장님 전환 바(🏪 매장 A ↔ 🤝 당근셀러 B) · 저장소/품번(A·B)/탭 분리 · 2번 탭 품번·상품명 검색 점프 · planCuts 원본 보존(6장→9컷) · 📋 당근 복사(가단·총장cm(인치)·품번) · 가단·총장 인치 병기 · 상세내용·AI 도구 기본 접힘 토글 · 보던 탭·필터·검색어·스크롤 기억
    v43: 분할 컷 2컷 콜라주 — 정중앙 흰 선 분할을 흰 여백·라운드 카드 2장(디테일 2컷 · 상하 2컷)으로 개편 · 카드 우측 하단 부위 라벨(한·태·영)
    v42: 1번 탭 📸 연속 카메라(풀스크린 getUserMedia · 플래시/토치 · 전/후면 전환 · 최대 6장 썸네일·삭제 → 완료 시 addFiles 일괄) · 음성 인식 언어를 앱 언어(ko/th/en)에 맞춰 Whisper language로 전달 · 채운 칸 강조 (한·태·영)
    v41: 🔍 렌즈 403 해결 — 구글 렌즈 업로드를 Origin: null 인 sandbox iframe(allow-forms allow-scripts allow-popups allow-popups-to-escape-sandbox · referrerpolicy=no-referrer)에서 새 탭으로 보낸다(구글 303 → google.com/search?…&udm=26)
