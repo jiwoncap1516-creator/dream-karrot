@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="42">
+<html lang="ko" data-app-version="43">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -5261,6 +5261,29 @@
       Object.keys(DICT_V42[lg]).forEach(function (k) { DICT[lg][k] = DICT_V42[lg][k]; });
     });
   })();
+  /* v43 — 분할컷 2컷 콜라주 라벨 (디테일 2컷 · 상하 2컷 · 카드 안 부위 라벨) */
+  var DICT_V43 = {
+    th: {
+      "디테일 2컷": "ดีเทล 2 ภาพ",
+      "상하 2컷": "บน-ล่าง 2 ภาพ",
+      "넥라인 · 후드끈": "คอเสื้อ · สายฮู้ด",
+      "로고 · 주머니 · 밑단": "โลโก้ · กระเป๋า · ชายเสื้อ",
+      "넥라인 · 후드": "คอเสื้อ · ฮู้ด",
+      "주머니 · 밑단": "กระเป๋า · ชายเสื้อ"
+    },
+    en: {
+      "디테일 2컷": "Detail 2-up",
+      "상하 2컷": "Top/bottom 2-up",
+      "넥라인 · 후드끈": "Neckline · Drawstring",
+      "로고 · 주머니 · 밑단": "Logo · Pocket · Hem",
+      "넥라인 · 후드": "Neckline · Hood",
+      "주머니 · 밑단": "Pocket · Hem"
+    }
+  };
+  Object.keys(DICT_V43).forEach(function (lg) {
+    if (!DICT[lg]) DICT[lg] = {};
+    Object.keys(DICT_V43[lg]).forEach(function (k) { DICT[lg][k] = DICT_V43[lg][k]; });
+  });
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -7701,19 +7724,22 @@
     var dw = img.width * s, dh = img.height * s;
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
-  /* ── v37 — 9컷 구성 (지원님 확정 시안) ─────────────────────────────
+  /* ── v37 — 9컷 구성 (지원님 확정 시안 · v43에서 2컷 콜라주로 개편) ──────────
      1번 메인 사진 1컷(우측 하단 품번 스탬프) · 2번 주요마크 확대 1컷 ·
-     3번 상하 분할 1컷(한 컷 안에 위/아래 2조각) · 4번 좌우 분할 1컷(한 컷 안에 좌/우 2조각) ·
+     3번 상하 2컷 1컷(위/아래 라운드 카드 2장 콜라주) · 4번 디테일 2컷 1컷(좌/우 라운드 카드 2장 콜라주) ·
      5번 확대 1컷 · 6번 뒷면 · 7번 원단 확대 · 8번 소매 확대 ·
      9번 마지막 컷(전폭 확대 · 품번 스탬프)
      · 올린 사진이 2장 이상이면 6·7번(뒷면·원단)은 2번 사진에서, 3장 이상이면 2번(주요마크)은 3번 사진에서,
        4장 이상이면 8번(소매)은 4번 사진에서 가져온다. 1장이면 모두 1번 사진에서.
      · 컷 수: 1~4장 → 7컷 · 5장 → 8컷 · 6장 이상 → 9컷 (7·8컷은 뒤쪽 확대 컷을 빼고 마지막 컷은 그대로) */
   var V37_LABELS = {
-    main: '메인', mark: '주요마크 확대', splitH: '상하 분할', splitV: '좌우 분할',
+    main: '메인', mark: '주요마크 확대', splitH: '상하 2컷', splitV: '디테일 2컷',
     zoom: '확대', back: '뒷면', fabric: '원단 확대', sleeve: '소매 확대', last: '마지막 컷'
   };
-  var V37_MID = ['주요마크 확대', '상하 분할', '좌우 분할', '확대', '뒷면', '원단 확대', '소매 확대'];
+  var V37_MID = ['주요마크 확대', '상하 2컷', '디테일 2컷', '확대', '뒷면', '원단 확대', '소매 확대'];
+  /* v43 — 예전(저장된) 라벨 이름을 새 이름으로 (v42 이전에 저장한 상품도 모달·격자에 새 이름으로) */
+  var V37_LABEL_ALIAS = { '상하 분할': '상하 2컷', '좌우 분할': '디테일 2컷' };
+  function v37LabelName(lb) { return V37_LABEL_ALIAS[lb] || lb || ''; }
   /* 컷 번호(0부터) → 표준 배지 이름 (저장된 라벨이 없는 예전 카드·새 분할 공통) */
   function v37CutLabel(i, total) {
     if (i <= 0) return V37_LABELS.main;
@@ -7722,10 +7748,10 @@
   }
   var V37_RG = {
     mark:     { x0: 0.26, y0: 0.04, x1: 0.74, y1: 0.32 },   /* 목라벨·로고 영역 */
-    splitTop: { x0: 0.10, y0: 0.03, x1: 0.90, y1: 0.44 },   /* 상하 분할 — 위(넥·카라) */
-    splitBot: { x0: 0.10, y0: 0.56, x1: 0.90, y1: 0.99 },   /* 상하 분할 — 아래(밑단) */
-    splitL:   { x0: 0.02, y0: 0.10, x1: 0.46, y1: 0.88 },   /* 좌우 분할 — 왼쪽 */
-    splitR:   { x0: 0.54, y0: 0.10, x1: 0.98, y1: 0.88 },   /* 좌우 분할 — 오른쪽 */
+    splitTop: { x0: 0.51, y0: 0.08, x1: 0.90, y1: 0.27 },   /* 상하 2컷 — 위: 넥라인·후드(어깨) 줌인 */
+    splitBot: { x0: 0.51, y0: 0.65, x1: 0.98, y1: 0.88 },   /* 상하 2컷 — 아래: 주머니·밑단 줌인 */
+    splitL:   { x0: 0.21, y0: 0.025, x1: 0.50, y1: 0.63 },  /* 디테일 2컷 — 왼쪽: 넥라인·후드끈(상단·가슴) 줌인 */
+    splitR:   { x0: 0.57, y0: 0.23, x1: 0.94, y1: 0.99 },   /* 디테일 2컷 — 오른쪽: 로고·주머니·밑단·소매 줌인 */
     zoom:     { x0: 0.28, y0: 0.24, x1: 0.72, y1: 0.62 },   /* 가슴·단추/지퍼 확대 */
     fabric:   { x0: 0.18, y0: 0.16, x1: 0.82, y1: 0.52 },   /* 원단 확대 */
     sleeve:   { x0: 0.54, y0: 0.16, x1: 0.98, y1: 0.62 },   /* 소매 확대 */
@@ -7750,8 +7776,8 @@
     var all = [
       { img: imgs[0], at: 0, label: V37_LABELS.main, mode: 'fit' },
       { img: imgs[markAt], at: markAt, label: V37_LABELS.mark, mode: 'crop', rg: V37_RG.mark },
-      { img: imgs[0], at: 0, label: V37_LABELS.splitH, mode: 'splitH', rgs: [V37_RG.splitTop, V37_RG.splitBot] },
-      { img: imgs[0], at: 0, label: V37_LABELS.splitV, mode: 'splitV', rgs: [V37_RG.splitL, V37_RG.splitR] },
+      { img: imgs[0], at: 0, label: V37_LABELS.splitH, mode: 'splitH', rgs: [V37_RG.splitTop, V37_RG.splitBot], lbls: [V43_SPLIT_LB.splitTop, V43_SPLIT_LB.splitBot] },
+      { img: imgs[0], at: 0, label: V37_LABELS.splitV, mode: 'splitV', rgs: [V37_RG.splitL, V37_RG.splitR], lbls: [V43_SPLIT_LB.splitL, V43_SPLIT_LB.splitR] },
       { img: imgs[0], at: 0, label: V37_LABELS.zoom, mode: 'crop', rg: V37_RG.zoom },
       { img: imgs[backAt], at: backAt, label: V37_LABELS.back, mode: 'fit' },
       { img: imgs[backAt], at: backAt, label: V37_LABELS.fabric, mode: 'crop', rg: V37_RG.fabric },
@@ -7762,31 +7788,107 @@
     var middle = all.slice(0, all.length - 1);
     return middle.slice(0, target - 1).concat([all[all.length - 1]]);
   }
-  /* 상하 분할(vertical=true) · 좌우 분할(vertical=false) — 한 컷 안에 두 조각을 흰 칸막이로 나눠 그린다 */
-  function drawSplit(ctx, img, rgs, W, H, vertical) {
-    var gap = Math.max(4, Math.round(Math.min(W, H) * 0.012));
+  /* ── v43 — 서로 다른 부위 2컷 콜라주 (승인 시안 work/_karrot_split_preview 그대로) ──
+     v42까지 정중앙 흰 선으로 가르던 상하/좌우 분할을 대신한다.
+     흰 바탕 + 바깥 여백 · 카드 간격 · 라운드 모서리(1080×1440 기준 42px = 390 화면 14px)
+     + 은은한 그림자(blur 14 · y 8) · 1px 반투명 테두리 + 각 카드 우측 하단 반투명 라벨 알약.
+     · 상하 2컷(vertical=true): 위 = 넥라인·후드(어깨) 줌인 / 아래 = 주머니·밑단 줌인
+     · 디테일 2컷(vertical=false): 왼쪽 = 넥라인·후드끈(상단·가슴) 줌인 / 오른쪽 = 로고·주머니·밑단(중하단·소매) 줌인
+     두 카드 모두 같은 원본의 서로 다른 영역(rg)을 cover 로 꽉 채워 줌인한다(정중앙을 가르지 않는다). */
+  var V43_COLLAGE = {
+    pad: 42, gap: 42, rad: 42, refW: 1080,
+    shadowColor: 'rgba(24,18,12,.24)', shadowBlur: 14, shadowY: 8,
+    borderColor: 'rgba(20,16,12,.13)', borderW: 2,
+    lblFont: 30, lblPadX: 20, lblPadY: 11, lblMargin: 22,
+    lblBg: 'rgba(22,18,15,.70)'
+  };
+  var V43_SPLIT_LB = {
+    splitTop: '넥라인 · 후드', splitBot: '주머니 · 밑단',
+    splitL: '넥라인 · 후드끈', splitR: '로고 · 주머니 · 밑단'
+  };
+  var V43_FONT = '-apple-system, BlinkMacSystemFont, "Malgun Gothic", system-ui, sans-serif';
+  function drawSplit(ctx, img, rgs, labels, W, H, vertical) {
+    labels = labels || [];
+    var k = W / V43_COLLAGE.refW;                       /* 1080×1440 기준 수치 → 720×960이면 0.667배 */
+    var P = Math.round(V43_COLLAGE.pad * k), G = Math.round(V43_COLLAGE.gap * k), R = Math.round(V43_COLLAGE.rad * k);
+    var look = ctx.filter;
     ctx.save();
+    ctx.filter = 'none';
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
-    function piece(rg, x, y, w, h) {
+    var boxes = [];
+    if (vertical) {                                     /* 위 · 아래 */
+      var ch = Math.floor((H - P * 2 - G) / 2), cw = W - P * 2;
+      boxes.push([P, P, cw, ch], [P, P + ch + G, cw, H - P * 2 - ch - G]);
+    } else {                                            /* 왼쪽 · 오른쪽 */
+      var cw2 = Math.floor((W - P * 2 - G) / 2), ch2 = H - P * 2;
+      boxes.push([P, P, cw2, ch2], [P + cw2 + G, P, W - P * 2 - cw2 - G, ch2]);
+    }
+    function card(box, rg, label) {
+      var x = box[0], y = box[1], w = box[2], h = box[3];
+      /* 1) 흰 카드 + 은은한 그림자 */
+      ctx.save();
+      ctx.filter = 'none';
+      roundRect(ctx, x, y, w, h, R);
+      ctx.shadowColor = V43_COLLAGE.shadowColor;
+      ctx.shadowBlur = V43_COLLAGE.shadowBlur * k;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = V43_COLLAGE.shadowY * k;
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+      /* 2) 사진 — 서로 다른 부위를 cover 로 꽉 채워 줌인 (라운드 모서리로 클리핑) */
+      ctx.save();
+      roundRect(ctx, x, y, w, h, R);
+      ctx.clip();
+      ctx.filter = look || 'none';
       var sw = Math.max(1, (rg.x1 - rg.x0) * img.width), sh = Math.max(1, (rg.y1 - rg.y0) * img.height);
       var s = Math.max(w / sw, h / sh);
       var dw = sw * s, dh = sh * s;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
       ctx.drawImage(img, rg.x0 * img.width, rg.y0 * img.height, sw, sh,
         x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
       ctx.restore();
+      /* 3) 1px 테두리 (은은하게) */
+      ctx.save();
+      ctx.filter = 'none';
+      var bw = Math.max(1, V43_COLLAGE.borderW * k);
+      roundRect(ctx, x + bw / 2, y + bw / 2, w - bw, h - bw, Math.max(0, R - bw / 2));
+      ctx.lineWidth = bw;
+      ctx.strokeStyle = V43_COLLAGE.borderColor;
+      ctx.stroke();
+      ctx.restore();
+      /* 4) 우측 하단 반투명 라벨 알약 (현재 앱 언어로) */
+      var txt = label ? T(label) : '';
+      if (txt) {
+        ctx.save();
+        ctx.filter = 'none';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        var fs = Math.max(12, Math.round(V43_COLLAGE.lblFont * k));
+        var padX = Math.round(V43_COLLAGE.lblPadX * k), padY = Math.round(V43_COLLAGE.lblPadY * k);
+        var mgn = Math.round(V43_COLLAGE.lblMargin * k);
+        var fnt = function (size) { return '800 ' + size + 'px ' + V43_FONT; };
+        ctx.font = fnt(fs);
+        var tw = ctx.measureText(txt).width;
+        var maxW = w - mgn * 2;
+        if (tw + padX * 2 > maxW && tw > 0) {           /* 긴 번역은 글씨를 줄여 카드 안에 넣는다 */
+          fs = Math.max(11, Math.floor(fs * (maxW - padX * 2) / tw));
+          ctx.font = fnt(fs);
+          tw = ctx.measureText(txt).width;
+        }
+        var pw = Math.min(maxW, Math.ceil(tw) + padX * 2), ph = fs + padY * 2;
+        var px = x + w - pw - mgn, py = y + h - ph - mgn;
+        roundRect(ctx, px, py, pw, ph, ph / 2);
+        ctx.fillStyle = V43_COLLAGE.lblBg;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(txt, px + padX, py + ph / 2 + 1);
+        ctx.restore();
+      }
     }
-    if (vertical) {
-      var hh = Math.floor((H - gap) / 2);
-      piece(rgs[0], 0, 0, W, hh);
-      piece(rgs[1], 0, hh + gap, W, H - hh - gap);
-    } else {
-      var ww = Math.floor((W - gap) / 2);
-      piece(rgs[0], 0, 0, ww, H);
-      piece(rgs[1], ww + gap, 0, W - ww - gap, H);
-    }
+    card(boxes[0], rgs[0], labels[0]);
+    card(boxes[1], rgs[1], labels[1]);
     ctx.restore();
   }
 
@@ -7934,8 +8036,8 @@
       try { ctx.filter = CUT_LOOK; } catch (e) {}
       var src = (cleaned && cleaned[spec.at]) || spec.img;
       if (spec.mode === 'fit') drawFit(ctx, src, size.w, size.h);
-      else if (spec.mode === 'splitH') drawSplit(ctx, src, spec.rgs, size.w, size.h, true);
-      else if (spec.mode === 'splitV') drawSplit(ctx, src, spec.rgs, size.w, size.h, false);
+      else if (spec.mode === 'splitH') drawSplit(ctx, src, spec.rgs, spec.lbls, size.w, size.h, true);
+      else if (spec.mode === 'splitV') drawSplit(ctx, src, spec.rgs, spec.lbls, size.w, size.h, false);
       else drawCrop(ctx, src, spec.rg, size.w, size.h);
       ctx.filter = 'none';
       var label = spec.label;
@@ -8013,9 +8115,9 @@
       var pic = h('div', 'rpic');
       var img = h('img');
       img.src = c.src;
-      img.alt = c.label;
+      img.alt = v37LabelName(c.label);
       pic.appendChild(img);
-      pic.appendChild(h('span', 'rlab', c.label));
+      pic.appendChild(h('span', 'rlab', v37LabelName(c.label)));
       pic.appendChild(h('span', 'rnum', (i + 1) + '/' + cuts.length));
       card2.appendChild(pic);
       if (last && stampNo) {
@@ -8147,7 +8249,7 @@
   }
   /* AI에 보낼 컷 고르기 — ①전체 컷 1장 ②라벨·디테일 컷 최대 2장.
      마지막 컷은 품번 스탬프가 찍혀 라벨을 가리므로 뺀다. (c.src · c.label 을 받는다) */
-  var AI_DETAIL_LB = ['주요마크 확대', '확대', '원단 확대', '소매 확대', '상하 분할', '좌우 분할', '디테일'];
+  var AI_DETAIL_LB = ['주요마크 확대', '확대', '원단 확대', '소매 확대', '상하 2컷', '디테일 2컷', '상하 분할', '좌우 분할', '디테일'];
   function aiPickList(list) {
     var out = [];
     if (!list || !list.length) return out;
@@ -8514,7 +8616,7 @@
       btn.textContent = T('공유함에 올리는 중…');
       /* 업로드 탭에는 분할컷만 올린다 — 원본까지 올리면 카드 사진이 두 번씩 보인다 */
       var list = [];
-      cuts.forEach(function (c) { list.push({ src: c.src, kind: 'cut', lb: c.label || '' }); });
+      cuts.forEach(function (c) { list.push({ src: c.src, kind: 'cut', lb: v37LabelName(c.label || '') }); });
       if (!list.length) {
         photos.forEach(function (p) { list.push({ src: p.src, kind: 'cut' }); });   /* 분할 전이면 원본을 분할컷 대신 */
       }
@@ -10808,7 +10910,7 @@
       var ci = 0;
       return rows.map(function (r, idx) {
         var kind = r.kind || 'cut';
-        var lb = r.lb || '';
+        var lb = v37LabelName(r.lb || '');
         if (kind === 'ai') {
           if (!lb) lb = V37_AI_LB;
         } else {
@@ -12004,7 +12106,7 @@
     box.classList.add('v38-zoom');
     box.classList.remove('v39-gal');
     var cuts = shareCutItems(x) || [];
-    var lb = (cuts[i] && cuts[i].lb) || (rows[i] && rows[i].lb) || v37CutLabel(i, total) || '';
+    var lb = v37LabelName((cuts[i] && cuts[i].lb) || (rows[i] && rows[i].lb) || v37CutLabel(i, total) || '');
     if ($('zoomCap')) {
       $('zoomCap').hidden = false;
       $('zoomCapName').textContent = T('{n}번 · {lb}', { n: i + 1, lb: T(lb) });

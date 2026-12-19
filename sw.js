@@ -4,7 +4,8 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v42';   /* v42: 1번 탭 📸 연속 카메라(풀스크린 getUserMedia · 플래시/토치 · 전/후면 전환 · 최대 6장 썸네일·삭제 → 완료 시 addFiles 일괄) · 음성 인식 언어를 앱 언어(ko/th/en)에 맞춰 Whisper language로 전달 · 채운 칸 강조 (한·태·영)
+const CACHE = 'dream-karrot-v43';   /* v43: 분할 컷 2컷 콜라주 — 정중앙 흰 선 분할을 흰 여백·라운드 카드 2장(디테일 2컷 · 상하 2컷)으로 개편 · 카드 우측 하단 부위 라벨(한·태·영)
+   v42: 1번 탭 📸 연속 카메라(풀스크린 getUserMedia · 플래시/토치 · 전/후면 전환 · 최대 6장 썸네일·삭제 → 완료 시 addFiles 일괄) · 음성 인식 언어를 앱 언어(ko/th/en)에 맞춰 Whisper language로 전달 · 채운 칸 강조 (한·태·영)
    v41: 🔍 렌즈 403 해결 — 구글 렌즈 업로드를 Origin: null 인 sandbox iframe(allow-forms allow-scripts allow-popups allow-popups-to-escape-sandbox · referrerpolicy=no-referrer)에서 새 탭으로 보낸다(구글 303 → google.com/search?…&udm=26)
    v40: 사진 ID·미리보기·실시간 갱신 / 사진 3장 백업·복구 / 연도 보존·날짜 검증 / 오프라인 삭제 대기·복구 재시도
    · + 2번 탭 카드: 상품명 줄 오른쪽 🔍 렌즈 버튼(1·메인 정면 사진으로 구글 렌즈 시세 검색을 새 탭에) · 가단·총장·사이즈·가격 4칸 한 줄(가격은 넓고 크게 주황 테두리) · 하단 가격+확인 줄 삭제 (한·태·영)
