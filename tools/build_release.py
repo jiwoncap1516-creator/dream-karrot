@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']
 SOURCE = RUNTIME + ['.gitignore', 'README.md', 'RELEASE_v40.md', 'DB_SCHEMA.md', 'requirements-dev.txt',
-                    'RELEASE_v41.md', 'RELEASE_v45.md', 'RELEASE_v46.md', 'tests/test_v40.py', 'tests/test_daily_sales.py', 'tests/README.md', 'tools/build_release.py']
+                    'RELEASE_v41.md', 'RELEASE_v45.md', 'RELEASE_v46.md', 'RELEASE_v47.md', 'tests/test_v40.py', 'tests/test_daily_sales.py', 'tests/README.md', 'tools/build_release.py']
 EVIDENCE = ['tests/results.json', 'tests/test_manifest.json', 'tests/audit_run.log', 'tests/daily_results.json', 'tests/daily_manifest.json', 'tests/daily_benchmark.json']
 
 def archive(path, names):
@@ -43,7 +43,7 @@ def main():
     if args.require_daily_tests:
         results = json.loads((ROOT / 'tests/daily_results.json').read_text())
         manifest = json.loads((ROOT / 'tests/daily_manifest.json').read_text())
-        if len(results) < 81 or manifest.get('checks') != len(results) or not all(r.get('passed') for r in results):
+        if len(results) < 180 or manifest.get('checks') != len(results) or not all(r.get('passed') for r in results):
             raise SystemExit('Daily sales regression tests have not passed')
         if manifest['source_sha256'] != hashlib.sha256(index).hexdigest():
             raise SystemExit('The source changed after the daily sales tests; run tests again')

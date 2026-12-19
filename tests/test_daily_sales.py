@@ -32,6 +32,9 @@ EXPORT = '''
     setWorkspaceForTest(ws) { WS=ws; state.tab='kship'; },
     get history() { return KS_H; }, get sellerHistory() { return KS_S; },
     get seller() { return sks; }, get report() { return KS_REV; },
+    ksSaleRows: typeof ksSaleRows === 'function' ? ksSaleRows : ksHistAll,
+    sksSaleRows: typeof sksSaleRows === 'function' ? sksSaleRows : function () { return sks.done; },
+    sksStatsCalc, sksStatsHTML, sksDoneHTML, sksSalesHTML, sksSalesLinkHTML, sksRender, sksSave, sksLoad, setLang,
     seed(rows) { items.splice(0, items.length, ...rows); KS_H.dream=[]; KS_H.local=[]; KS_S.done=[]; KS_S.dispatches=[]; }
   };
 '''
@@ -128,6 +131,62 @@ with sync_playwright() as p:
           a.sellerHistory.dispatches=[]; a.sellerHistory.done=[]; a.setWorkspaceForTest('shop');
           oldSeller[1].done(snapshot([remoteRows[1]]));
           out.push({name:'old seller callbacks stay stopped after switching back',expected:0,actual:a.sellerHistory.done.length});
+          a.history.dream=[]; a.sellerHistory.done=[]; a.sellerHistory.dispatches=[];
+          const pending=rows.map((r,i)=>({...r,kdate:today,kst:i<4?2:(i<6?1:0),collect:'TEST-'+i}));
+          a.seed(pending); a.report.tab='day'; a.report.open={}; a.report.ready=false; a.ksRevOpen(); a.renderKs(true);
+          out.push({name:'four complete plus three pending items total seven immediately',expected:7,actual:a.ksSaleRows().length});
+          out.push({name:'pending-inclusive store total amount is immediate',expected:98000,actual:a.ksSaleRows().reduce((n,r)=>n+r.price,0)});
+          out.push({name:'store daily report includes pending and instructions',expected:'7건',actual:document.querySelector('#ksaleBody .ksale-tot .tot .n').textContent});
+          a.report.tab='range'; document.getElementById('ksRevFrom').value=today; document.getElementById('ksRevTo').value=today; a.ksRevPaint();
+          out.push({name:'store period total includes pending and instructions',expected:'7건',actual:document.querySelector('#ksaleBody .ksale-tot .tot .n').textContent});
+          out.push({name:'pending-inclusive total does not mark anything shipped',expected:4,actual:a.ksHistAll().length});
+          pending[4].kst=2; a.history.dream=[{...pending[4],itemId:pending[4].id,src:'dream',doneAt:now}];
+          out.push({name:'completion and overlapping history do not double the total',expected:98000,actual:a.ksSaleRows().reduce((n,r)=>n+r.price,0)});
+          pending[4].kst=1; a.history.dream=[];
+          out.push({name:'restoring completion keeps the sale in the total',expected:7,actual:a.ksSaleRows().length});
+          pending[5].price+=5000; a.renderKs(true);
+          out.push({name:'pending price edits update the store total immediately',expected:103000,actual:a.ksSaleRows().reduce((n,r)=>n+r.price,0)});
+          pending[5].price-=5000; pending[5].krestore=1;
+          out.push({name:'deleted pending instructions leave the total',expected:6,actual:a.ksSaleRows().length});
+          pending[5].krestore=0;
+          a.seed(pending.concat([{...make(8),kst:0,collect:'',packed:false,done:false}]));
+          out.push({name:'ordinary uploaded inventory is not counted as pending sales',expected:7,actual:a.ksSaleRows().length});
+          a.seed(pending.concat([{...make(8),kst:1,price:0}]));
+          out.push({name:'free pending instructions still count',expected:8,actual:a.ksSaleRows().length});
+          a.seed(pending.concat([{...make(8),kst:1,kdate:'',packDate:''}]));
+          out.push({name:'undated pending instructions enter the overall total',expected:8,actual:a.ksSaleRows().length});
+          out.push({name:'undated pending instructions are not assigned to today',expected:7,actual:a.ksSaleRows().filter(r=>a.ksRevIso(r)===today).length});
+          a.seed(pending); a.sellerHistory.dispatches=[{id:pending[4].id,no:'B005',price:25000,kdate:today,createdAt:now}];
+          out.push({name:'same item ID in store and seller stays separate when pending',expected:8,actual:a.ksSaleRows().length});
+
+          a.seed([]); a.setWorkspaceForTest('seller'); a.seller.loaded=true;
+          a.seller.done=remoteRows.slice(0,4); a.seller.dispatches=remoteRows.slice(4).map(r=>({...r,doneAt:0}));
+          a.seller.rangeFrom=today; a.seller.rangeTo=today; a.sksSalesOpen(); a.sksRender(true);
+          out.push({name:'seller sales dialog includes four completed and three instructions',expected:'7건',actual:document.querySelector('#sksSalesBody [data-km="all-cnt"]').textContent});
+          out.push({name:'seller pending-inclusive total has the full amount',expected:98000,actual:a.sksSaleRows().reduce((n,r)=>n+r.price,0)});
+          out.push({name:'seller period total includes instructions',expected:'7건',actual:document.querySelector('#sksSalesBody [data-km="period-cnt"]').textContent});
+          out.push({name:'seller dashboard total includes instructions and completion',expected:7,actual:a.sksStatsCalc().allCount});
+          out.push({name:'seller dashboard today total uses the same seven records',expected:7,actual:a.sksStatsCalc().todayCount});
+          out.push({name:'seller total link includes pending amount',expected:true,actual:a.sksSalesLinkHTML().includes('98,000')});
+          out.push({name:'completion management also exposes the pending-inclusive total',expected:true,actual:a.sksDoneHTML().includes('data-km="sale-total-amt">98,000')});
+          a.sksSave(); a.seller.done=[]; a.seller.dispatches=[]; a.seller.loaded=false; a.sksLoad();
+          out.push({name:'pending-inclusive sales survive saving and reopening',expected:7,actual:a.sksSaleRows().length});
+          out.push({name:'reopening leaves the shipping completion count unchanged',expected:4,actual:a.seller.done.length});
+          out.push({name:'derived sales statuses do not change stored shipping records',expected:false,actual:a.seller.done.concat(a.seller.dispatches).some(r=>Object.prototype.hasOwnProperty.call(r,'_saleState'))});
+          const move={...a.seller.dispatches[0],doneAt:now}; a.seller.done.push(move);
+          out.push({name:'seller transfer overlap is counted only once',expected:7,actual:a.sksSaleRows().length});
+          a.seller.dispatches=a.seller.dispatches.filter(r=>r.id!==move.id);
+          out.push({name:'seller completion does not increase the existing total',expected:98000,actual:a.sksSaleRows().reduce((n,r)=>n+r.price,0)});
+          a.seller.done=a.seller.done.filter(r=>r.id!==move.id); a.seller.dispatches.push({...move,doneAt:0});
+          out.push({name:'seller completion undo keeps the total unchanged',expected:7,actual:a.sksSaleRows().length});
+          const added={...make(8),doneAt:0,kdate:today};
+          a.sksApply('dispatches',snapshot(a.seller.dispatches.concat(added)));
+          out.push({name:'a new seller instruction immediately refreshes the open total',expected:'8건',actual:document.querySelector('#sksSalesBody [data-km="all-cnt"]').textContent});
+          a.setLang('th');
+          out.push({name:'Thai total labels are translated',expected:true,actual:a.sksSalesHTML().includes('ยอดขายรวม')});
+          a.setLang('en');
+          out.push({name:'English total labels are translated',expected:true,actual:a.sksSalesHTML().includes('Total sales')});
+          a.setLang('ko');
           return out;
         }''')
         for case in cases:
@@ -150,6 +209,12 @@ with sync_playwright() as p:
             if not args.benchmark_only:
                 for name,expected,actual in [('1200-sale load count','1200건',measured['count']),('1200-sale load amount','12,000,000원',measured['amount'])]:
                     results.append({'name':name,'timezone':timezone,'expected':expected,'actual':actual,'passed':expected==actual})
+        if not args.benchmark_only:
+            for width in (320,390,1440):
+                page.set_viewport_size({'width':width,'height':900})
+                page.evaluate("() => { __daily.setWorkspaceForTest('seller'); __daily.sksSalesOpen(); }")
+                box=page.locator('#sksSalesBody').evaluate('(e)=>({scroll:e.scrollWidth,client:e.clientWidth})')
+                results.append({'name':'pending total report width '+str(width),'timezone':timezone,'expected':'visible with no horizontal overflow','actual':box,'passed':box['client']>0 and box['scroll']<=box['client']+1})
         results.append({'name':'script errors','timezone':timezone,'expected':[],'actual':errors,'passed':not errors})
         ctx.close()
     browser.close()
