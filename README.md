@@ -1,5 +1,14 @@
 # 드림 당근·번장 관리 (설치형 웹앱 · PWA)
 
+## v41 (2026-12-19) — 🔍 렌즈 403 해결 (sandbox iframe · Origin: null)
+
+v40의 2번 탭 `🔍 렌즈` 버튼이 실제 브라우저에서 `https://lens.google.com/v3/upload` **HTTP 403 (Forbidden)** 으로 막히던 문제를 고쳤습니다.
+
+- 원인: 페이지(`https://jiwoncap1516-creator.github.io`)에서 form 을 바로 POST 하면 브라우저가 `Origin: https://jiwoncap1516-creator.github.io` 를 붙이고, 구글 렌즈 업로드가 그 Origin 을 403 으로 거절합니다. Origin 이 없거나 `null` 이면 303 → `https://www.google.com/search?vsrid=…&udm=26` 으로 넘어갑니다.
+- 해결: `allow-same-origin` 없이 sandbox 된 `srcdoc` iframe(`sandbox="allow-forms allow-scripts allow-popups allow-popups-to-escape-sandbox"`, `referrerpolicy="no-referrer"`) 안에서 form 을 POST 합니다. opaque origin 이라 브라우저가 `Origin: null` 로 보내고 Referer 도 없습니다 → 구글 303 → 새 탭(sandbox 밖)이 렌즈 결과 URL(`google.com/search?...&udm=26`)을 엽니다. 사진 data URL 은 `postMessage` 로만 iframe 에 넘기고, 업로드가 끝나면 iframe 을 치웁니다. 공개 https 주소 사진은 그대로 `lens.google.com/uploadbyurl?url=…`.
+- sw.js 캐시 `dream-karrot-v41` · `data-app-version="41"`.
+- 검증: `_test/v41/test_v41.py` (로컬 42/42 · 렌즈 POST 헤더 `Origin: null`·Referer 없음) · `_test/v41/lens_e2e_real.py` (실제 구글 서버 8/8 — before 직접 POST 403 → after 303 → `www.google.com/search?...&udm=26` 200) · `_test/v41/live_v41_readonly.py` (라이브 md5 일치 · 읽기 전용).
+
 ## v40 (2026-12-19) — 2번 탭 🔍 렌즈·실측·가격 4칸 + 사진·백업·복구·날짜·동기화 오류 9종 수정
 
 **2번 탭(업로드·공유) 카드** — 상품명 입력칸 오른쪽에 **`🔍 렌즈` 버튼**(그 카드의 **1 · 메인 정면 사진**으로 구글 렌즈 시세 검색을 새 탭에 연다). 사진이 https 공개 주소면 `lens.google.com/uploadbyurl?url=...`, 이 앱 사진은 공용 저장소에 `data:image/...` 로만 있고 Firebase Storage 버킷이 없어(404) 바깥에서 읽을 https 주소가 없으므로 `lens.google.com/v3/upload`(multipart `encoded_image`)로 메인 사진 JPEG를 새 탭에 그대로 보낸다(구글 303 → `google.com/search` 렌즈 결과, 제3의 이미지 호스팅 없음). 아직 사진을 안 받아 온 카드는 누른 순간 받아서 1번 컷으로 보낸다. 320px에서는 아이콘만(aria-label 유지).
