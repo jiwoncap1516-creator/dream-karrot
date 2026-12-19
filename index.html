@@ -2194,6 +2194,31 @@
     .k2c-date .dcal{width:36px;height:36px}
     .k2c-date.edit .din{font-size:15px}
   }
+
+  /* v39 — 사진 크게 보기 모달 확대: 4번 탭 지시서 캡처는 화면 가득(가로 95vw·세로 75vh 안팎), 2번 탭은 버튼이 넘치지 않는 선에서 최대 */
+  .zoom.v38-zoom #zoomImg{
+    max-height:52vh;
+    max-height:min(56vh, calc(100dvh - 372px - env(safe-area-inset-bottom, 0px)));
+    max-width:calc(100vw - 20px);
+    transition:transform .18s ease;
+  }
+  .zoom.v38-zoom.v39-gal{gap:7px;padding:10px 8px calc(10px + env(safe-area-inset-bottom, 0px))}
+  .zoom.v38-zoom.v39-gal #zoomImg{
+    max-height:75vh;
+    max-height:min(77vh, calc(100dvh - 208px - env(safe-area-inset-bottom, 0px)));
+    max-width:95vw;
+    max-width:min(95vw, 480px);
+  }
+  .v38-zoom.v39-gal .v38-zcap{max-width:min(95vw, 480px)}
+  .v38-zoom.v39-gal .zbar,.v38-zoom.v39-gal .zthumbs,.v38-zoom.v39-gal .zacts{max-width:min(95vw, 480px)}
+  #zoomBox.on #zoomImg{touch-action:none}
+  #zoomBox.on #zoomImg.v39-zoomed{cursor:zoom-out;z-index:2;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  #zoomBox.on #zoomImg.v39-drag{transition:none}
+  @media (max-width:359px){
+    .zoom.v38-zoom #zoomImg{max-height:min(56vh, calc(100dvh - 344px - env(safe-area-inset-bottom, 0px)))}
+    .zoom.v38-zoom.v39-gal{padding:8px 6px calc(8px + env(safe-area-inset-bottom, 0px));gap:6px}
+    .zoom.v38-zoom.v39-gal #zoomImg{max-height:min(77vh, calc(100dvh - 192px - env(safe-area-inset-bottom, 0px)));max-width:95vw}
+  }
 </style>
 </head>
 <body>
@@ -2789,7 +2814,7 @@
     <span class="zc" id="zoomCnt">1 / 1</span>
     <button type="button" id="zoomNext" aria-label="다음 사진">▶</button>
   </div>
-  <div class="v38-zcap" id="zoomCap" hidden><b id="zoomCapName"></b><span id="zoomCapNo"></span><em>길게 눌러 저장</em></div>
+  <div class="v38-zcap" id="zoomCap" hidden><b id="zoomCapName"></b><span id="zoomCapNo"></span><em>두 번 탭 확대 · 길게 눌러 저장</em></div>
   <img id="zoomImg" src="" alt="사진 크게 보기" />
   <p class="v38-zdrag" id="zoomDrag" hidden><i class="v38-h" aria-hidden="true"><i></i><i></i></i>썸네일을 길게 눌러 끌면 순서가 바뀌어요</p>
   <div class="zthumbs" id="zoomThumbs" hidden></div>
@@ -4889,6 +4914,21 @@
       Object.keys(DICT_V38[lg]).forEach(function (k) { DICT[lg][k] = DICT_V38[lg][k]; });
     });
   })();
+  /* v39 — 큰 사진 더블탭 확대 안내 */
+  var DICT_V39 = {
+    th: {
+      "두 번 탭 확대 · 길게 눌러 저장": "แตะสองครั้งเพื่อขยาย · กดค้างเพื่อบันทึก"
+    },
+    en: {
+      "두 번 탭 확대 · 길게 눌러 저장": "Double-tap to zoom · Long-press to save"
+    }
+  };
+  (function () {
+    Object.keys(DICT_V39).forEach(function (lg) {
+      if (!DICT[lg]) DICT[lg] = {};
+      Object.keys(DICT_V39[lg]).forEach(function (k) { DICT[lg][k] = DICT_V39[lg][k]; });
+    });
+  })();
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -6483,6 +6523,7 @@
   function zoomGalleryPaint() {
     var g = zoomState.gal;
     if (!g) return;
+    zoomViewReset(true);
     var total = g.items.length;
     var i = Math.min(Math.max(0, zoomState.i || 0), Math.max(0, total - 1));
     zoomState.i = i;
@@ -6541,6 +6582,8 @@
     var acts = $('zoomActs');
     acts.textContent = '';
     box.classList.remove('v38-zoom');
+    box.classList.remove('v39-gal');
+    zoomViewReset(true);
     if ($('zoomCap')) $('zoomCap').hidden = true;
     if ($('zoomDrag')) $('zoomDrag').hidden = true;
     if ($('zoomDelHint')) $('zoomDelHint').hidden = true;
@@ -6551,10 +6594,11 @@
     $('zoomThumbs').textContent = '';
     $('zoomHint').hidden = true;
     img.removeAttribute('src');
-    if (gal && gal.length > 1) {
+    if (gal && gal.length) {
       zoomState.gal = { items: gal, index: Math.max(0, Math.min(opts.index || 0, gal.length - 1)), token: 0 };
       zoomState.i = zoomState.gal.index;
       box.classList.add('v38-zoom');
+      box.classList.add('v39-gal');
       var closeG = h('button', 'x', T('닫기'));
       closeG.type = 'button';
       closeG.addEventListener('click', function () { box.classList.remove('on'); zoomState.gal = null; syncLock(); });
@@ -10926,6 +10970,51 @@
   /* ── 저장 · 공유 (모바일에서도 6장이 빠짐없이 저장되게) ── */
   var zoomState = { x: null, gal: null, rows: [], names: [], i: 0, saved: {} };
   var zoomSwipeAt = 0;      /* v38 — 큰 사진을 좌우로 끌어 넘긴 직후의 배경 클릭은 닫기로 보지 않는다 */
+  /* v39 — 큰 사진 두 번 탭(클릭) 2배 확대/원복 · 확대 중 한 손가락 끌기로 사진 이동 */
+  var zoomView = { on: false, sc: 2, tx: 0, ty: 0 };
+  function clampZoomPan() {
+    var img = $('zoomImg');
+    if (!img) return;
+    var mx = (img.offsetWidth || 0) * 0.5, my = (img.offsetHeight || 0) * 0.5;
+    zoomView.tx = Math.max(-mx, Math.min(mx, zoomView.tx));
+    zoomView.ty = Math.max(-my, Math.min(my, zoomView.ty));
+  }
+  function zoomViewApply() {
+    var img = $('zoomImg'), box = $('zoomBox');
+    if (!img) return;
+    if (!zoomView.on) {
+      img.classList.remove('v39-zoomed');
+      if (box) box.classList.remove('v39-zon');
+      img.style.transform = '';
+      return;
+    }
+    img.classList.add('v39-zoomed');
+    if (box) box.classList.add('v39-zon');
+    img.style.transform = 'translate(' + zoomView.tx.toFixed(1) + 'px,' + zoomView.ty.toFixed(1) + 'px) scale(' + zoomView.sc + ')';
+  }
+  function zoomViewReset(instant) {
+    var img = $('zoomImg');
+    if (!zoomView.on && !zoomView.tx && !zoomView.ty && !(img && img.classList.contains('v39-zoomed'))) return;
+    zoomView.on = false; zoomView.tx = 0; zoomView.ty = 0;
+    if (img) {
+      if (instant) img.classList.add('v39-drag');
+      img.style.transformOrigin = '';
+    }
+    zoomViewApply();
+    if (img && instant) setTimeout(function () { img.classList.remove('v39-drag'); }, 30);
+  }
+  function zoomViewToggle(x, y) {
+    var img = $('zoomImg');
+    if (!img) return;
+    if (zoomView.on) { zoomViewReset(); return; }
+    var r = img.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var px = Math.max(0, Math.min(100, (x - r.left) / r.width * 100));
+    var py = Math.max(0, Math.min(100, (y - r.top) / r.height * 100));
+    img.style.transformOrigin = px.toFixed(1) + '% ' + py.toFixed(1) + '%';
+    zoomView.on = true; zoomView.tx = 0; zoomView.ty = 0;
+    zoomViewApply();
+  }
 
   /* OS 공유 창으로 여러 장 한 번에 (카톡 → 사진 저장) */
   function shareSendFiles(x, list, names, onFail) {
@@ -11195,6 +11284,7 @@
   function shareZoomPaint() {
     var x = zoomState.x;
     if (!x) return;
+    zoomViewReset(true);
     var rows = zoomState.rows || [];
     var total = shareZoomTotal() || 1;
     var i = Math.min(Math.max(0, zoomState.i), total - 1);
@@ -11210,6 +11300,7 @@
     $('zoomHint').hidden = true;
     var box = $('zoomBox');
     box.classList.add('v38-zoom');
+    box.classList.remove('v39-gal');
     var cuts = shareCutItems(x) || [];
     var lb = (cuts[i] && cuts[i].lb) || (rows[i] && rows[i].lb) || v37CutLabel(i, total) || '';
     if ($('zoomCap')) {
@@ -13601,34 +13692,72 @@
       }
     });
 
-    /* 사진 크게 보기 — ◀ 이전 / ▶ 다음 · 큰 사진을 좌우로 끌어(터치·마우스) 넘기기 */
+    /* 사진 크게 보기 — ◀ 이전 / ▶ 다음 · 큰 사진을 좌우로 끌어(터치·마우스) 넘기기
+       v39 — 두 번 탭(클릭)하면 그 자리를 중심으로 2배 확대 / 다시 두 번 탭하면 원복.
+       확대 중에는 한 손가락 끌기로 확대한 사진을 움직이고 좌우 넘기기는 잠근다 */
     $('zoomPrev').addEventListener('click', function () { shareZoomStep(-1); });
     $('zoomNext').addEventListener('click', function () { shareZoomStep(1); });
     (function () {
       var zimg = $('zoomImg'), sx = 0, sy = 0, pid = null, swiping = false;
+      var downT = 0, moved = 0, lastTap = 0, lastX = 0, lastY = 0, panning = false, panX = 0, panY = 0;
       function active() { return !!(zoomState.x || zoomState.gal); }
       zimg.addEventListener('pointerdown', function (e) {
         if (!active()) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         sx = e.clientX; sy = e.clientY; pid = e.pointerId; swiping = true;
+        moved = 0; downT = Date.now(); panning = zoomView.on;
+        if (panning) { panX = zoomView.tx; panY = zoomView.ty; }
         if (e.pointerType === 'mouse') { try { e.preventDefault(); } catch (err) {} }
       });
       window.addEventListener('pointermove', function (e) {
         if (!swiping || e.pointerId !== pid) return;
         var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) + Math.abs(dy) > moved) moved = Math.abs(dx) + Math.abs(dy);
+        if (panning) {
+          try { e.preventDefault(); } catch (err) {}
+          zimg.classList.add('v39-drag');
+          zoomView.tx = panX + dx; zoomView.ty = panY + dy;
+          clampZoomPan();
+          zoomViewApply();
+          return;
+        }
         if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.1) { try { e.preventDefault(); } catch (err) {} }
       }, { passive: false });
       window.addEventListener('pointerup', function (e) {
         if (!swiping || e.pointerId !== pid) return;
         swiping = false; pid = null;
         var dx = e.clientX - sx, dy = e.clientY - sy;
+        var dt = Date.now() - downT;
+        if (panning) {
+          panning = false;
+          zimg.classList.remove('v39-drag');
+          zoomViewApply();
+          if (moved < 12 && dt < 400) {          /* 확대 중 제자리 두 번 탭 → 원복 */
+            if (Date.now() - lastTap < 320) { lastTap = 0; zoomViewReset(); }
+            else { lastTap = Date.now(); lastX = e.clientX; lastY = e.clientY; }
+          }
+          return;
+        }
+        if (moved < 12 && dt < 350) {            /* 제자리 탭 — 두 번이면 2배 확대 */
+          if (Date.now() - lastTap < 320 && Math.abs(e.clientX - lastX) < 40 && Math.abs(e.clientY - lastY) < 40) {
+            lastTap = 0;
+            zoomViewToggle(e.clientX, e.clientY);
+          } else {
+            lastTap = Date.now(); lastX = e.clientX; lastY = e.clientY;
+          }
+          return;
+        }
         if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.3 && active()) {
           zoomSwipeAt = Date.now();
           shareZoomStep(dx < 0 ? 1 : -1);
         }
       });
       window.addEventListener('pointercancel', function (e) {
-        if (e.pointerId === pid) { swiping = false; pid = null; }
+        if (e.pointerId === pid) {
+          swiping = false; pid = null; panning = false;
+          zimg.classList.remove('v39-drag');
+          if (zoomView.on) { clampZoomPan(); zoomViewApply(); }
+        }
       });
     })();
     /* v38 — 사진 크게 보기 모달의 하단 썸네일을 끌어 순서 변경 (2번 탭 사진) */
