@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-app-version="40">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -4934,6 +4934,13 @@
       Object.keys(DICT_V39[lg]).forEach(function (k) { DICT[lg][k] = DICT_V39[lg][k]; });
     });
   })();
+  var DICT_V40 = {
+    th: { '백업에 사진 원본이 빠져 있어요 · 기존 자료를 유지했어요': 'ไฟล์สำรองไม่มีรูปต้นฉบับบางรูป · เก็บข้อมูลเดิมไว้แล้ว' },
+    en: { '백업에 사진 원본이 빠져 있어요 · 기존 자료를 유지했어요': 'Original photos are missing from this backup · Existing data was kept' }
+  };
+  Object.keys(DICT_V40).forEach(function (lg) {
+    Object.keys(DICT_V40[lg]).forEach(function (key) { DICT[lg][key] = DICT_V40[lg][key]; });
+  });
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -5081,6 +5088,30 @@
   var $ = function (id) { return document.getElementById(id); };
   var INCH = 2.54;
   var LS = { items: 'dkpw_items_v1', meta: 'dkpw_meta_v1' };
+  var LS_DELETED = 'dkpw_deleted_v40';
+  var deletedItems = readDeletedItems();
+  function readDeletedItems() {
+    try {
+      var data = JSON.parse(localStorage.getItem(LS_DELETED) || '{}');
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    } catch (e) { return {}; }
+  }
+  function persistDeletedItems(next) {
+    try { localStorage.setItem(LS_DELETED, JSON.stringify(next)); deletedItems = next; return true; }
+    catch (e) { toast('저장 공간이 가득 찼어요 — 오래된 상품을 지워 주세요'); return false; }
+  }
+  function queueItemDeletes(list) {
+    var next = Object.assign({}, readDeletedItems()), at = Date.now();
+    (list || []).forEach(function (it) { if (it && it.id) next[it.id] = { at: at, ack: false }; });
+    return persistDeletedItems(next);
+  }
+  function acknowledgeItemDelete(id, at) {
+    var next = Object.assign({}, readDeletedItems());
+    if (next[id] && next[id].at === at) {
+      next[id] = { at: at, ack: true };
+      persistDeletedItems(next);
+    }
+  }
 
   function h(tag, cls, txt) {
     var e = document.createElement(tag);
@@ -5155,7 +5186,7 @@
     'tags', 'cat', 'aiAt'];   /* v37 — 해시태그·카테고리(숨김) · AI 저장 시각 */
   var sync = {
     mode: 'off', db: null, fs: null, uid: '', sig: {}, pushed: {}, lastAt: 0,
-    timer: null, pending: null, err: '', backfill: false
+    timer: null, pending: null, err: '', backfill: false, deleting: {}
   };
 
   function readPin() { try { return localStorage.getItem(LS_PIN) || ''; } catch (e) { return ''; } }
@@ -5192,7 +5223,7 @@
       price: r.price || 0, chest: r.chest || '', len: r.len || '', size: r.size || '', note: r.note || '', desc: r.desc || '',
       k: !!r.k, b: !!r.b, soldOn: r.soldOn || null, pend: r.pend || null, done: !!r.done,
       packed: !!r.packed, packDate: r.packDate || '', cuts: r.cuts || 0,
-      createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
+      createdAt: r.createdAt || 0, updatedAt: r.updatedAt || 0,
       buyer: r.buyer || '', phone: r.phone || '', zip: r.zip || '', addr: r.addr || '',
       dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0, bship: +r.bship || 0, kdate: r.kdate || '',
       kman: +r.kman || 0, krestore: +r.krestore || 0, kst: +r.kst || 0, kbox: r.kbox || '',
@@ -5320,7 +5351,9 @@
   }
 
   function applyRemoteItems(remote) {
+    deletedItems = readDeletedItems();
     var byId = {};
+    items = items.filter(function (it) { return !deletedItems[it.id]; });
     items.forEach(function (it) { byId[it.id] = it; });
     var next = [], added = [], gone = 0;
     items.forEach(function (it) {
@@ -5339,7 +5372,7 @@
       next.push(it);
     });
     Object.keys(remote).forEach(function (id) {
-      if (byId[id]) return;
+      if (byId[id] || deletedItems[id]) return;
       var it = fromRemote(remote[id]);
       var mine = !!(remote[id].uid && remote[id].uid === sync.uid);
       next.push(it);
@@ -5363,27 +5396,31 @@
 
   function pushChanges() {
     if (sync.mode !== 'live' || !sync.fs) return;
+    deletedItems = readDeletedItems();
     var f = sync.fs, cur = {}, ops = [];
     items.forEach(function (it) {
+      if (deletedItems[it.id]) return;
       cur[it.id] = it;
       var sig = JSON.stringify(pickSync(it));
-      if (sync.sig[it.id] === sig) return;
-      ops.push({ id: it.id, sig: sig, f: pickSync(it) });
+      if (sync.sig[it.id] !== sig) ops.push({ id: it.id, sig: sig, f: pickSync(it) });
     });
-    var dels = Object.keys(sync.sig).filter(function (id) { return !cur[id]; });
+    var implicit = Object.keys(sync.sig).filter(function (id) { return !cur[id] && !deletedItems[id]; });
+    if (implicit.length && !queueItemDeletes(implicit.map(function (id) { return { id: id }; }))) return;
     ops.forEach(function (o) {
-      var payload = o.f;
-      payload.uid = sync.uid;
+      var payload = o.f; payload.uid = sync.uid;
       f.setDoc(itemDoc(o.id), payload, { merge: true }).then(function () {
-        sync.sig[o.id] = o.sig;
-        sync.pushed[o.id] = true;
+        sync.sig[o.id] = o.sig; sync.pushed[o.id] = true;
       }).catch(function (e) { sync.err = 'push:' + String((e && e.message) || e); paintSync(); });
     });
-    dels.forEach(function (id) {
+    Object.keys(deletedItems).forEach(function (id) {
+      var rec = deletedItems[id];
+      if (rec.ack || sync.deleting[id]) return;
+      sync.deleting[id] = true;
       f.deleteDoc(itemDoc(id)).then(function () {
-        delete sync.sig[id];
-        delete sync.pushed[id];
-      }).catch(function () {});
+        delete sync.sig[id]; delete sync.pushed[id];
+        acknowledgeItemDelete(id, rec.at);
+      }).catch(function (e) { sync.err = 'delete:' + String((e && e.message) || e); })
+        .then(function () { delete sync.deleting[id]; });
     });
   }
 
@@ -5536,7 +5573,8 @@
     try {
       var raw = localStorage.getItem(LS.items);
       var arr = raw ? JSON.parse(raw) : [];
-      items = Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object'; }) : [];
+      deletedItems = readDeletedItems();
+      items = Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object' && !deletedItems[x.id]; }) : [];
     } catch (e) { items = []; }
     try {
       var m = JSON.parse(localStorage.getItem(LS.meta) || '{}');
@@ -6247,6 +6285,7 @@
 
   function removeItem(it) {
     if (!confirm(T('{no} 을(를) 지울까요?', { no: noLabel(it.no) + (it.name ? ' ' + it.name : '') }))) return;
+    if (!queueItemDeletes([it])) return;
     if (it.photoKey) idbDel(it.photoKey);
     if (it.packKey) idbDel(it.packKey);
     if (it.photoKey2) idbDel(it.photoKey2);
@@ -6319,6 +6358,7 @@
     var rows = selRows();
     if (!rows.length) { toast('먼저 상품을 골라 주세요'); return; }
     if (!confirm(T('{n}개 상품을 지울까요?\n되돌릴 수 없어요.\n{a}', { n: rows.length, a: selLabel(rows) }))) return;
+    if (!queueItemDeletes(rows)) return;
     var ids = {};
     rows.forEach(function (it) {
       ids[it.id] = 1;
@@ -8097,7 +8137,7 @@
     var photosOut = {};
     var keys = [];
     items.forEach(function (it) {
-      ['photoKey', 'packKey'].forEach(function (k) {
+      ['photoKey', 'photoKey2', 'photoKey3', 'packKey'].forEach(function (k) {
         var id = it[k];
         if (id && keys.indexOf(id) === -1) keys.push(id);
       });
@@ -8106,16 +8146,16 @@
     keys.forEach(function (id) {
       chain = chain.then(function () {
         return idbGet(id).then(function (b) {
-          if (!b) return null;
+          if (!b) throw new Error('missing-photo');
           return blobToDataURL(b).then(function (d) { photosOut[id] = d; });
         });
       });
     });
     chain.then(function () {
       var data = {
-        app: 'dream-karrot-pwa', version: 1,
+        app: 'dream-karrot-pwa', version: 2,
         exportedAt: new Date().toISOString(),
-        items: items, photos: photosOut
+        items: items, photos: photosOut, meta: meta
       };
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -8132,36 +8172,61 @@
     reader.onload = function (ev) {
       var data;
       try { data = JSON.parse(ev.target.result); } catch (e) { toast('백업 파일을 읽을 수 없어요'); return; }
-      if (!data || !Array.isArray(data.items)) { toast('백업 파일 형식이 아니에요'); return; }
+      if (!data || !Array.isArray(data.items) || data.items.some(function (x) { return !x || typeof x !== 'object'; })) {
+        toast('백업 파일 형식이 아니에요'); return;
+      }
       if (!confirm(T('백업 {n}개 상품으로 복원할까요?\n지금 저장된 {m}개는 지워져요.', { n: data.items.length, m: items.length }))) return;
-      var photosIn = data.photos || {};
-      idbClear().then(function () {
-        urlCache.forEach(function (u) { URL.revokeObjectURL(u); });
-        urlCache.clear();
-        var chain = Promise.resolve();
-        var valid = {};
-        Object.keys(photosIn).forEach(function (id) {
-          chain = chain.then(function () {
-            var b = dataUrlToBlob(photosIn[id]);
-            if (!b) return null;
-            valid[id] = 1;
-            return idbPut(id, b);
+      var photosIn = data.photos || {}, staged = [], refs = {}, mapping = {}, photoKeys = ['photoKey', 'photoKey2', 'photoKey3', 'packKey'];
+      data.items.forEach(function (it) { photoKeys.forEach(function (key) { if (it[key]) refs[it[key]] = true; }); });
+      var blobs = {}, chain = Promise.resolve();
+      Object.keys(refs).forEach(function (key) {
+        chain = chain.then(function () {
+          var blob = photosIn[key] ? dataUrlToBlob(photosIn[key]) : null;
+          return (blob ? Promise.resolve(blob) : idbGet(key)).then(function (b) {
+            if (!b || !b.size) throw new Error('missing-photo');
+            blobs[key] = b;
           });
         });
-        return chain.then(function () {
-          items = data.items.map(function (x) {
-            var it = Object.assign({}, x);
-            if (it.photoKey && !valid[it.photoKey]) it.photoKey = '';
-            if (it.packKey && !valid[it.packKey]) it.packKey = '';
-            if (!it.id) it.id = newId();
-            return it;
+      });
+      chain.then(function () {
+        var stage = Promise.resolve();
+        Object.keys(blobs).forEach(function (key) {
+          stage = stage.then(function () {
+            var fresh = 'restore_' + newId();
+            staged.push(fresh);
+            return idbPut(fresh, blobs[key]).then(function () { mapping[key] = fresh; });
           });
-          saveItems();
-          render();
-          closeSheet('moreSheet');
-          toast('복원 완료 · {n}개 상품', { n: items.length });
         });
-      }).catch(function () { toast('복원에 실패했어요'); });
+        return stage;
+      }).then(function () {
+        var nextItems = data.items.map(function (x) {
+          var it = Object.assign({}, x);
+          photoKeys.forEach(function (key) { if (it[key]) it[key] = mapping[it[key]]; });
+          if (!it.id) it.id = newId();
+          return it;
+        });
+        var before = items, beforeDeletes = readDeletedItems(), nextDeletes = Object.assign({}, beforeDeletes), ids = {};
+        nextItems.forEach(function (it) { ids[it.id] = true; delete nextDeletes[it.id]; });
+        before.forEach(function (it) { if (!ids[it.id]) nextDeletes[it.id] = { at: Date.now(), ack: false }; });
+        if (!persistDeletedItems(nextDeletes)) throw new Error('local-save');
+        items = nextItems;
+        if (!saveItemsRaw()) {
+          items = before; persistDeletedItems(beforeDeletes);
+          throw new Error('local-save');
+        }
+        schedulePush();
+        if (data.meta && typeof data.meta === 'object' && !Array.isArray(data.meta)) {
+          ['nextNo','note','stampNo','stampCollect','quality','lastCollect','recentCollects','prefix'].forEach(function (key) {
+            if (Object.prototype.hasOwnProperty.call(data.meta, key)) meta[key] = data.meta[key];
+          });
+          saveMeta();
+        }
+        render(); closeSheet('moreSheet');
+        toast('복원 완료 · {n}개 상품', { n: items.length });
+      }).catch(function (e) {
+        staged.forEach(function (id) { idbDel(id); });
+        toast(e && e.message === 'missing-photo' ? '백업에 사진 원본이 빠져 있어요 · 기존 자료를 유지했어요' : '복원에 실패했어요');
+      });
     };
     reader.readAsText(file);
   }
@@ -8200,6 +8265,7 @@
 
   function wipeAll() {
     if (!confirm(T('상품 {n}개를 모두 지울까요?\n되돌릴 수 없어요.', { n: items.length }))) return;
+    if (!queueItemDeletes(items)) return;
     items = [];
     idbClear().then(function () {
       urlCache.forEach(function (u) { URL.revokeObjectURL(u); });
@@ -9503,7 +9569,7 @@
   var SHARE_THUMBS = 10;                    /* 카드에 보이는 썸네일 수 — 올린 사진 전부 */
   var SHARE_SEND_MAX = 10;                  /* 📤 카톡 공유로 한 번에 보낼 수 있는 최대 장수 (안드로이드는 그 위로는 창이 안 열린다) */
   var SHARE_CAP = 120 * 1024;               /* 사진 한 장 120KB 이하 (1문서 1MB 제한을 넘지 않게 사진은 서브문서로) */
-  var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, rows: {}, first: true };
+  var share = { items: [], mode: 'off', err: '', sig: '', photos: {}, rows: {}, first: true, photoStops: {}, photoLoads: {}, photoSigs: {}, photoBusy: {} };
 
   function shareColRef() { return sync.fs.collection(sync.db, 'shops', 'dream', 'share'); }
   function shareDocRef(id) { return sync.fs.doc(sync.db, 'shops', 'dream', 'share', id); }
@@ -9525,7 +9591,7 @@
           var x = prev[d.id] || {};
           x.id = d.id; x.no = o.no || ''; x.price = +o.price || 0; x.note = o.note || '';
           x.name = o.name || ''; x.chest = o.chest || ''; x.len = o.len || ''; x.size = o.size || ''; x.desc = o.desc || '';
-          x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0;
+          x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0; x.photoRev = o.photoRev || '';
           x.done = !!o.done; x.doneAt = +o.doneAt || 0; x.aiAt = +o.aiAt || 0; x.aiSex = o.aiSex || '';
           x.tags = Array.isArray(o.tags) ? o.tags.filter(Boolean) : [];
           x.cat = o.cat || '';
@@ -9542,7 +9608,11 @@
         });
         var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
         share.items = arr;
-        Object.keys(share.photos).forEach(function (id) { if (!seen[id]) delete share.photos[id]; });
+        Object.keys(share.rows).concat(Object.keys(share.photoStops)).forEach(function (id) {
+          if (seen[id]) return;
+          if (share.photoStops[id]) share.photoStops[id]();
+          delete share.photoStops[id]; delete share.rows[id]; delete share.photos[id]; delete share.photoSigs[id];
+        });
         /* 사라진 상품은 체크에서도 뺀다 */
         Object.keys(sharePick).forEach(function (id) { if (!seen[id]) delete sharePick[id]; });
         arr.forEach(shareDraftApply);      /* v24 — 아직 못 보낸 입력이 있으면 그 값을 우선 보여 준다 */
@@ -10207,38 +10277,17 @@
   /* v38 — 보이는 사진(분할컷·추가·AI) 순서를 바꾸고 Firestore photos 의 i 를 다시 매긴다.
      원본(kind 'orig')은 보이는 컷의 자리(i)를 그대로 물려받아 자리만 바뀐다. */
   function shareReorder(x, from, to) {
-    if (!x || !x.id) return Promise.resolve(false);
-    if (share.mode !== 'live' || !sync.fs) { toast(T('공용 저장소에 연결된 뒤에 할 수 있어요')); return Promise.resolve(false); }
-    var all = share.rows[x.id];
-    if (!all || !all.length) { toast(T('사진 준비 중… 1초 후 다시 눌러 주세요')); return Promise.resolve(false); }
-    var vis = shareShowRows(x) || [];
+    if (!x || !x.id || share.mode !== 'live' || !sync.fs) return Promise.resolve(false);
+    var all = (share.rows[x.id] || []).map(function (r) { return Object.assign({}, r); });
+    var vis = shareScopeRows(all);
     if (from < 0 || to < 0 || from >= vis.length || to >= vis.length || from === to) return Promise.resolve(false);
-    var moved = vis.splice(from, 1)[0];
-    vis.splice(to, 0, moved);
-    var ids = {};
-    vis.forEach(function (r) { ids[r.id] = 1; });
-    var slots = all.filter(function (r) { return ids[r.id]; }).map(function (r) { return r.i; })
-      .sort(function (a, b) { return a - b; });
-    vis.forEach(function (r, k) { r.i = slots[k] !== undefined ? slots[k] : k; });
-    all.sort(function (a, b) { return (a.i - b.i) || String(a.id).localeCompare(String(b.id)); });
-    share.rows[x.id] = all;
-    share.photos[x.id] = all.map(function (r) { return r.d; });
-    var now = Date.now();
-    var jobs = vis.map(function (r) {
-      return sync.fs.setDoc(sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', r.id),
-        { i: r.i, at: now, by: sync.uid }, { merge: true });
-    });
-    renderShare(true);
-    return Promise.all(jobs).then(function () {
-      toast(T('순서를 바꿨어요 ✓'));
-      return true;
-    }, function () {
-      delete share.rows[x.id];
-      delete share.photos[x.id];
-      renderShare(true);
-      toast(T('순서를 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요'));
-      return false;
-    });
+    var slots = vis.map(function (r) { return r.i; }).sort(function (a,b) { return a-b; });
+    vis.splice(to, 0, vis.splice(from, 1)[0]);
+    vis.forEach(function (r,k) { r.i = slots[k]; });
+    all.sort(function (a,b) { return a.i-b.i || String(a.id).localeCompare(String(b.id)); });
+    return shareCommitPhotos(x, all, vis, [], {}).then(function () {
+      toast('순서를 바꿨어요 ✓'); return true;
+    }, function () { toast('순서를 저장하지 못했어요 · 잠시 뒤 다시 눌러 주세요'); return false; });
   }
   function v37Tile(x, it, kind, num) {
     var b = h('button', kind === 'main' ? 'v37-cut v37-maincut' : (kind === 'big' ? 'v37-bigcut' : 'v37-cut'));
@@ -10522,41 +10571,25 @@
     pickImageFile(function (file) { shareAddPhotoFile(x, file); });
   }
   function shareAddPhotoFile(x, file) {
-    if (!file) return;
+    if (!file) return Promise.resolve(false);
     toast('사진 저장 중…');
-    loadImage(URL.createObjectURL(file)).then(function (img) {
-      var u = img.src;
-      return shareShrinkBlob(img).then(function (b) {
-        URL.revokeObjectURL(u);
-        if (!b) throw new Error('img');
-        return blobToDataURL(b).then(function (d) {
-          return shrinkToBlob(img, 300, 0.55).then(function (tb) {
-            return tb ? blobToDataURL(tb).then(function (t) { return { d: d, th: t || '' }; })
-                      : { d: d, th: '' };
-          }).catch(function () { return { d: d, th: '' }; });
+    var url = URL.createObjectURL(file);
+    return loadImage(url).then(function (img) { return shareShrinkBlob(img); })
+      .then(function (blob) {
+        URL.revokeObjectURL(url);
+        if (!blob) throw new Error('image');
+        return blobToDataURL(blob);
+      }).then(function (data) {
+        return shareRows(x).then(function (rows) {
+          var next = rows.map(function (r) { return Object.assign({}, r); });
+          var idx = next.reduce(function (a,r) { return Math.max(a,r.i); }, -1) + 1;
+          var added = { id: shareNewPhotoId('photo_'), i: idx, kind: 'add', lb: '', sex: '', d: data, at: Date.now() };
+          next.push(added);
+          return shareCommitPhotos(x, next, [added], [], {});
         });
+      }).then(function () { renderShare(true); toast('사진을 추가했어요 ✓'); return true; }, function () {
+        URL.revokeObjectURL(url); toast('사진 추가에 실패했어요'); return false;
       });
-    }).then(function (rec) {
-      /* 다음 번호 = 지금 사진 중 가장 큰 i + 1 (분할컷 뒤에 붙는다) */
-      return shareRows(x).catch(function () { return []; }).then(function (rows) {
-        var maxI = 0;
-        (rows || []).forEach(function (r) { if (+r.i > maxI) maxI = +r.i; });
-        var idx = maxI + 1;
-        return sync.fs.setDoc(sharePhotoDocRef(x.id, idx), { d: rec.d, i: idx, kind: 'add', at: Date.now() })
-          .then(function () {
-            var n = (rows || []).length ? rows.length + 1 : (+x.n || 0) + 1;
-            var ths = (x.ths || []).slice();
-            if (rec.th && ths.length < SHARE_THUMBS) ths.push(rec.th);
-            return shareEditSave(x, { n: n, ths: ths });
-          });
-      });
-    }).then(function () {
-      delete share.rows[x.id];
-      delete share.photos[x.id];
-      share.sig = '';
-      renderShare(true);
-      toast('사진을 추가했어요 ✓');
-    }).catch(function () { toast('사진 추가에 실패했어요'); });
   }
 
   /* 문구 — 당근은 짧게, 번장은 제목·해시태그까지 (둘 다 항상 한국어) */
@@ -10810,23 +10843,80 @@
   }
 
   /* ── 사진 (원본 → 분할컷 → AI 모델컷 순서) ── */
-  function shareRows(x) {
-    if (share.rows[x.id]) return Promise.resolve(share.rows[x.id]);
-    if (share.mode !== 'live' || !sync.fs) return Promise.reject(new Error('offline'));
-    return sync.fs.getDocs(sharePhotoColRef(x.id)).then(function (qs) {
-      var rows = [];
-      qs.forEach(function (d) {
-        var o = d.data() || {};
-        var i = +o.i;
-        if (isNaN(i)) { var m = String(d.id).match(/-?\d+/); i = m ? parseInt(m[0], 10) : 0; }
-        if (!o.d) return;
-        rows.push({ id: d.id, i: i, kind: o.kind || 'orig', sex: o.sex || '', d: o.d, lb: o.lb || '' });
-      });
-      rows.sort(function (a, b) { return (a.i - b.i) || String(a.id).localeCompare(String(b.id)); });
-      share.rows[x.id] = rows;
-      share.photos[x.id] = rows.map(function (r) { return r.d; });
-      return rows;
+
+  function sharePhotoRows(qs) {
+    var rows = [];
+    qs.forEach(function (d) {
+      var o = d.data() || {}, i = +o.i;
+      if (isNaN(i)) { var m = String(d.id).match(/-?\d+/); i = m ? parseInt(m[0], 10) : 0; }
+      if (o.d) rows.push({ id: d.id, i: i, kind: o.kind || 'orig', sex: o.sex || '', d: o.d, lb: o.lb || '' });
     });
+    return rows.sort(function (a, b) { return (a.i - b.i) || String(a.id).localeCompare(String(b.id)); });
+  }
+  var sharePhotoIdSeq = 0;
+  function shareNewPhotoId(prefix) {
+    if (window.crypto && crypto.randomUUID) return prefix + crypto.randomUUID();
+    sharePhotoIdSeq++;
+    return prefix + newId() + '_' + sharePhotoIdSeq.toString(36);
+  }
+  function shareInstallPhotoRows(x, rows) {
+    var sig = JSON.stringify(rows);
+    if (share.photoSigs[x.id] === sig) return;
+    share.photoSigs[x.id] = sig; share.rows[x.id] = rows;
+    share.photos[x.id] = rows.map(function (r) { return r.d; });
+    if (state.tab === 'share') sharePaintStrip(x);
+    if (zoomState.x && zoomState.x.id === x.id) {
+      var old = zoomState.rows[zoomState.i], selected = old && old.id;
+      zoomState.rows = shareShowRows(x) || [];
+      zoomState.names = shareNamesFor(x.no, zoomState.rows);
+      var index = zoomState.rows.findIndex(function (r) { return r.id === selected; });
+      zoomState.i = index >= 0 ? index : Math.min(zoomState.i, Math.max(0, zoomState.rows.length - 1));
+      if (zoomState.rows.length) shareZoomPaint();
+      else { $('zoomBox').classList.remove('on'); zoomState.x = null; syncLock(); }
+    }
+  }
+  function shareCommitPhotos(x, rows, writes, deletes, extra) {
+    if (share.photoBusy[x.id]) return Promise.reject(new Error('photo-busy'));
+    if (share.mode !== 'live' || !sync.fs) return Promise.reject(new Error('offline'));
+    share.photoBusy[x.id] = true;
+    var visible = shareScopeRows(rows).slice(0, SHARE_THUMBS), now = Date.now();
+    return Promise.all(visible.map(function (r) {
+      return loadImage(r.d).then(function (img) { return thumbFromImg(img, 300, 0.55); }).then(function (th) {
+        if (!th) throw new Error('thumbnail'); return th;
+      });
+    })).then(function (ths) {
+      var patch = Object.assign({}, extra || {}, { n: rows.length, ths: ths, photoRev: newId(), at: now, by: sync.uid });
+      var batch = sync.fs.writeBatch(sync.db);
+      (writes || []).forEach(function (r) {
+        var fields = Object.assign({}, r); delete fields.id;
+        batch.set(sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', r.id), fields, { merge: true });
+      });
+      (deletes || []).forEach(function (id) { batch.delete(sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', id)); });
+      batch.set(shareDocRef(x.id), patch, { merge: true });
+      return batch.commit().then(function () { Object.assign(x, patch); shareInstallPhotoRows(x, rows); share.sig = ''; });
+    }).then(function () { delete share.photoBusy[x.id]; return true; }, function (e) { delete share.photoBusy[x.id]; throw e; });
+  }
+
+  function shareRows(x) {
+    if (share.rows[x.id] && share.photoStops[x.id]) return Promise.resolve(share.rows[x.id]);
+    if (share.photoLoads[x.id]) return share.photoLoads[x.id];
+    if (share.mode !== 'live' || !sync.fs) return Promise.reject(new Error('offline'));
+    var promise = new Promise(function (resolve, reject) {
+      var first = true;
+      var stop = sync.fs.onSnapshot(sharePhotoColRef(x.id), function (qs) {
+        var rows = sharePhotoRows(qs);
+        shareInstallPhotoRows(x, rows);
+        if (first) { first = false; delete share.photoLoads[x.id]; resolve(rows); }
+      }, function (e) {
+        if (share.photoStops[x.id]) share.photoStops[x.id]();
+        delete share.photoStops[x.id]; delete share.photoLoads[x.id];
+        delete share.rows[x.id]; delete share.photoSigs[x.id];
+        if (first) { first = false; reject(e); }
+      });
+      share.photoStops[x.id] = stop;
+    });
+    share.photoLoads[x.id] = promise;
+    return promise;
   }
   function sharePhotosOf(x) {
     return shareRows(x).then(function (rows) { return rows.map(function (r) { return r.d; }); });
@@ -11237,54 +11327,14 @@
   }
   function shareZoomDelete() {
     var x = zoomState.x;
-    if (!x) return;
-    if (!window.confirm(T('이 사진을 지울까요?'))) return;
-    if (share.mode !== 'live' || !sync.fs) { toast(T('공용 저장소에 연결된 뒤에 할 수 있어요')); return; }
-    var rows = zoomState.rows || [];
-    var i = Math.min(Math.max(0, zoomState.i), Math.max(0, rows.length - 1));
-    var row = rows[i];
-    if (!row) {
-      /* 아직 사진 문서를 못 불러온 예전 카드 — 썸네일만 들어 있으면 그것으로 지운다 */
-      var ths = (x.ths || []).slice();
-      if (!ths.length) { toast(T('사진이 없어요')); return; }
-      ths.splice(i, 1);
-      var nx0 = Math.max(0, (+x.n || ths.length + 1) - 1);
-      x.ths = ths; x.n = nx0;
-      shareEditSave(x, { n: nx0, ths: ths }).then(function () {
-        delete share.rows[x.id]; delete share.photos[x.id];
-        if (ths.length) { zoomState.rows = []; zoomState.i = Math.min(i, ths.length - 1); shareZoomPaint(); }
-        else { $('zoomBox').classList.remove('on'); zoomState.x = null; syncLock(); }
-        renderShare(true);
-        toast(T('삭제했어요'));
-      }, function () { toast(T('삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요')); });
-      return;
-    }
-    sync.fs.deleteDoc(sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', row.id)).then(function () {
-      var all = (share.rows[x.id] || []).filter(function (r) { return r.id !== row.id; });
-      share.rows[x.id] = all;
-      share.photos[x.id] = all.map(function (r) { return r.d; });
-      var remain = shareShowRows(x) || [];
-      var nx = Math.max(0, (+x.n || rows.length) - 1);
-      var ths = (x.ths || []).slice(0, nx);
-      x.n = nx;
-      x.ths = ths;
-      try { shareEditSave(x, { n: nx, ths: ths }).catch(function () {}); } catch (e) {}
-      if (remain.length) {
-        zoomState.rows = remain;
-        zoomState.names = shareNamesFor(x.no, remain);
-        zoomState.saved = {};
-        zoomState.i = Math.min(i, remain.length - 1);
-        renderShare(true);
-        shareZoomPaint();
-        toast(T('삭제했어요'));
-      } else {
-        $('zoomBox').classList.remove('on');
-        zoomState.x = null;
-        syncLock();
-        renderShare(true);
-        toast(T('삭제했어요'));
-      }
-    }, function () { toast(T('삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요')); });
+    if (!x || share.photoBusy[x.id]) return;
+    var row = (zoomState.rows || [])[zoomState.i];
+    if (!row) { sharePreloadOne(x); toast('사진 준비 중… 1초 후 다시 눌러 주세요'); return; }
+    if (!confirm(T('이 사진을 지울까요?'))) return;
+    var all = (share.rows[x.id] || []).filter(function (r) { return r.id !== row.id; });
+    return shareCommitPhotos(x, all, [], [row.id], {}).then(function () {
+      renderShare(true); toast('삭제했어요'); return true;
+    }, function () { toast('삭제하지 못했어요 · 잠시 뒤 다시 눌러 주세요'); return false; });
   }
   function shareZoomPaint() {
     var x = zoomState.x;
@@ -11396,7 +11446,9 @@
   function shareKarrotDone(x, inp, dinp) {
     if (share.mode !== 'live' || !sync.fs) { toast('공용 저장소에 연결된 뒤에 할 수 있어요'); return; }
     var kno = String((inp && inp.value) || x.kno || '').trim();
-    var kdt = kdtNorm((dinp && dinp.value) || x.kdt || '');
+    var rawDate = String((dinp && dinp.value) || x.kdt || '').trim();
+    var kdt = kdtISO(rawDate, x);
+    if (rawDate && !kdt) { toast('날짜는 12/20처럼 적어 주세요'); return; }
     if (!kno) {
       toast(T('당근 수거번호를 먼저 적어 주세요'));
       try { if (inp) inp.focus(); } catch (e) {}
@@ -11603,24 +11655,12 @@
   }
   function shareAddAiPhoto(x, rec, sex) {
     return shareRows(x).then(function (rows) {
-      var minI = 0;
-      rows.forEach(function (r) { if (r.i < minI) minI = r.i; });
-      var newI = minI - 1;
-      var docId = 'a' + Math.abs(newI) + Date.now().toString(36);
-      var photoDoc = sync.fs.doc(sync.db, 'shops', 'dream', 'share', x.id, 'photos', docId);
-      return sync.fs.setDoc(photoDoc, { d: rec.d, i: newI, kind: 'ai', sex: sex, lb: 'AI 모델', at: Date.now(), by: sync.uid })
-        .then(function () {
-          var ths = [rec.th].concat(x.ths || []).filter(Boolean).slice(0, SHARE_THUMBS);
-          return sync.fs.setDoc(shareDocRef(x.id), {
-            n: (+x.n || rows.length) + 1, ths: ths, aiAt: Date.now(), aiSex: sex, at: Date.now(), by: sync.uid
-          }, { merge: true });
-        }).then(function () {
-          delete share.photos[x.id];
-          delete share.rows[x.id];
-          share.sig = '';
-          renderShare(true);
-        });
-    });
+      var next = rows.map(function (r) { return Object.assign({}, r); });
+      var idx = next.reduce(function (a,r) { return Math.min(a,r.i); }, 0) - 1;
+      var added = { id: shareNewPhotoId('ai_'), i: idx, kind: 'ai', sex: sex, lb: 'AI 모델', d: rec.d, at: Date.now(), by: sync.uid };
+      next.unshift(added);
+      return shareCommitPhotos(x, next, [added], [], { aiAt: Date.now(), aiSex: sex });
+    }).then(function () { renderShare(true); });
   }
   function aiMakeModelCut(x, btn) {
     if (aiGen[x.id]) return;
@@ -11778,23 +11818,45 @@
   var BJF = { filter: 'all', pick: {} };
 
   /* 수거 날짜 — 작게 '12/17'로. 1217 · 12-17 · 12.17 · 12월17일 로 쳐도 '12/17'로 맞춘다 */
-  function kdtNorm(v) {
-    var s = String(v || '').trim();
-    if (!s) return '';
-    var m = s.match(/^(\d{1,2})\s*[\/.\-월\s]\s*(\d{1,2})/);
-    if (m) return ('0' + m[1]).slice(-2) + '/' + ('0' + m[2]).slice(-2);
-    if (/^\d{4}$/.test(s)) return s.slice(0, 2) + '/' + s.slice(2);
-    var d = s.replace(/[^0-9]/g, '');
-    if (d.length === 4) return d.slice(0, 2) + '/' + d.slice(2);
-    if (d.length === 3) return d.slice(0, 1) + '/' + d.slice(1);
-    return s.slice(0, 5);
+  function kdtNorm(v, reference) {
+    var iso = kdtISO(v, reference);
+    return iso ? iso.slice(5).replace('-', '/') : '';
   }
   /* v27 — 수거날짜 '12/17' ↔ 달력용 '2026-12-17' */
-  function kdtISO(v) {
-    var s = kdtNorm(v || '');
-    var m = s.match(/^(\d{2})\/(\d{2})$/);
-    if (!m) return '';
-    return new Date().getFullYear() + '-' + m[1] + '-' + m[2];
+  function kdtISO(v, reference) {
+    var raw = String(v === undefined || v === null ? '' : v).trim(), match, y, m, d;
+    if (!raw) return '';
+    function valid(yr,mo,day) {
+      if (yr < 1000 || yr > 9999 || mo < 1 || mo > 12 || day < 1 || day > 31) return '';
+      var date = new Date(Date.UTC(yr,mo-1,day));
+      if (date.getUTCFullYear() !== yr || date.getUTCMonth()+1 !== mo || date.getUTCDate() !== day) return '';
+      return yr + '-' + k2P2(mo) + '-' + k2P2(day);
+    }
+    match = raw.match(/^(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})$/);
+    if (match) return valid(+match[1],+match[2],+match[3]);
+    match = raw.match(/^(\d{1,2})\s*(?:[/.\-]|월)\s*(\d{1,2})\s*(?:일)?$/);
+    if (!match) match = raw.match(/^(\d{1,2})(\d{2})$/);
+    if (!match) return '';
+    m=+match[1]; d=+match[2];
+    var anchor = '';
+    if (reference && typeof reference === 'object') {
+      var full = [reference.kdate,reference.doneIso,reference.packDate].filter(function (s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); });
+      anchor = full[0] || k2KstIso(reference.doneAt || reference.createdAt || reference.ts || reference.updatedAt || reference.at);
+    } else if (typeof reference === 'number') anchor = k2KstIso(reference);
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(String(reference || ''))) anchor=String(reference);
+    if (reference && typeof reference === 'object' && !anchor) return '';
+    if (!anchor) anchor=k2TodayIso();
+    y=+anchor.slice(0,4);
+    var value=valid(y,m,d);
+    if (!value) return '';
+    var at=Date.parse(anchor+'T00:00:00Z'), best=Math.abs(Date.parse(value+'T00:00:00Z')-at);
+    [y-1,y+1].forEach(function (year) {
+      var candidate=valid(year,m,d);
+      if (!candidate) return;
+      var diff=Math.abs(Date.parse(candidate+'T00:00:00Z')-at);
+      if (diff < best) { value=candidate; best=diff; }
+    });
+    return value;
   }
   function mdLabel(iso) {
     var m = String(iso || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
@@ -11802,7 +11864,7 @@
   }
   /* 그 상품의 날짜 — 수거 날짜 우선, 없으면 출고일 */
   function ksDayOf(it) {
-    var d = kdtISO(it.kdate);
+    var d = kdtISO(it.kdate, it);
     if (d) return d;
     return String(it.packDate || '').slice(0, 10);
   }
@@ -12015,6 +12077,7 @@
     if (!list.length) { toast(T('삭제할 상품을 먼저 체크해 주세요')); return; }
     var nos = list.map(function (x) { return noLabel(x.no) || '-'; }).slice(0, 5).join(', ') + (list.length > 5 ? ' …' : '');
     if (!window.confirm(T('{n}개 상품을 지울까요?', { n: list.length }) + '\n' + nos + '\n' + T('되돌릴 수 없어요.'))) return;
+    if (!queueItemDeletes(list)) return;
     var ids = {};
     list.forEach(function (it) {
       ids[it.id] = 1;
@@ -12102,7 +12165,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], src: 'main', dateEdit: {} };
+  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {} };
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -12117,25 +12180,10 @@
   };
   /* '2026-12-18' · '12-18' · '12월 18일' → '12/18' */
   function k2Md(v) {
-    var s = String(v || '').trim();
-    var m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
-    if (m) return ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2);
-    if (/^\d{1,2}\s*월\s*\d{1,2}/.test(s)) {
-      var k = s.match(/(\d{1,2})\s*월\s*(\d{1,2})/);
-      if (k) return ('0' + k[1]).slice(-2) + '/' + ('0' + k[2]).slice(-2);
-    }
-    return kdtNorm(s);
+    return kdtNorm(v);
   }
   /* '12/18' → '12/18 (금)' */
-  function k2DateLabel(v) {
-    var s = k2Md(v);
-    var m = s.match(/^(\d{2})\/(\d{2})$/);
-    if (!m) return s || '';
-    var d = new Date(new Date().getFullYear(), (+m[1]) - 1, +m[2]);
-    if (!d || isNaN(d.getTime())) return s;
-    var wd = (K2_WD[curLang] || K2_WD.ko)[d.getDay()];
-    return s + ' (' + wd + ')';
-  }
+  function k2DateLabel(v, reference) { return v ? k2DayLabel(kdtISO(v, reference)) : ''; }
   /* 이 탭에 보이는 상품 — ①이 탭에서 지시서·완료로 넘긴 것 ②2번 탭에서 수거번호를 받아 넘어온 것 ③수동 등록 */
   function ksAll() {
     return items.filter(function (x) {
@@ -12212,32 +12260,17 @@
     return d.getUTCFullYear() + '-' + k2P2(d.getUTCMonth() + 1) + '-' + k2P2(d.getUTCDate());
   }
   /* 날짜 글자 → 'MM/DD' 하나로 (12/18 · 12-18 · 12.18 · 12월 18일 · 2026-12-18 · 1218) */
-  function k2DayKey(v) {
-    var s = String(v === undefined || v === null ? '' : v).trim();
-    if (!s) return '';
-    var m = s.match(/^(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})/);
-    if (m) return k2P2(+m[2]) + '/' + k2P2(+m[3]);
-    if (/^\d{1,2}\s*월/.test(s)) {
-      m = s.match(/^(\d{1,2})\s*월\s*(\d{1,2})/);
-      if (m) return k2P2(+m[1]) + '/' + k2P2(+m[2]);
-    }
-    m = s.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?!\d)/);
-    if (m) return k2P2(+m[1]) + '/' + k2P2(+m[2]);
-    m = s.match(/^(\d{1,2})(\d{2})(?!\d)/);
-    if (m) return k2P2(+m[1]) + '/' + m[2];
-    return '';
-  }
-  function k2DayNum(k) {
-    var m = String(k || '').match(/^(\d{2})\/(\d{2})$/);
-    return m ? (+m[1]) * 100 + (+m[2]) : 99999;
-  }
+  function k2DayKey(v, reference) { return kdtISO(v, reference); }
+  function k2DayNum(k) { var iso = kdtISO(k); return iso ? +iso.replace(/-/g,'') : 99999999; }
   /* '12/18' → '12/18 (금)' — 날짜가 없으면 '날짜 미지정' */
   function k2DayLabel(k) {
-    var m = String(k || '').match(/^(\d{2})\/(\d{2})$/);
-    if (!m) return T('날짜 미지정');
-    var d = new Date(k2Kst().y, (+m[1]) - 1, +m[2]);
-    var wd = (K2_WD[curLang] || K2_WD.ko)[d.getDay()] || '';
-    return k + (wd ? ' (' + wd + ')' : '');
+    var iso=kdtISO(k);
+    if (!iso) return T('날짜 미지정');
+    var date=new Date(iso+'T00:00:00Z');
+    var wd=(K2_WD[curLang] || K2_WD.ko)[date.getUTCDay()] || '';
+    var label=iso.slice(5).replace('-','/');
+    if (+iso.slice(0,4) !== k2Kst().y) label=iso.slice(0,4)+'/'+label;
+    return label+(wd?' ('+wd+')':'');
   }
   function k2Won(n) {
     n = +n || 0;
@@ -12256,16 +12289,16 @@
   function k2TodayMine() {
     var md = k2TodayMd(), iso = k2TodayIso();
     return ksAll().filter(function (x) {
-      var k = k2DayKey(x.kdate);
-      if (k) return k === md;
+      var k = k2DayKey(x.kdate, x);
+      if (k) return k === iso;
       return String(x.packDate || '').slice(0, 10) === iso;
     });
   }
   function k2TodaySeller() {
     var md = k2TodayMd(), iso = k2TodayIso();
     return (KS_S.dispatches || []).concat(KS_S.done || []).filter(function (r) {
-      var k = k2DayKey(r.kdate);
-      if (k) return k === md;
+      var k = k2DayKey(r.kdate, r);
+      if (k) return k === iso;
       return !!r.doneAt && k2KstIso(r.doneAt) === iso;
     });
   }
@@ -12283,11 +12316,11 @@
     if (sub) sub.textContent = T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
   }
 
-  /* ── 날짜별 묶음 (같은 날짜는 무조건 한 번만 — 키를 MM/DD 하나로 정규화) ── */
+  /* ── 날짜별 묶음 (연도를 포함한 YYYY-MM-DD로 구분) ── */
   function k2Groups(list) {
     var out = [], map = {};
     (list || []).forEach(function (x) {
-      var k = k2DayKey(x.kdate);
+      var k = k2DayKey(x.kdate, x);
       if (!map[k]) { map[k] = { key: k, rows: [] }; out.push(map[k]); }
       map[k].rows.push(x);
     });
@@ -12298,7 +12331,7 @@
     var head = h('div', 'k2dhead');
     var d = h('div', 'k2ddate');
     d.appendChild(h('b', null, k2DayLabel(g.key)));
-    if (g.key && g.key === k2TodayMd()) d.appendChild(h('em', 'k2dnow', '오늘'));
+    if (g.key && g.key === k2TodayIso()) d.appendChild(h('em', 'k2dnow', '오늘'));
     head.appendChild(d);
     var sum = h('div', 'k2dsum');
     sum.appendChild(h('span', null, k2Cnt(g.rows.length)));
@@ -12315,7 +12348,7 @@
   function k2SellerRec(r) {
     return {
       id: r.id, no: r.no || '', collect: r.kno || '', name: r.name || '', price: +r.price || 0,
-      kdate: r.kdate || '', photoKey: '', thumb: r.img || r.src || '', photoKey2: '', thumb2: r.img2 || '',
+      kdate: kdtISO(r.kdate, r), createdAt: r.createdAt || 0, doneAt: r.doneAt || 0, photoKey: '', thumb: r.img || r.src || '', photoKey2: '', thumb2: r.img2 || '',
       photoKey3: '', thumb3: r.img3 || r.thumb3 || ''
     };
   }
@@ -12325,13 +12358,13 @@
     box.textContent = '';
     var md = k2TodayMd(), iso = k2TodayIso();
     var pend = (KS_S.dispatches || []).slice().sort(function (a, b) {
-      var ka = k2DayNum(k2DayKey(a.kdate)), kb = k2DayNum(k2DayKey(b.kdate));
+      var ka = k2DayNum(k2DayKey(a.kdate, a)), kb = k2DayNum(k2DayKey(b.kdate, b));
       if (ka !== kb) return ka - kb;
       return (+a.createdAt || 0) - (+b.createdAt || 0);
     }).map(k2SellerRec);
     var doneToday = (KS_S.done || []).filter(function (r) {
-      var k = k2DayKey(r.kdate);
-      if (k) return k === md;
+      var k = k2DayKey(r.kdate, r);
+      if (k) return k === iso;
       return !!r.doneAt && k2KstIso(r.doneAt) === iso;
     });
     if (doneToday.length) {
@@ -12426,10 +12459,9 @@
     } catch (e) { return Promise.resolve(false); }
   }
   function ksHistRemove(itId) {
-    ksHistDrop(itId);
     if (sync.mode !== 'live' || !sync.fs) return Promise.resolve(false);
     try {
-      return sync.fs.deleteDoc(ksalesDoc(itId)).then(function () { return true; }, function () { return false; });
+      return sync.fs.deleteDoc(ksalesDoc(itId)).then(function () { ksHistDrop(itId); return true; }, function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }
   function listenHistory() {
@@ -12489,7 +12521,7 @@
       if (!rec) { toast(T('이미 지워진 지시서예요')); return; }
       KS_TARGET = { src: 'seller', id: id };
       $('keNo').value = rec.no || '';
-      $('keDate').value = k2DayKey(rec.kdate) || String(rec.kdate || '');
+      $('keDate').value = k2DayKey(rec.kdate, rec) || String(rec.kdate || '');
       $('keKno').value = rec.kno || '';
       $('keName').value = rec.name || '';
       $('kePrice').value = +rec.price ? String(+rec.price) : '';
@@ -12498,7 +12530,7 @@
       if (!it) return;
       KS_TARGET = { src: 'dream', id: id };
       $('keNo').value = it.no || '';
-      $('keDate').value = k2DayKey(it.kdate) || String(it.kdate || '');
+      $('keDate').value = k2DayKey(it.kdate, it) || String(it.kdate || '');
       $('keKno').value = it.collect || '';
       $('keName').value = it.name || '';
       $('kePrice').value = +it.price ? String(+it.price) : '';
@@ -12509,7 +12541,9 @@
     if (!KS_TARGET) return;
     var tg = KS_TARGET;
     var no = String($('keNo').value || '').trim();
-    var kd = k2DayKey($('keDate').value) || String($('keDate').value || '').trim();
+    var ref = tg.src === 'seller' ? (KS_S.dispatches || []).find(function (r) { return r.id === tg.id; }) : k2Find(tg.id);
+    var rawDate = String($('keDate').value || '').trim(), kd = kdtISO(rawDate, ref);
+    if (rawDate && !kd) { toast('날짜는 12/20처럼 적어 주세요'); return; }
     var kno = String($('keKno').value || '').trim();
     var nm = String($('keName').value || '').trim();
     var pr = parseInt(String($('kePrice').value || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -12553,7 +12587,7 @@
       if (sync.mode !== 'live' || !sync.fs) { toast(T('인터넷에 연결되면 지울 수 있어요')); return; }
       var copy = {
         no: rec.no || '', name: rec.name || '', price: +rec.price || 0, kdate: rec.kdate || '', kno: rec.kno || '',
-        img: rec.img || '', img2: rec.img2 || '', src: rec.src || '', itemId: rec.itemId || '',
+        img: rec.img || '', img2: rec.img2 || '', img3: rec.img3 || '', thumb3: rec.thumb3 || '', src: rec.src || '', itemId: rec.itemId || '',
         doneAt: +rec.doneAt || 0, createdAt: +rec.createdAt || 0, updatedAt: +rec.updatedAt || 0
       };
       try {
@@ -12583,16 +12617,9 @@
 
   /* ══════════════════ 📊 매출확인 (날마다 · 기간조회) ══════════════════ */
   function ksRevIso(r) {
-    var k = k2DayKey(r.kdate);
-    if (k) return k2Kst().y + '-' + k.slice(0, 2) + '-' + k.slice(3, 5);
-    return r.doneIso || k2KstIso(r.doneAt);
+    return kdtISO(r.kdate, r) || kdtISO(r.doneIso || '', r) || k2KstIso(r.doneAt);
   }
-  function ksRevDateKey(r) {
-    var k = k2DayKey(r.kdate);
-    if (k) return k;
-    var iso = r.doneIso || k2KstIso(r.doneAt);
-    return iso ? k2DayKey(iso) : '';
-  }
+  function ksRevDateKey(r) { return ksRevIso(r); }
   function ksRevSum(list, src) {
     var n = 0, p = 0;
     (list || []).forEach(function (r) {
@@ -12767,7 +12794,8 @@
   /* ── v38 — 지시서 카드 안 📅 출고 날짜 인라인 수정·등록 ── */
   function k2DateSave(it, ro, inp) {
     var raw = String(inp && inp.value || '').trim();
-    var kd = raw ? k2DayKey(raw) : '';
+    var picked = inp && inp.dataset && inp.dataset.shipIso;
+    var kd = raw ? kdtISO(picked && mdLabel(picked) === raw ? picked : raw, it) : '';
     if (raw && !kd) {
       toast(T('날짜는 12/20처럼 적어 주세요'));
       try { if (inp) inp.focus(); } catch (e) {}
@@ -12795,7 +12823,7 @@
     toast(kd ? T('📅 출고 날짜를 {d}로 바꿨어요', { d: k2DayLabel(kd) }) : T('📅 출고 날짜를 지웠어요'));
   }
   function k2DateRow(it, ro) {
-    var kd = k2DayKey(it.kdate);
+    var kd = k2DayKey(it.kdate, it);
     var out = [];
     if (K2.dateEdit[it.id]) {
       var row = h('div', 'k2c-date edit');
@@ -12806,7 +12834,8 @@
       inp.inputMode = 'numeric';
       inp.autocomplete = 'off';
       inp.placeholder = '12/20';
-      inp.value = kd;
+      inp.value = kd ? mdLabel(kd) : '';
+      inp.dataset.shipIso = kd;
       inp.setAttribute('aria-label', (noLabel(it.no) ? noLabel(it.no) + ' ' : '') + T('출고 날짜'));
       var cal = h('button', 'dcal');
       cal.type = 'button';
@@ -12817,10 +12846,10 @@
       dp.className = 'k2c-dpick';
       dp.setAttribute('tabindex', '-1');
       dp.setAttribute('aria-label', T('달력에서 날짜 고르기'));
-      if (kd) dp.value = k2Kst().y + '-' + kd.slice(0, 2) + '-' + kd.slice(3, 5);
+      if (kd) dp.value = kd;
       dp.addEventListener('change', function () {
-        var v = k2DayKey(dp.value);
-        if (v) inp.value = v;
+        var v = kdtISO(dp.value);
+        if (v) { inp.value = mdLabel(v); inp.dataset.shipIso = v; }
       });
       cal.appendChild(dp);
       var ok = h('button', 'dok', kd ? T('확인') : T('등록'));
@@ -12975,7 +13004,7 @@
         row.appendChild(h('span', 'k2ico', '🥕'));
         var dw = h('span', 'k2dw');
         dw.appendChild(h('b', null, (noLabel(it.no) ? noLabel(it.no) + ' ' : '') + (it.name || T('상품명 없음'))));
-        dw.appendChild(h('span', 'k2sub', (it.collect || '') + (it.kdate ? ' · ' + k2DateLabel(it.kdate) : '')));
+        dw.appendChild(h('span', 'k2sub', (it.collect || '') + (it.kdate ? ' · ' + k2DateLabel(it.kdate, it) : '')));
         row.appendChild(dw);
         var pick = h('button', 'k2pick', '📋 ' + T('지시서'));
         pick.type = 'button';
@@ -13021,9 +13050,9 @@
     var allBtn = $('k2SelAll');
     if (allBtn) allBtn.setAttribute('aria-checked', all ? 'true' : 'false');
     /* v36 — 오늘만 체크: 오늘(MM/DD · KST) 지시서가 모두 골라졌을 때만 체크 표시 · 오늘 건이 없으면 비활성 */
-    var tmd = k2TodayMd(), tRows = [], tN = 0;
+    var tmd = k2TodayIso(), tRows = [], tN = 0;
     pend.forEach(function (x) {
-      if (k2DayKey(x.kdate) !== tmd) return;
+      if (k2DayKey(x.kdate, x) !== tmd) return;
       tRows.push(x);
       if (K2.sel[x.id]) tN++;
     });
@@ -13042,7 +13071,7 @@
     var undo = $('k2Undo');
     if (undo) {
       var u = (K2.undo && K2.undo[0]) ? K2.undo[0].ids.length : 0;
-      undo.hidden = !u;
+      undo.hidden = !u; undo.disabled = !!K2.undoBusy;
       undo.textContent = '↩️ ' + T('복구') + (u ? ' (' + k2Cnt(u) + ')' : '');
     }
   }
@@ -13078,8 +13107,8 @@
 
   /* v36 — 오늘만 체크 — 오늘(MM/DD · KST) 출고지시서만 한 번에 체크 / 다시 누르면 오늘 것만 해제 */
   function k2SelToggleToday() {
-    var pend = k2Rows(1), tmd = k2TodayMd();
-    var today = pend.filter(function (x) { return k2DayKey(x.kdate) === tmd; });
+    var pend = k2Rows(1), tmd = k2TodayIso();
+    var today = pend.filter(function (x) { return k2DayKey(x.kdate, x) === tmd; });
     if (!today.length) return;
     var on = today.every(function (x) { return !!K2.sel[x.id]; });
     if (on) today.forEach(function (x) { delete K2.sel[x.id]; });
@@ -13114,52 +13143,49 @@
 
   /* ↩️ 복구 — 방금 출고완료/삭제한 그 배치를 그대로 되돌린다 */
   function k2UndoLast() {
-    if (!(K2.undo || []).length) return;
-    var b = K2.undo.shift();
-    k2UndoSave();
-    k2PaintSel();
-    /* ① 🗑 삭제 되돌리기 */
-    if (b.kind === 'del') {
-      if (b.seller) {
-        var recs = (KS_S.trash || []).filter(function (r) { return (b.ids || []).indexOf(r.id) >= 0; });
-        if (!recs.length) { toast(T('되돌릴 지시서가 없어요')); return; }
-        if (sync.mode !== 'live' || !sync.fs) { toast(T('인터넷에 연결되면 되돌릴 수 있어요')); return; }
-        var jobs = recs.map(function (r) {
-          var back = {
-            no: r.no || '', name: r.name || '', price: +r.price || 0, kdate: r.kdate || '', kno: r.kno || '',
-            img: r.img || '', img2: r.img2 || '', src: r.src || '', itemId: r.itemId || '',
-            doneAt: +r.doneAt || 0, createdAt: +r.createdAt || 0, updatedAt: Date.now()
-          };
-          return sync.fs.setDoc(sellerDoc('dispatches', r.id), back, { merge: true })
-            .then(function () { return sync.fs.deleteDoc(k2TrashDoc(r.id)); });
-        });
-        Promise.all(jobs).then(function () {
-          renderKs(true);
-          toast(T('↩️ {n}을 지시서로 되돌렸어요', { n: k2Cnt(recs.length) }));
-        }, function () { toast(T('되돌리지 못했어요 · 인터넷을 확인해 주세요')); });
-        return;
-      }
-      var m0 = 0;
-      (b.ids || []).forEach(function (id) {
-        var it = k2Find(id);
-        if (it) { it.krestore = 0; it.updatedAt = Date.now(); m0++; }
-      });
-      saveItems();
-      renderKs(true);
-      try { render(); } catch (e) {}
-      toast(m0 ? T('↩️ {n}을 지시서로 되돌렸어요', { n: k2Cnt(m0) }) : T('되돌릴 지시서가 없어요'));
-      return;
+    if (K2.undoBusy || !(K2.undo || []).length) return Promise.resolve(false);
+    var b = K2.undo[0];
+    function consumed() {
+      var index=K2.undo.indexOf(b);
+      if (index >= 0) K2.undo.splice(index,1);
+      k2UndoSave();
     }
-    /* ② ✅ 출고완료 되돌리기 — 매출 이력도 같이 지운다 */
-    var n = 0;
-    (b.ids || []).forEach(function (id) {
-      var it = k2Find(id);
-      if (it) { ksSetStage(it, 1); ksHistRemove(id); n++; }
-    });
-    saveItems();
-    renderKs(true);
-    try { render(); } catch (e) {}
-    toast(n ? T('↩️ {n}을 지시서로 되돌렸어요', { n: k2Cnt(n) }) : T('되돌릴 지시서가 없어요'));
+    function finish(ok) { K2.undoBusy=false; k2PaintSel(); return ok; }
+    if (b.kind === 'del' && b.seller) {
+      var recs=(KS_S.trash || []).filter(function (r) { return (b.ids || []).indexOf(r.id)>=0; });
+      if (recs.length !== (b.ids || []).length) { toast('되돌릴 지시서가 없어요'); return Promise.resolve(false); }
+      if (sync.mode !== 'live' || !sync.fs) { toast('인터넷에 연결되면 되돌릴 수 있어요'); return Promise.resolve(false); }
+      K2.undoBusy=true; k2PaintSel();
+      try {
+        var batch=sync.fs.writeBatch(sync.db);
+        recs.forEach(function (r) {
+          var back={no:r.no || '', name:r.name || '', price:+r.price || 0, kdate:r.kdate || '', kno:r.kno || '',
+            img:r.img || '', img2:r.img2 || '', img3:r.img3 || '', thumb3:r.thumb3 || '', src:r.src || '', itemId:r.itemId || '',
+            doneAt:+r.doneAt || 0, createdAt:+r.createdAt || 0, updatedAt:Date.now()};
+          batch.set(sellerDoc('dispatches',r.id),back,{merge:true}); batch.delete(k2TrashDoc(r.id));
+        });
+        return batch.commit().then(function () {
+          consumed(); renderKs(true); toast('↩️ {n}을 지시서로 되돌렸어요',{n:k2Cnt(recs.length)}); return finish(true);
+        },function () { toast('되돌리지 못했어요 · 인터넷을 확인해 주세요'); return finish(false); });
+      } catch(e) { toast('되돌리지 못했어요 · 인터넷을 확인해 주세요'); return Promise.resolve(finish(false)); }
+    }
+    var targets=(b.ids || []).map(k2Find).filter(Boolean);
+    if (targets.length !== (b.ids || []).length) { toast('되돌릴 지시서가 없어요'); return Promise.resolve(false); }
+    K2.undoBusy=true; k2PaintSel();
+    var work = b.kind === 'del' ? Promise.resolve(true) : Promise.all(targets.map(function (it) { return ksHistRemove(it.id); }))
+      .then(function (results) { return results.every(Boolean); });
+    return work.then(function (ok) {
+      if (!ok) { toast('되돌리지 못했어요 · 인터넷을 확인해 주세요'); return finish(false); }
+      var old=targets.map(function (it) { return {it:it,krestore:it.krestore,kst:it.kst,packed:it.packed,packDate:it.packDate,updatedAt:it.updatedAt}; });
+      targets.forEach(function (it) { if (b.kind === 'del') {it.krestore=0;it.updatedAt=Date.now();} else ksSetStage(it,1); });
+      if (!saveItems()) {
+        old.forEach(function (rec) { Object.keys(rec).forEach(function (key) { if (key !== 'it') rec.it[key]=rec[key]; }); });
+        return finish(false);
+      }
+      consumed(); renderKs(true); render();
+      toast('↩️ {n}을 지시서로 되돌렸어요',{n:k2Cnt(targets.length)});
+      return finish(true);
+    },function () { toast('되돌리지 못했어요 · 인터넷을 확인해 주세요'); return finish(false); });
   }
 
   function renderKs(force) {
@@ -13358,10 +13384,10 @@
   function k2Fill(o) {
     var no = String(o.no || '').replace(/\s+/g, '').trim().slice(0, 12);
     if (no) $('k2No').value = no;
-    var md = k2Md(o.date || '');
-    if (md) {
-      $('k2Date').value = md;
-      if ($('k2DatePick')) $('k2DatePick').value = kdtISO(md);
+    var iso = kdtISO(o.date || '');
+    if (iso) {
+      $('k2Date').value = mdLabel(iso); $('k2Date').dataset.shipIso = iso;
+      if ($('k2DatePick')) $('k2DatePick').value = iso;
     }
     var kno = String(o.kno || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (kno) $('k2Kno').value = kno;
@@ -13391,9 +13417,9 @@
   }
   function k2ResetForm() {
     ['k2No', 'k2Kno', 'k2Name', 'k2Price'].forEach(function (id) { var e = $(id); if (e) e.value = ''; });
-    var d = mdLabel(tomorrowISO());
-    if ($('k2Date')) $('k2Date').value = d;
-    if ($('k2DatePick')) $('k2DatePick').value = kdtISO(d);
+    var d = tomorrowISO();
+    if ($('k2Date')) { $('k2Date').value = mdLabel(d); $('k2Date').dataset.shipIso = d; }
+    if ($('k2DatePick')) $('k2DatePick').value = d;
     ['a', 'b', 'c'].forEach(function (w) {
       if (K2[w] && K2[w].url) { try { URL.revokeObjectURL(K2[w].url); } catch (e) {} }
       K2[w] = null;
@@ -13409,7 +13435,10 @@
     var kno = String(($('k2Kno') || {}).value || '').trim();
     var name = String(($('k2Name') || {}).value || '').trim();
     var price = parsePrice(($('k2Price') || {}).value || '');
-    var kdt = kdtNorm(($('k2Date') || {}).value || '');
+    var rawDate = String(($('k2Date') || {}).value || '').trim();
+    var inputDate = $('k2Date'), chosen = inputDate && inputDate.dataset.shipIso;
+    var kdt = kdtISO(chosen && mdLabel(chosen) === rawDate ? chosen : rawDate);
+    if (rawDate && !kdt) { toast('날짜는 12/20처럼 적어 주세요'); return; }
     if (!kno) {
       toast(T('수거번호를 먼저 적어 주세요'));
       try { $('k2Kno').focus(); } catch (e) {}
@@ -13555,13 +13584,15 @@
     if ($('k2Make')) $('k2Make').addEventListener('click', k2Make);
     if ($('k2Price')) $('k2Price').addEventListener('blur', k2PriceFmt);
     if ($('k2Date')) $('k2Date').addEventListener('change', function () {
-      var v = kdtNorm(this.value);
-      this.value = v;
-      if ($('k2DatePick')) $('k2DatePick').value = kdtISO(v);
+      var raw = this.value.trim(), old = this.dataset.shipIso;
+      var iso = kdtISO(old && mdLabel(old) === raw ? old : raw);
+      if (!iso && raw) { toast('날짜는 12/20처럼 적어 주세요'); return; }
+      this.value = iso ? mdLabel(iso) : ''; this.dataset.shipIso = iso;
+      if ($('k2DatePick')) $('k2DatePick').value = iso;
     });
     if ($('k2DatePick')) $('k2DatePick').addEventListener('change', function () {
-      var v = k2Md(this.value);
-      if (v && $('k2Date')) $('k2Date').value = v;
+      var v = kdtISO(this.value);
+      if (v && $('k2Date')) { $('k2Date').value = mdLabel(v); $('k2Date').dataset.shipIso = v; }
     });
     if ($('k2Cal')) $('k2Cal').addEventListener('click', function (e) {
       if (e.target && e.target.id === 'k2DatePick') return;      /* 투명 달력 칸이 직접 연다 */
@@ -13569,9 +13600,9 @@
     });
     k2PaintShots();
     if ($('k2Date') && !$('k2Date').value) {
-      var d0 = mdLabel(tomorrowISO());
-      $('k2Date').value = d0;
-      if ($('k2DatePick')) $('k2DatePick').value = kdtISO(d0);
+      var d0 = tomorrowISO();
+      $('k2Date').value = mdLabel(d0); $('k2Date').dataset.shipIso = d0;
+      if ($('k2DatePick')) $('k2DatePick').value = d0;
     }
   })();
 
@@ -13983,6 +14014,7 @@
     try { new ResizeObserver(paintTopH).observe(document.querySelector('header.top')); } catch (e) {}
   }
   bootSync();
+  window.addEventListener('online', function () { if (readPin()) startSync().then(function () { schedulePush(); }); });
   restoreCaptureMediaDraft();     /* v24 — 1번 탭 사진·분할컷 초안 복원 (IndexedDB) */
   if (window.MutationObserver) {
     new MutationObserver(function () { scheduleApply(); })

@@ -4,5 +4,12 @@ _test/
 preview*/
 icon-source.png
 *.py
+!tests/*.py
+!tools/*.py
 __pycache__/
 .DS_Store
+tests/results.json
+tests/test_manifest.json
+tests/audit_run.log
+tests/synthetic-backup.json
+releases/
