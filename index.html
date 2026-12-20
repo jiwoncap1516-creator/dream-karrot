@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="50">
+<html lang="ko" data-app-version="51">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -3000,6 +3000,59 @@
     .k2dtop>span:first-child{font-size:14px}
   }
 </style>
+
+<!-- ══════ v51 — 날짜 선택 칩 · 날짜별 출고 · 등록 순서 정렬 ══════ -->
+<style id="v51-date-style">
+  /* 검색바 아래 날짜 선택 줄 — 가로 스크롤 칩 */
+  .k2dates{
+    display:flex;align-items:center;gap:6px;min-width:0;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding:1px 18px 2px 1px;margin:0;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);
+  }
+  .k2dates::-webkit-scrollbar{display:none}
+  .k2dates[hidden]{display:none}
+  .k2date{
+    flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;
+    border-radius:999px;border:1.5px solid #E4DCD1;background:#fff;color:#3A3630;
+    font-size:13px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+    box-shadow:0 8px 16px -18px rgba(17,24,39,.7);
+  }
+  .k2date b{font-size:12px;font-weight:900;color:#B08453;letter-spacing:-.2px}
+  .k2date .k2date-td{
+    font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#FF6F0F;
+    border-radius:999px;padding:2px 6px;line-height:1.25;letter-spacing:0;
+  }
+  .k2date.on{background:linear-gradient(155deg,#FF8235,#FF6F0F);border-color:#FF6F0F;color:#fff;
+    box-shadow:0 12px 20px -14px rgba(255,111,15,.95)}
+  .k2date.on b{color:#fff}
+  .k2date.on .k2date-td{background:rgba(255,255,255,.32)}
+  .k2date:active{opacity:.9}
+  .k2date:disabled{opacity:.5}
+  .k2date.zero b{color:#B7A99A}
+
+  /* 날짜 묶음 머리줄 오른쪽 — [✅ 이 날짜 출고] */
+  .k2dship{
+    flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 8px;
+    border-radius:10px;border:1.5px solid #16803C;background:#EAF6EE;color:#157A3C;
+    font-size:11.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  }
+  .k2dship .k2dship-ic{font-size:12px;line-height:1;flex:none}
+  .k2dship:active{background:#DDF1E4}
+
+  /* v51 — 검색바와 날짜 칩 사이의 '가장 빠른 날 · 건수' 줄(k2SheetRight)은 날짜 칩과 겹쳐 숨김 */
+  #k2Sheet .k2head{display:none}
+
+  @media (max-width:359px){
+    .k2date{height:34px;padding:0 10px;font-size:12px;gap:4px}
+    .k2date b{font-size:11px}
+    .k2dship{height:30px;padding:0 8px 0 6px;font-size:10.5px;gap:3px}
+    .k2dship .k2dship-ic{font-size:11px}
+    .k2dhead{gap:5px}
+    .k2dsum{gap:4px}
+  }
+</style>
 </head>
 <body>
 
@@ -3325,13 +3378,12 @@
       <div class="k2head">
         <span class="k2right" id="k2SheetRight"></span>
       </div>
+      <!-- v51 — 날짜 선택 줄: 전체 · 날짜별 칩 (📋 출고 대기 / ✅ 출고완료 둘 다) -->
+      <div class="k2dates" id="k2Dates" role="tablist" aria-label="날짜 선택" hidden></div>
       <div class="k2bar" id="k2Bar">
         <div class="k2bt">
           <button type="button" class="k2all" id="k2SelAll" role="checkbox" aria-checked="false">
-            <span class="k2ckb" aria-hidden="true">✓</span><span>전체선택</span>
-          </button>
-          <button type="button" class="k2all k2today-sel" id="k2SelToday" role="checkbox" aria-checked="false" disabled>
-            <span class="k2ckb" aria-hidden="true">✓</span><span>오늘만 체크</span>
+            <span class="k2ckb" aria-hidden="true">✓</span><span id="k2SelAllTx">전체선택</span>
           </button>
           <span class="k2seln" id="k2SelN">체크한 지시서 없음</span>
         </div>
@@ -6984,7 +7036,7 @@
     KS_S = { dispatches: [], done: [], trash: [], mode: 'off', err: '', stop: [] };
     KS_H = { dream: [], local: [], mode: 'off', stop: null };
     KS_TARGET = null;
-    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false; K2.list = 'wait'; K2.just = null; K2.q = '';
+    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false; K2.list = 'wait'; K2.just = null; K2.q = ''; K2.date = '';
     try { sksReset(); } catch (e) {}
     lastRenderSig = '';
     try { urlCache.clear(); } catch (e) {}
@@ -13696,6 +13748,7 @@
       it.kst = 0;                      /* v28 — 다시 들어온 상품은 ①출고 대기부터 */
       if (!it.name) it.name = shareNameOf(x);
       if (!it.price) it.price = sharePriceOf(x);
+      if (!it.createdAt) it.createdAt = now;   /* v51 — 등록 시각 보존 (없으면 지금) */
       if (!it.thumb && (x.ths || [])[0]) it.thumb = x.ths[0];
       it.updatedAt = now;
     }
@@ -14377,7 +14430,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '' };
+  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '', date: '' };
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -14420,6 +14473,18 @@
     else it.packDate = '';
     it.updatedAt = Date.now();
   }
+  /* v51 — 출고 지시서(1)는 같은 날짜 안에서 '등록한 순서'대로:
+     createdAt 오름차순(먼저 등록한 건이 먼저, 새로 등록한 건이 그다음).
+     createdAt 이 같거나 없는 건은 updatedAt 오름차순 → id → 품번 no 순으로 안정 정렬 */
+  function k2CreatedCmp(a, b) {
+    var ca = +a.createdAt || 0, cb = +b.createdAt || 0;
+    if (ca && cb && ca !== cb) return ca - cb;
+    var ua = +a.updatedAt || 0, ub = +b.updatedAt || 0;
+    if (ua && ub && ua !== ub) return ua - ub;
+    var ia = String(a.id || ''), ib = String(b.id || '');
+    if (ia !== ib) return ia < ib ? -1 : 1;
+    return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
+  }
   function k2Rows(stage) {
     return ksAll().filter(function (x) { return ksStage(x) === stage; }).sort(function (a, b) {
       if (stage === 2) {                   /* 완료 — 최근 출고가 먼저 */
@@ -14431,6 +14496,7 @@
         if (da && !db) return -1;
         if (!da && db) return 1;
       }
+      if (stage === 1) return k2CreatedCmp(a, b);   /* v51 — 출고 지시서는 등록한 순서대로 */
       var ka = noSortKey(a), kb = noSortKey(b);
       if (ka !== null && kb !== null && ka !== kb) return ka - kb;
       return String(a.no || '').localeCompare(String(b.no || ''), 'ko', { numeric: true });
@@ -14542,7 +14608,7 @@
     out.sort(function (a, b) { return k2DayNum(a.key) - k2DayNum(b.key); });
     return out;
   }
-  function k2DayHead(g) {
+  function k2DayHead(g, opts) {
     var head = h('div', 'k2dhead');
     var d = h('div', 'k2ddate');
     d.appendChild(h('b', null, k2DayLabel(g.key)));
@@ -14554,6 +14620,16 @@
     b.textContent = k2Won(k2Sum(g.rows));
     sum.appendChild(b);
     head.appendChild(sum);
+    /* v51 — 날짜 묶음 머리 오른쪽 [✅ 이 날짜 출고] — 그 날짜만 한 번에 출고완료 (당근셀러 보기 목록은 제외) */
+    if (opts && opts.ship) {
+      var sb = h('button', 'k2dship');
+      sb.type = 'button';
+      sb.appendChild(h('span', 'k2dship-ic', '✅'));
+      sb.appendChild(h('span', null, T('이 날짜 출고')));
+      sb.setAttribute('aria-label', k2DayLabel(g.key) + ' ' + k2Cnt(g.rows.length) + ' ' + T('출고완료'));
+      sb.addEventListener('click', function () { v51ShipDate(g.key, g.rows); });
+      head.appendChild(sb);
+    }
     return head;
   }
 
@@ -15324,9 +15400,10 @@
     if (n) n.textContent = '(' + k2Cnt(k2Rows(1).length) + ')';
   }
 
-  /* 체크 상태 — 전체선택 · ✅ 출고완료(N건) · ↩️ 복구(N건) */
+  /* 체크 상태 — 이 날짜 전체선택 · ✅ 출고완료(N건) · ↩️ 복구(N건)
+     v51 — 체크는 지금 보이는 목록(날짜 칩 + 검색) 안에서만 산다 (숨은 지시서가 섞여 출고되지 않게) */
   function k2PaintSel() {
-    var pend = k2Rows(1), ids = {}, n = 0;
+    var pend = v51WaitList(), ids = {}, n = 0;
     pend.forEach(function (x) {
       ids[x.id] = 1;
       if (K2.sel[x.id]) n++;
@@ -15334,19 +15411,12 @@
     Object.keys(K2.sel).forEach(function (id) { if (!ids[id]) delete K2.sel[id]; });
     var all = pend.length > 0 && n === pend.length;
     var allBtn = $('k2SelAll');
-    if (allBtn) allBtn.setAttribute('aria-checked', all ? 'true' : 'false');
-    /* v36 — 오늘만 체크: 오늘(MM/DD · KST) 지시서가 모두 골라졌을 때만 체크 표시 · 오늘 건이 없으면 비활성 */
-    var tmd = k2TodayIso(), tRows = [], tN = 0;
-    pend.forEach(function (x) {
-      if (k2DayKey(x.kdate, x) !== tmd) return;
-      tRows.push(x);
-      if (K2.sel[x.id]) tN++;
-    });
-    var todayBtn = $('k2SelToday');
-    if (todayBtn) {
-      todayBtn.setAttribute('aria-checked', (tRows.length && tN === tRows.length) ? 'true' : 'false');
-      todayBtn.disabled = !tRows.length;
+    if (allBtn) {
+      allBtn.setAttribute('aria-checked', all ? 'true' : 'false');
+      allBtn.disabled = !pend.length;
     }
+    var allTx = $('k2SelAllTx');
+    if (allTx) allTx.textContent = K2.date ? T('이 날짜 전체선택') : T('전체선택');
     var selN = $('k2SelN');
     if (selN) selN.textContent = n ? T('{n} 선택', { n: k2Cnt(n) }) : T('체크한 지시서 없음');
     var done = $('k2DoneSel');
@@ -15367,7 +15437,8 @@
     if (!cards) return;
     cards.textContent = '';
     if (K2.list === 'done') { v49PaintDoneCards(cards); return; }
-    var pend = v49Filter(k2Rows(1));
+    /* v51 — 날짜 칩 필터 + 검색 필터를 함께 통과한 지시서만 */
+    var pend = v51WaitList();
     if (!pend.length) {
       if (v49Q()) { cards.appendChild(v49EmptySearch()); return; }
       var em = h('div', 'k2empty');
@@ -15376,16 +15447,16 @@
       cards.appendChild(em);
       return;
     }
-    /* 날짜(MM/DD)별로 묶어서 — 같은 날짜가 두 번 나오지 않는다 */
+    /* 날짜(MM/DD)별로 묶어서 — 같은 날짜가 두 번 나오지 않는다 · 머리 오른쪽에 [✅ 이 날짜 출고] */
     k2Groups(pend).forEach(function (g) {
-      cards.appendChild(k2DayHead(g));
+      cards.appendChild(k2DayHead(g, { ship: true }));
       g.rows.forEach(function (x) { cards.appendChild(k2Card(x)); });
     });
   }
 
-  /* 전체선택 — 다 골라져 있으면 해제, 아니면 모두 선택 */
+  /* 전체선택(이 날짜 전체선택) — 다 골라져 있으면 해제, 아니면 지금 보이는 것 모두 선택 (v51 · 날짜 칩 + 검색 안에서) */
   function k2SelToggleAll() {
-    var pend = k2Rows(1);
+    var pend = v51WaitList();
     var n = pend.filter(function (x) { return !!K2.sel[x.id]; }).length;
     if (pend.length && n === pend.length) K2.sel = {};
     else pend.forEach(function (x) { K2.sel[x.id] = 1; });
@@ -15407,7 +15478,7 @@
 
   /* ✅ 출고완료 (N건) — 체크한 지시서를 목록에서 숨기고 오늘 매출로 */
   function k2DoneSelected() {
-    var pend = k2Rows(1), ids = [], jobs = [];
+    var pend = v51WaitList(), ids = [], jobs = [];
     pend.forEach(function (it) { if (K2.sel[it.id]) ids.push(it.id); });
     if (!ids.length) { toast(T('출고할 지시서를 먼저 체크해 주세요')); return; }
     var at = Date.now();
@@ -15486,6 +15557,7 @@
        사진을 올려 지시서를 만드는 중이거나 사장님이 직접 고른 화면은 그대로 둔다 */
     if (!K2.manual) K2.view = 'sheet';
     if (!K2.view) K2.view = 'sheet';
+    v51FixDate();                    /* v51 — 고른 날짜에 남은 지시서가 없으면 전체로 되돌림 */
     /* 맨 위 오늘 출고·매출 카드와 서브탭은 두 화면 모두 늘 보인다 */
     k2PaintSum();
     ksRevRefreshIfOpen();
@@ -15518,6 +15590,7 @@
 
     k2PaintCards();
     k2PaintSel();
+    v51PaintDates();
     k2TodayRows(done);
     k2WaitRows(wait);
     v49SyncList();
@@ -15764,6 +15837,7 @@
       it.kst = 1;
       it.packed = false;
       it.packDate = '';
+      if (!it.createdAt) it.createdAt = now;   /* v51 — 등록 시각 보존 (없으면 지금) */
       it.updatedAt = now;
     }
     /* 사진 1~3장을 모두 지시서에 저장한다 — 원래 사진이 있으면 덮어쓰지 않는다(기존 1·2장 자료 호환) */
@@ -15805,6 +15879,7 @@
     });
   }
   function k2ToSheet(it) {
+    if (!it.createdAt) it.createdAt = Date.now();   /* v51 — 지시서 등록 시각 보존 (없으면 지금) */
     ksSetStage(it, 1);
     saveItems();
     K2.view = 'sheet';
@@ -17508,7 +17583,7 @@
     var inp = $('k2Search');
     if (inp && inp.value !== (K2.q || '')) inp.value = K2.q || '';
     var q = !!v49Q();
-    var list = (K2.list === 'done') ? v49Filter(k2Rows(2)) : v49Filter(k2Rows(1));
+    var list = (K2.list === 'done') ? v51DoneList() : v51WaitList();   /* v51 — 날짜 칩 필터 포함 */
     var n = $('k2SearchN');
     if (n) n.textContent = k2Cnt(list.length);
     var x = $('k2SearchX');
@@ -17537,7 +17612,9 @@
     var right = $('k2SheetRight');
     if (right && done) right.textContent = '';
   }
-  /* 카드 하나를 그 자리에서 ✅ 출고완료 → 매출 이력(ksales)에 저장하고 ✅ 출고완료 목록으로 */
+  /* 카드 하나를 그 자리에서 ✅ 출고완료 → 매출 이력(ksales)에 저장.
+     v51 — K2.list='done' 으로 넘기지 않는다: 📋 출고 대기 화면에 그대로 머문 채 그 카드 1건만 사라진다
+     (그 날짜의 마지막 대기 건이었으면 v51FixDate 가 날짜 칩을 '전체'로 되돌린다) */
   function v49DoneOne(id) {
     var it = k2Find(id);
     if (!it) return;
@@ -17551,12 +17628,11 @@
     delete K2.sel[id];
     k2UndoSave();
     saveItems();
-    K2.list = 'done';
-    renderKs(true);
+    renderKs(true);                  /* v51 — 화면은 📋 출고 대기 그대로 (K2.list 유지) */
     try { render(); } catch (e) {}
     var tt = $('toast');
     if (tt) tt.classList.add('k2ok');
-    toast('✅ 출고완료 · {p} 저장했어요', { p: (+it.price || 0).toLocaleString('en-US') + '원' });
+    toast('✅ {no} 출고완료 · {p} 저장했어요', { no: noLabel(it.no) || it.collect || '', p: (+it.price || 0).toLocaleString('en-US') + '원' });
     setTimeout(function () { var t = $('toast'); if (t) t.classList.remove('k2ok'); }, 2100);
   }
   /* ✅ 출고완료 목록의 ↩️ 복구 → 매출 이력을 지우고 출고 대기로 되돌린다 */
@@ -17572,7 +17648,7 @@
       if (K2.just && K2.just.id === id) K2.just = null;
       k2UndoSave();
       saveItems();
-      K2.list = 'wait';
+      /* v51 — 화면은 보던 목록 그대로 (출고완료 목록에서 복구하면 그 카드만 그 자리에서 사라진다) */
       renderKs(true);
       try { render(); } catch (e) {}
       var tt = $('toast'); if (tt) tt.classList.remove('k2ok');
@@ -17636,7 +17712,7 @@
     return el;
   }
   function v49PaintDoneCards(cards) {
-    var done = v49Filter(k2Rows(2));
+    var done = v51DoneList();        /* v51 — 날짜 칩 + 검색 필터 */
     done.sort(function (a, b) {
       var ja = (K2.just && K2.just.id === a.id) ? 1 : 0, jb = (K2.just && K2.just.id === b.id) ? 1 : 0;
       if (ja !== jb) return jb - ja;
@@ -17659,8 +17735,8 @@
   }
   (function v49Bind() {
     var w = $('k2SegWait'), d = $('k2SegDone');
-    if (w) w.addEventListener('click', function () { if (K2.list === 'wait') return; K2.list = 'wait'; renderKs(true); });
-    if (d) d.addEventListener('click', function () { if (K2.list === 'done') return; K2.list = 'done'; renderKs(true); });
+    if (w) w.addEventListener('click', function () { if (K2.list === 'wait') return; K2.list = 'wait'; K2.date = ''; K2.sel = {}; renderKs(true); });
+    if (d) d.addEventListener('click', function () { if (K2.list === 'done') return; K2.list = 'done'; K2.date = ''; K2.sel = {}; renderKs(true); });
     /* v49 검색 — 입력할 때마다 실시간 필터 · ✕ 지우기 · Esc 지우기 */
     var sq = $('k2Search'), sx = $('k2SearchX');
     if (sq) {
@@ -17691,6 +17767,163 @@
       ['매출에 저장', '출고 대기로 되돌리기', '출고완료한 지시서가 없어요', '지시서 카드의 ✅ 출고완료를 누르면 여기에 저장돼요', '방금 저장됨',
        '✅ 출고완료 · {p} 저장했어요', '↩️ {no} 출고 대기로 되돌렸어요', '품번 · 수거번호 · 품명 검색', '품번·수거번호·품명으로 지시서 검색',
        '검색 결과가 없어요', '{q}에 맞는 지시서가 없어요 · 다른 검색어로 찾아보세요', '{t} 저장'].forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════ v51 — 날짜 선택 칩 · 날짜별 출고 · 등록 순서 정렬 ══════════════════
+     · K2.date: '' 전체 | 'YYYY-MM-DD' 한 날짜 | '__none' 날짜 미지정
+     · 상단 날짜 칩 (전체 N건 · 날짜별 N건 · 오늘 0건) → 그 날짜 카드만 필터 (다시 누르면 전체)
+     · 날짜 묶음 머리 오른쪽 [✅ 이 날짜 출고] → 그 날짜 지시서만 한 번에 출고완료 + 매출 저장
+     · 개별 [✅ 출고완료 · 매출에 저장] → 📋 출고 대기 화면 그대로, 그 1건만 완료 (v49DoneOne 수정)
+     · ✅ 출고완료 목록에서도 같은 날짜 칩으로 날짜별 완료 내역을 본다 */
+  var V51_DATE_SHOWN = null;   /* 마지막으로 그린 활성 날짜 — 바뀔 때만 칩 줄 가로 스크롤을 맞춘다 */
+  function v51DateKey(x) { return k2DayKey(x && x.kdate, x); }
+  function v51DateMatch(x) {
+    var f = K2.date || '';
+    if (!f) return true;
+    var k = v51DateKey(x);
+    if (f === '__none') return !k;
+    return k === f;
+  }
+  function v51WaitList() { return v49Filter(k2Rows(1)).filter(v51DateMatch); }
+  function v51DoneList() { return v49Filter(k2Rows(2)).filter(v51DateMatch); }
+  function v51DateRows() { return (K2.list === 'done') ? k2Rows(2) : k2Rows(1); }
+  /* 고른 날짜에 지시서가 하나도 남지 않았으면 필터를 전체로 되돌린다 */
+  function v51FixDate() {
+    if (!K2.date) return;
+    var f = K2.date, rows = v51DateRows();
+    var ok = rows.some(function (x) {
+      var k = v51DateKey(x);
+      return f === '__none' ? !k : k === f;
+    });
+    if (!ok) K2.date = '';
+  }
+  /* 날짜 칩 — [전체 N건] + 있는 날짜들(대기: 날짜순 · 완료: 최근순) + 오늘 건이 없으면 '오늘 0건' 칩 */
+  function v51Chips() {
+    var rows = v51DateRows(), tIso = k2TodayIso();
+    var map = {}, days = [];
+    rows.forEach(function (x) {
+      var k = v51DateKey(x);
+      if (!map[k]) { map[k] = { key: k, n: 0 }; days.push(map[k]); }
+      map[k].n++;
+    });
+    days.sort(function (a, b) { return k2DayNum(a.key) - k2DayNum(b.key); });
+    if (K2.list === 'done') days.reverse();
+    if (!days.some(function (d) { return d.key === tIso; })) {
+      var t = { key: tIso, n: 0 };
+      if (K2.list === 'done') days.unshift(t);
+      else {
+        var i = 0;
+        while (i < days.length && days[i].key && k2DayNum(days[i].key) < k2DayNum(tIso)) i++;
+        days.splice(i, 0, t);
+      }
+    }
+    var chips = [{ key: '', label: T('전체'), n: rows.length }];
+    days.forEach(function (d) {
+      chips.push({ key: d.key || '__none', label: d.key ? k2DayLabel(d.key) : T('날짜 미지정'),
+                   n: d.n, today: d.key === tIso, zero: !d.n });
+    });
+    return chips;
+  }
+  function v51PaintDates() {
+    var box = $('k2Dates');
+    if (!box) return;
+    var show = (K2.src !== 'seller') && (K2.view === 'sheet');
+    box.hidden = !show;
+    if (!show) return;
+    box.textContent = '';
+    var active = K2.date || '';
+    v51Chips().forEach(function (c) {
+      var b = h('button', 'k2date');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      var on = (active === c.key);
+      if (on) b.classList.add('on');
+      if (c.zero) b.classList.add('zero');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.dataset.date = c.key;
+      b.appendChild(document.createTextNode(c.label));
+      if (c.today) b.appendChild(h('i', 'k2date-td', T('오늘')));
+      b.appendChild(h('b', null, k2Cnt(c.n)));
+      if (c.zero) {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+        b.setAttribute('aria-label', c.label + ' ' + T('오늘') + ' ' + k2Cnt(0));
+      } else {
+        b.setAttribute('aria-label', T('{d} 날짜만 보기', { d: c.label }) + ' · ' + k2Cnt(c.n));
+        b.addEventListener('click', function () { v51PickDate(c.key); });
+      }
+      box.appendChild(b);
+    });
+    /* 고른 날짜가 바뀐 순간에만 활성 칩이 보이도록 가로 스크롤을 맞춘다 (검색 입력 등으로 다시 그릴 때는 손대지 않음) */
+    if (V51_DATE_SHOWN !== active) {
+      V51_DATE_SHOWN = active;
+      var act = box.querySelector('.k2date.on');
+      if (!act || active === '') box.scrollLeft = 0;
+      else {
+        var bb = box.getBoundingClientRect(), ab = act.getBoundingClientRect();
+        if (ab.left < bb.left) box.scrollLeft -= (bb.left - ab.left) + 2;
+        else if (ab.right > bb.right) box.scrollLeft += (ab.right - bb.right) + 2;
+      }
+    }
+  }
+  function v51PickDate(key) {
+    K2.date = (K2.date === key) ? '' : key;   /* 켜진 칩을 다시 누르면 전체 */
+    K2.sel = {};
+    renderKs(true);
+  }
+  /* ✅ 이 날짜 출고 — 그 날짜 묶음(rows)만 한 번에 출고완료 + 매출 저장 (↩️ 복구로 되돌릴 수 있다) */
+  function v51ShipDate(key, rows) {
+    var list = (rows || []).filter(function (x) { return ksStage(x) === 1; });
+    if (!list.length) return;
+    var at = Date.now(), ids = [], jobs = [];
+    list.forEach(function (it) {
+      ids.push(it.id);
+      ksSetStage(it, 2);
+      jobs.push(ksHistAdd(it, at));
+      delete K2.sel[it.id];
+    });
+    K2.undo = [{ kind: 'done', ids: ids, at: at }].concat(K2.undo || []).slice(0, 5);
+    k2UndoSave();
+    saveItems();
+    renderKs(true);
+    try { render(); } catch (e) {}
+    var label = (key === '__none' || !key) ? T('날짜 미지정') : k2DayLabel(key);
+    var tt = $('toast');
+    if (tt) tt.classList.add('k2ok');
+    toast('✅ {d} {n} 출고완료 · {p} 저장했어요', { d: label, n: k2Cnt(ids.length), p: k2Won(k2Sum(list)) });
+    setTimeout(function () { var t = $('toast'); if (t) t.classList.remove('k2ok'); }, 2100);
+    Promise.all(jobs).then(function (res) {
+      var bad = res.filter(function (ok) { return !ok; }).length;
+      if (bad && sync.mode === 'live') toast(T('매출 이력을 저장하지 못했어요 · 이 폰에는 남겨 뒀어요'));
+    });
+  }
+  (function v51Dict() {
+    try {
+      var th = {
+        '날짜 선택': 'เลือกวันที่',
+        '이 날짜 출고': 'ส่งวันนี้',
+        '이 날짜 전체선택': 'เลือกวันนี้ทั้งหมด',
+        '{d} 날짜만 보기': 'ดูเฉพาะ {d}',
+        '✅ {no} 출고완료 · {p} 저장했어요': '✅ {no} จัดส่งแล้ว · บันทึก {p} แล้ว',
+        '✅ {d} {n} 출고완료 · {p} 저장했어요': '✅ {d} {n} จัดส่งแล้ว · บันทึก {p} แล้ว'
+      };
+      var en = {
+        '날짜 선택': 'Pick a date',
+        '이 날짜 출고': 'Ship this date',
+        '이 날짜 전체선택': 'Select this date',
+        '{d} 날짜만 보기': 'Show only {d}',
+        '✅ {no} 출고완료 · {p} 저장했어요': '✅ {no} shipped · saved {p}',
+        '✅ {d} {n} 출고완료 · {p} 저장했어요': '✅ {d} {n} shipped · saved {p}'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
         ['th', 'en'].forEach(function (lg) {
           var v = DICT[lg][k];
           if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;

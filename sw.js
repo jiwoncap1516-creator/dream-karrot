@@ -4,7 +4,8 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v50';   /* v50: 서버 재연결 · 새로고침 — 헤더 제목 옆 알약 [🔄 ● 실시간/끊김/연결 중…] + 끊김·연결 중일 때만 노란 배너 · 알약·배너 탭 = dream-karrot-* 캐시만 지우고 registration.update() + getDocsFromServer 로 items·share·meta·seller·ksales 다시 읽어 기존 병합 규칙으로 반영(로컬 사진·입력값 유지) · visibilitychange(visible)·pageshow 때 60초 지났거나 구독 오류면 조용히 자동 재구독 + SW 갱신 확인
+const CACHE = 'dream-karrot-v51';   /* v51: 🥕 당근 출고 — 검색바 아래 날짜 선택 칩(전체 N건 · 날짜별 칩, 다시 누르면 전체 · 0건/목록 전환 시 전체 복귀) · 날짜 묶음 머리 [✅ 이 날짜 출고](그 날짜만 일괄 출고완료 + 매출 저장 + ↩️ 복구) · k2Bar '오늘만 체크' 제거([이 날짜 전체선택] + ✅ 출고완료 (N건), 체크는 보이는 목록 안에서만) · 개별 ✅ 출고완료는 출고 대기 화면 유지 · ✅ 출고완료 목록도 날짜 칩 · 같은 날짜 안에서 등록한 순서(createdAt 오름차순) 정렬 · 한·태·영
+   v50: 서버 재연결 · 새로고침 — 헤더 제목 옆 알약 [🔄 ● 실시간/끊김/연결 중…] + 끊김·연결 중일 때만 노란 배너 · 알약·배너 탭 = dream-karrot-* 캐시만 지우고 registration.update() + getDocsFromServer 로 items·share·meta·seller·ksales 다시 읽어 기존 병합 규칙으로 반영(로컬 사진·입력값 유지) · visibilitychange(visible)·pageshow 때 60초 지났거나 구독 오류면 조용히 자동 재구독 + SW 갱신 확인
    v49: 🥕 당근 출고 — 카드별 ✅ 출고완료(매출에 저장) 버튼 · [📋 출고 대기 | ✅ 출고완료] 2칸 필터 · 출고완료 목록 ↩️ 복구(출고 대기로 되돌리기) · 상단 고정 얇은 검색 툴바(품번·수거번호·품명)
    v48: 새 기기 첫 입장 때 원격 meta.nextNo 덮어쓰기 방지 — 첫 원격 meta 스냅샷 전 pushMeta 차단 · 기본값/더 작은 번호로 덮어쓰기 금지
    v46: 일별 매출 날짜 누락 · 열린 매출 창 갱신 · 중단한 구독의 늦은 응답 차단 · 집계 최적화
