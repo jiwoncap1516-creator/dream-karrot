@@ -63,4 +63,9 @@
   - B 실제 오프라인(`set_offline`) → 즉시 `[🔄 끊김]`+노란 배너 → A 가 A033 생성(카드 5건) → 오프라인 B 는 4건 → B 온라인 → 자동 재구독 → A033 실시간 도착(1.48초)·`실시간` 복귀.
   - B `visibilitychange`(60초 초과) → 조용히 자동 재구독 → A034 실시간 도착(0.52초).
   - 테스트 구역 정리 완료 · 운영 `shops/dream` · `shops/dream-karrot-only` 앞뒤 지문 동일(쓰기 0).
-- **라이브 `?v=50` 읽기 전용** — `python3 _test/v50/live_v50_readonly.py` (운영 Firestore Write/:commit 채널 차단 · 출고완료·복구·저장 클릭 없음): __LIVE_LINE__
+- **라이브 `?v=50` 읽기 전용** — `python3 _test/v50/live_v50_readonly.py` (운영 Firestore Write/:commit 채널 차단 · 출고완료·복구·저장 클릭 없음): **25/25 PASS** (Firestore 쓰기 시도 **0건** · externalBlocked 0 · 앱 콘솔 오류 0).
+  - 서빙된 `index.html` sha256 == 로컬 `index.html` (`eff17c5a2ffc489e…`) · `data-app-version="50"` · `sw.js` `dream-karrot-v50` · PIN 1515 입장 · 운영 데이터 **출고 대기 9건 / 출고완료 14건** 표시.
+  - 알약 `[🔄 ● 실시간]` 이 헤더 제목 오른쪽·언어바 왼쪽·같은 줄, 겹침·넘침·잘림 0, 연초록 배경·초록 점, 높이 23px.
+  - 🔄 탭 직후 `연결 중…`(`aria-busy=true`·아이콘 회전·배너 `🔄 서버에서 다시 불러오는 중…`) → `실시간` 복귀. 오프라인 → `[🔄 끊김]` + 노란 배너 → 오프라인에서 🔄 탭 시 실패 토스트 → 온라인 복귀 자동 재구독 → `실시간`.
+  - `visibilitychange`(마지막 스냅샷 60초 초과) 조용히 자동 재구독 · 한·태·영 알약·배너 · 320px `🔄 ●` 만 · 320px 끊김 배너(넘침 0).
+  - 스크린샷: `_test/v50/live/live_v50_01_live_390.png` · `live_v50_02_refreshed_390.png` · `live_v50_03_offline_390.png` · `live_v50_04_reconnected_390.png` · `live_v50_05_th_offline_390.png` · `live_v50_06_320_live.png` · `live_v50_07_320_offline.png`
