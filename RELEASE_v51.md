@@ -40,7 +40,17 @@
   - ไทย: `เลือกวันที่` · `ส่งวันนี้` · `เลือกวันนี้ทั้งหมด` · `ดูเฉพาะ {d}` · `✅ {no} จัดส่งแล้ว · บันทึก {p} แล้ว` · `✅ {d} {n} จัดส่งแล้ว · บันทึก {p} แล้ว`
   - EN: `Pick a date` · `Ship this date` · `Select this date` · `Show only {d}` · `✅ {no} shipped · saved {p}` · `✅ {d} {n} shipped · saved {p}`
 
-### 8) 기타
+### 9) 2번 탭 `[📋 당근 복사]` — 3줄 줄바꿈 (지원님 추가 요청 `#33153`)
+- `shareKarrotCopyText(x)` 가 한 줄(`가단 58cm(22.8") 총장 80cm(31.5") A065`)에서 **줄바꿈 3줄**로 바뀌었습니다:
+  ```
+  가단 58cm (22.8")
+  총장 80cm (31.5")
+  A065
+  ```
+  (cm 뒤에 공백 → `cm (22.8")` · `parts.join('\n')` · 없는 값은 그 줄을 뺍니다. 예: 가단만 있으면 2줄.)
+- 토스트 `📋 당근 글 복사 완료!` 와 버튼·제목은 그대로입니다.
+
+### 10) 기타
 - `index.html` `data-app-version="51"` · `sw.js` `CACHE = 'dream-karrot-v51'` · `tools/build_release.py` SOURCE 목록에 `RELEASE_v51.md` 추가.
 - v49 의 `k2SelToggleToday` 함수는 더 이상 쓰지 않고 `#k2SelToday` 버튼도 없앴습니다.
 
@@ -48,13 +58,14 @@
 `index.html`(v51) · `sw.js`(`dream-karrot-v51`) · `README.md` · `RELEASE_v51.md` · `tools/build_release.py` · `tests/meta_new_device_results.json`(재실행). 검사 스크립트·결과는 gitignore 된 `_test/v51/`.
 
 ## 검증
-- **로컬 `?mock=1` 전수 `_test/v51/test_v51.py` — 58/58 PASS** (실제 index.html · 메모리 목 Firestore · 외부 요청 0 · 콘솔 오류 0). 스크린샷 `_test/v51/shots/` (`v51_01_wait_date_chips_390.png` · `v51_02_date_selected_bulk_390.png` · `v51_03_done_date_filter_390.png` · `v51_04_individual_done_stay_390.png` · `v51_05_date_ship_390.png` · `v51_06_date_ship_filtered_390.png` · `v51_07_320_wait.png` · `v51_08_320_wait_filtered.png` · `v51_09_320_done.png`).
+- **로컬 `?mock=1` 전수 `_test/v51/test_v51.py` — 62/62 PASS** (실제 index.html · 메모리 목 Firestore · 외부 요청 0 · 콘솔 오류 0). 스크린샷 `_test/v51/shots/` (`v51_01_wait_date_chips_390.png` · `v51_02_date_selected_bulk_390.png` · `v51_03_done_date_filter_390.png` · `v51_04_individual_done_stay_390.png` · `v51_05_date_ship_390.png` · `v51_06_date_ship_filtered_390.png` · `v51_07_320_wait.png` · `v51_08_320_wait_filtered.png` · `v51_09_320_done.png`).
   - 날짜 칩(전체 9건 · 12/19 1건 · 12/20 오늘 0건 비활성 · 12/21 4건 · 12/22 4건) · 다시 누르면 전체 · 칩 가로 스크롤 · 활성 칩 보임 · 목록 전환 시 리셋 · 빈 날짜 0건 시 전체 복귀.
   - 12/21 선택 → 4건(iW3·iW4·iW5·iW2) → `[이 날짜 전체선택]` → `✅ 출고완료 (4건)` → 대기 5건/완료 18건 · `↩️ 복구 (4건)` → 원복. 날짜 + 검색(`패딩`) → 3건.
   - ✅ 출고완료 목록 날짜 칩(전체 14건 574,000원 · 12/20 4건 · 12/19 6건 · 12/18 4건) → 12/19 6건 214,000원 → `↩️ 복구`는 목록 유지(5건 184,000원).
   - 개별 `✅ 출고완료`(iW1): `K2.list='wait'` 유지 · 9→8건 · 토스트 `✅ 당근 760동 출고완료 · 35,000원 저장했어요` · `↩️ 복구 (1건)` · 12/19 칩 사라짐 · 저장 iW1 kst=2 · ksales 1건.
   - `[✅ 이 날짜 출고]` 12/19 → 1건 · 12/21 필터에서 → 4건(`✅ 12/21 (월) 4건 출고완료 · 155,000원 저장했어요`) · 전체 복귀.
   - **★ 등록 순서 정렬**: 12/21 `A031(iW3) → A033(iW4) → A032(iW5) → A034(iW2)` (품번순·최신순 아님) · 12/22 createdAt 동시 등록 `iW8·iW9` 는 updatedAt 오름차순 `A038(iW9) → A037(iW8)` · 수동 등록(`k2Make`) 새 지시서는 그 날짜 맨 끝 · `k2ToSheet` 로 옮긴 iW0 은 createdAt 보존(원래 가장 이른 등록 시각이라 맨 앞).
+  - 2번 탭 `[📋 당근 복사]`: `가단 58cm (22.8")\n총장 80cm (31.5")\nA065` 3줄 · 토스트 `📋 당근 글 복사 완료!` · 총장이 없으면 `가단 52cm (20.5")\nA066` 2줄.
   - 태국어·영어 칩·머리 버튼 번역 · 당근셀러 보기에는 칩·버튼 없음 · 320×640 세 상태 넘침·잘림·겹침 0 · 390 넘침 0 · 콘솔 오류 0 · 외부 요청 0.
 - **v50 회귀 `_test/v51/test_v50_regression_v51.py` — 83/83 PASS** (서버 재연결·새로고침 알약·배너·자동 재구독·SW 캐시 `dream-karrot-v51`).
 - **v49 회귀 `_test/v51/test_v49_regression_v51.py` — 128/128 PASS** (검색 툴바·2칸 필터·카드 버튼·완료 카드·복구·일괄·셀러 보기·한·태·영·320/390px — v51에서 바뀐 동작에 맞춰 기대값 조정).

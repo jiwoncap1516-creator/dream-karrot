@@ -12977,15 +12977,16 @@
     if (shareBlocked(x)) return;
     copyText(shareText(x, ch), T(ch === 'b' ? '{no} 번장 문구 복사됨 ✓' : '{no} 당근 문구 복사됨 ✓', { no: noLabel(x.no) || '' }));
   }
-  /* v44 — 📋 당근 복사: 딱 가단 · 총장 · 품번만 (예: '가단 47 총장 58 A030') · 없는 값은 생략 */
+  /* v44 — 📋 당근 복사: 딱 가단 · 총장 · 품번만 · 없는 값은 생략
+     v51 — 3줄로 줄바꿈해서 복사 (예: 가단 58cm (22.8") / 총장 80cm (31.5") / A065) */
   function shareKarrotCopyText(x) {
     var parts = [];
     var chest = shareChestOf(x), len = shareLenOf(x);
     var no = String(x.no || '').trim();
-    if (numOk(chest)) parts.push('가단 ' + fmtCm(chest) + 'cm(' + toInch(chest) + '")');
-    if (numOk(len)) parts.push('총장 ' + fmtCm(len) + 'cm(' + toInch(len) + '")');
+    if (numOk(chest)) parts.push('가단 ' + fmtCm(chest) + 'cm (' + toInch(chest) + '")');
+    if (numOk(len)) parts.push('총장 ' + fmtCm(len) + 'cm (' + toInch(len) + '")');
     if (no) parts.push(no);
-    return parts.join(' ');
+    return parts.join('\n');
   }
   function shareCopyKarrot(x) {
     copyText(shareKarrotCopyText(x), T('📋 당근 글 복사 완료!'));
