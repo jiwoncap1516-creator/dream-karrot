@@ -57,3 +57,12 @@
   - A A031 `✅ 출고완료` → 고정 바 `0건·0원 → 1건·45,000원` 즉시 상승 + `.up` · 토스트 · `items/A031 kst=2` · `ksales/A031 45,000` → B 실시간 고정 바 1건·45,000원 → B 완료 목록 ↩️ 복구 → B·A 모두 고정 바 `0건·0원`(zero) · 대기 5건 복귀(등록 순서 유지) · `ksales 0` · `kst=1`.
   - 당근셀러: 테스트 구역 `dispatches/sd1`(B006 18,000원) → B 20,000 저장 → Firestore `dispatches/sd1.price=20000` · A 실시간 20,000원 → B 토스트 ↩️ 복구 → 18,000원 · Firestore 18000 · A 실시간.
   - 테스트 구역 `shops/dream-test52` 정리 완료(남은 컬렉션 0) · 운영 `shops/dream` · `shops/dream-karrot-only` 앞뒤 지문 동일(**쓰기 0**) · 콘솔 오류 0.
+
+- **라이브 `?v=52` 읽기 전용** — `python3 _test/v52/live_v52_readonly.py` (운영 Firestore Write/:commit/:batchWrite/:write 채널 차단 · 출고완료·복구·금액 저장·삭제 클릭 없음 · 금액 입력칸에 글자 입력 없음 · Esc 로만 닫음): **23/23 PASS** (Firestore 쓰기 시도 **0건** · externalBlocked 0 · 앱 콘솔 오류 0). 결과 `_test/v52/live/live_v52_result.json`.
+  - 서빙된 `https://jiwoncap1516-creator.github.io/dream-karrot/?v=52` `index.html` sha256 == 로컬 `index.html` (`ef77fc96acb7…`) · `data-app-version="52"` · `sw.js` `dream-karrot-v52` · GitHub Pages build `built a13cc5a`.
+  - PIN 1515 입장 · `data-sync=live` · 알약 `🔄 실시간` · 운영 데이터 **출고 대기 17건 / 출고완료 14건 (572,000원)**.
+  - 검색바 바로 아래 같은 sticky 영역에 **`📊 오늘 12/21 매출  0건 · 0원  🥕0 🛍️0 ›`** (오늘 KST 출고완료 0건 → `.zero` 회색) · 스크롤(sy>300)해도 헤더+매장바 아래 상단 고정 · 완료 목록에서도 그대로 · 고정 바 탭 → 📊 매출확인 모달(12/21 매출) 열림/닫힘.
+  - 카드 금액 UI: 운영 카드 17장 = 금액 있는 카드 15장(`35,000원 ✏️` 등) + 금액 없는 카드 2장(`금액 없음` + `[ 금액 입력 (원) ][저장]`). 금액 있는 카드 `35,000원 ✏️` 탭 → 그 자리 인라인 수정칸 `35,000` 미리 채워지고 포커스 · `[저장]` → Esc 취소(금액 그대로 · 쓰기 0).
+  - 한·태·영: `ยอดขายวันนี้ 12/21 …` / `ใส่จำนวนเงิน (วอน)` / `บันทึก` / `ยังไม่มีจำนวนเงิน` · `Today 12/21 sales …` / `Enter amount (KRW)` / `Save` / `No amount` → 한국어 복귀 원문 그대로.
+  - 390×844 / 320×568 넘침·잘림·겹침 0 (320은 `🥕🛍️` 배지 숨김 한 줄) · 콘솔 오류 0.
+  - 스크린샷: `_test/v52/live/live_v52_01_wait_390.png` · `live_v52_02_scrolled_bar_390.png` · `live_v52_03_inline_edit_390.png` · `live_v52_04_todaybar_tap_sales_390.png` · `live_v52_05_done_list_390.png` · `live_v52_06_th_390.png` · `live_v52_07_en_390.png` · `live_v52_08_320_wait.png` · `live_v52_09_320_scrolled.png`

@@ -6,7 +6,7 @@
 
 카드 금액은 그 자리에서 고칩니다 — **금액이 없거나 0원인 카드**는 `금액 없음` 배지 + **`[ 금액 입력 (원) ][저장]`** 인라인 입력칸이 늘 보이고, **금액이 있는 카드**는 `35,000원 ✏️` 를 탭하면 그 자리에서 수정칸이 열립니다. 숫자만 치면 `28,000` 쉼표 포맷 + `원`, Enter · `[저장]` · 포커스 아웃 → 저장, Esc 취소, 빈 값 저장 막기(`금액을 입력해 주세요`). 저장하면 `items/{id}.price`(당근·번장) 또는 `shops/dream-karrot-only/dispatches/{id}.price`(당근셀러 카드)에 반영되고 날짜 묶음 합계가 즉시 갱신되며, 초록 토스트 **`💰 A031 금액 28,000원 저장했어요 [↩️ 복구]`** + 큰 `↩️ 복구 (1건)` 로 되돌릴 수 있습니다. 한·태·영(`v52Dict`).
 
-검사: `_test/v52/test_v52.py` **59/59**(로컬 `?mock=1`) · v51 회귀 `_test/v52/test_v51_regression_v52.py` **62/62** · v50 회귀 `_test/v52/test_v50_regression_v52.py` **83/83** · `tests/test_daily_sales.py` **186/186** · `tests/test_meta_new_device.py` **25/25** · 클라우드 `_test/v52/test_v52_cloud.py`(`shops/dream-test52` 두 폰) **37/37** · 라이브 `?v=52` 읽기 전용 결과는 `RELEASE_v52.md`. 자세한 내용은 `RELEASE_v52.md`.
+검사: `_test/v52/test_v52.py` **59/59**(로컬 `?mock=1`) · v51 회귀 `_test/v52/test_v51_regression_v52.py` **62/62** · v50 회귀 `_test/v52/test_v50_regression_v52.py` **83/83** · `tests/test_daily_sales.py` **186/186** · `tests/test_meta_new_device.py` **25/25** · 클라우드 `_test/v52/test_v52_cloud.py`(`shops/dream-test52` 두 폰) **37/37** · 라이브 `?v=52` 읽기 전용 **23/23**(쓰기 시도 0). 자세한 내용은 `RELEASE_v52.md`.
 
 ## v51 — 🥕 당근 출고: 날짜 선택 칩 · 날짜별 출고 · 등록 순서 정렬
 
