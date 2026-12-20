@@ -1,5 +1,13 @@
 # 드림 당근·번장 관리 (설치형 웹앱 · PWA)
 
+## v50 — 🔄 서버 재연결 · 새로고침 (헤더 알약 · 끊김 배너 · 자동 재구독)
+
+승인 시안(`work/_reconnect_btn_preview`) 그대로, 헤더 제목 옆에 작은 알약 **`[🔄 ● 실시간]` / `[🔄 ● 끊김]` / `[🔄 ● 연결 중…]`**(320px 좁은 폰은 `🔄 ●`만)을 넣었습니다. 끊겼거나 연결 중일 때만 sticky 헤더 아래 노란 배너 **`⚠️ 끊김 → 🔄 누르면 바로 복구`** / **`🔄 서버에서 다시 불러오는 중…`** 가 뜹니다.
+
+알약·배너를 한 번 누르면(서버 재연결 · 새로고침) 로컬 상품(`dkpw_*`)·화면 상태(`LS_UI`)·공유 초안(`LS_SHARE_DRAFT`)·삭제 대기(`LS_DELETED`)·IndexedDB 사진·입력 중인 칸(포커스·커서)은 그대로 두고, `dream-karrot-*` 서비스워커 캐시만 지운 뒤 `registration.update()` → `getDocsFromServer` 로 items·share·meta·seller(dispatches/done)·ksales 를 직접 읽어 기존 병합 규칙으로 반영합니다. 실패하면 `끊김` 유지 + 토스트, 성공하면 실시간 복귀(쓰기 0건). 앱으로 돌아올 때(`visibilitychange`·`pageshow`) 마지막 스냅샷이 60초 넘었거나 구독이 오류 상태면 조용히 자동 재구독(`stopAllListeners` → `startSync` → `bindWorkspaceListeners` + SW 갱신 확인)하고, `offline`/`online` 이벤트도 같은 흐름을 따릅니다. 한·태·영.
+
+검사: `_test/v50/test_v50.py` **83/83**(로컬 `?mock=1`) · v49 회귀 `_test/v50/test_v49_regression_v50.py` **116/116** · `tests/test_daily_sales.py` **180/180** · `tests/test_meta_new_device.py` **25/25** · 클라우드 `_test/v50/test_v50_cloud.py`(`shops/dream-test50` 두 폰) **34/34** · 라이브 `?v=50` 읽기 전용 __LIVE_README__. 자세한 내용은 `RELEASE_v50.md`.
+
 ## v49 — 🥕 당근 출고: 카드별 ✅ 출고완료 · 출고완료 목록 ↩️ 복구 · 상단 고정 검색 툴바
 
 지원님이 승인한 시안(`work/_karrot_ship_btn_preview`)대로 `🥕 당근 출고` 지시서 카드 하단에 가로 꽉 찬 초록 **`✅ 출고완료 · 매출에 저장`** 버튼을 넣었습니다. 누르면 그 자리에서 `ksSetStage(2)` + `ksHistAdd`(`shops/dream/ksales` 매출 이력 저장) + 기존 `K2.undo` 스택까지 남기고, 전환 바 아래 **`📋 출고 대기 (N건) | ✅ 출고완료 (M건)`** 2칸 필터의 출고완료 목록으로 넘어가 **초록 저장 토스트 · `● 방금 저장됨` 배지 · 저장 시각 · 상품·금액 · `↩️ 복구 · 출고 대기로 되돌리기`**(`ksHistRemove` + `ksSetStage(1)`)를 보여 줍니다. 당근셀러 보기 전용 카드에는 버튼이 없고, 기존 일괄 `✅ 출고완료 (N건)`·`오늘만 체크`·상단 `↩️ 복구` 흐름도 그대로 동작합니다.

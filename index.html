@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="49">
+<html lang="ko" data-app-version="50">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v50 (2026-12-20) — 서버 재연결 · 새로고침: 헤더 제목 옆 알약 [🔄 ● 실시간/끊김/연결 중…] + 끊김·연결 중일 때만 노란 배너
+     · 승인 시안 그대로 · 알약·배너 탭 = 로컬(dkpw_* · LS_UI · LS_SHARE_DRAFT · LS_DELETED · 사진 · 입력 중 칸) 유지,
+       dream-karrot-* 서비스워커 캐시만 삭제 + registration.update() → getDocsFromServer 로 items·share·meta·seller·ksales 직접 읽어 기존 병합 규칙으로 반영 → render()
+     · visibilitychange(visible) · pageshow 때 마지막 스냅샷 60초 초과 또는 구독 오류면 조용히 자동 재구독(stopAllListeners → startSync → bindWorkspaceListeners) + SW 갱신 확인
+     · 한·태·영 · 320px 알약 글자 숨김(🔄 ●) · 검증: _test/v50/test_v50.py (목 Firestore) · _test/v50_cloud (shops/dream-test50 두 폰) · live_v50_readonly.py
      v49 (2026-12-20) — 4번 탭 🥕 당근 출고: 지시서 카드 하단에 가로 꽉 찬 초록 ✅ 출고완료(매출에 저장) 버튼 (당근셀러 보기 전용 제외)
      · 누르면 ksSetStage(2) + ksHistAdd(shops/dream/ksales 매출 이력) + 기존 K2.undo 호환 → ✅ 출고완료 목록 · 저장 토스트 · 방금 저장됨 배지
      · 전환 바 아래 [📋 출고 대기 (N건) | ✅ 출고완료 (M건)] 2칸 필터 · 출고완료 카드의 ↩️ 복구(출고 대기로 되돌리기) = ksHistRemove + ksSetStage(1)
@@ -104,6 +109,41 @@
   }
   .brand h1 em{font-style:normal;color:var(--accent)}
   .brand p{margin:1px 0 0;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ── v50 — 서버 재연결 · 새로고침 알약(헤더 제목 옆) + 끊김 배너(헤더 안쪽 아래) — 승인 시안 _reconnect_btn_preview ── */
+  .brand-row{display:flex;align-items:center;gap:6px;min-width:0;}
+  .brand-row h1{min-width:0;flex:0 1 auto;}
+  .netpill{
+    flex:none;position:relative;display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 7px 0 5px;
+    border-radius:999px;border:1.5px solid var(--g-line);background:var(--g-tint);color:var(--g);
+    font-size:11px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .netpill::after{content:'';position:absolute;inset:-7px -2px;}   /* 탭 영역 확대(투명) */
+  .netpill:active{transform:translateY(1px);background:var(--green-soft);}
+  .netpill-ic{display:inline-block;font-size:11.5px;line-height:1;}
+  .netpill-dot{width:6px;height:6px;border-radius:50%;background:#16A34A;flex:0 0 auto;
+    box-shadow:0 0 0 2px rgba(22,163,74,.18);}
+  .netpill-tx{display:inline-block;line-height:1;padding-top:1px;}
+  .netpill[aria-busy="true"] .netpill-ic{animation:netspin .8s linear infinite;}
+  @keyframes netspin{to{transform:rotate(360deg);}}
+  body.net-off .netpill{background:var(--amber-soft);border-color:rgba(180,83,9,.6);color:var(--amber);}
+  body.net-off .netpill-dot{background:var(--amber);box-shadow:0 0 0 2px rgba(180,83,9,.2);}
+  body.net-busy .netpill{background:var(--amber-soft);border-color:rgba(180,83,9,.5);color:var(--amber);}
+  body.net-busy .netpill-dot{background:var(--amber);box-shadow:0 0 0 2px rgba(180,83,9,.2);}
+  /* 끊겼을 때만 보이는 노란 배너 — sticky 헤더 안쪽 아래에 꽉 차게 붙는다 */
+  .netbar{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:calc(100% + 24px);min-height:38px;margin:8px -12px -8px;padding:8px 10px;
+    background:linear-gradient(180deg,#FFF4D6,#FCE2A0);color:#6A4706;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25;text-align:center;
+  }
+  .netbar:active{background:#FADF9A;}
+  @media (max-width:359px){
+    .netpill{padding:0 5px 0 4px;font-size:10px;gap:2px;}
+    .netpill-tx{display:none;}
+    .brand-row{gap:5px;}
+    .netbar{font-size:12.5px;min-height:34px;padding:6px 6px;}
+  }
   .iconbtn{
     flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
     background:var(--card);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;
@@ -2967,7 +3007,15 @@
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <h1 id="brandTitle">🥕 당근 <em>상품관리</em></h1>
+      <div class="brand-row">
+        <h1 id="brandTitle">🥕 당근 <em>상품관리</em></h1>
+        <!-- v50 — 서버 재연결 · 새로고침 알약 (승인 시안 _reconnect_btn_preview): 누르면 로컬 사진·입력값은 두고 서버에서 다시 불러온다 -->
+        <button type="button" class="netpill" id="btnNet" aria-label="서버 재연결 · 새로고침" title="서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)">
+          <span class="netpill-ic" aria-hidden="true">🔄</span>
+          <span class="netpill-dot" aria-hidden="true"></span>
+          <span class="netpill-tx" id="netPillTx">실시간</span>
+        </button>
+      </div>
       <p id="brandSub">찍으면 1초 분할 · 번장은 같은 품번으로</p>
     </div>
     <div class="langbar" id="langBar" role="group" aria-label="Language">
@@ -2977,6 +3025,8 @@
     </div>
     <button type="button" class="iconbtn" id="btnMore" aria-label="더보기 · 설정">⋯</button>
   </div>
+  <!-- v50 — 끊김·연결 중일 때만 보이는 노란 배너 (눌러도 재연결) -->
+  <button type="button" class="netbar" id="netBar" hidden aria-live="polite"><span id="netBarTx">⚠️ 끊김 → 🔄 누르면 바로 복구</span></button>
 </header>
 
 <!-- ══════════════ v44 — 작업 공간 전환 바 (사장님) · 전용 배지 (셀러/직원) · 🔒 잠금 ══════════════ -->
@@ -5915,6 +5965,33 @@
     if (!DICT[lg]) DICT[lg] = {};
     Object.keys(DICT_V47[lg]).forEach(function (key) { DICT[lg][key] = DICT_V47[lg][key]; });
   });
+  /* v50 — 서버 재연결 · 새로고침 알약·끊김 배너 (한·태·영) — REV 구성 전에 합쳐 태국어↔영어 전환 때도 다시 번역되게 */
+  var DICT_V50 = {
+    th: {
+      '실시간': 'เรียลไทม์',
+      '끊김': 'ขาดการเชื่อมต่อ',
+      '연결 중…': 'กำลังเชื่อมต่อ…',
+      '⚠️ 끊김 → 🔄 누르면 바로 복구': '⚠️ ขาดการเชื่อมต่อ → กด 🔄 เพื่อเชื่อมต่อใหม่ทันที',
+      '🔄 서버에서 다시 불러오는 중…': '🔄 กำลังโหลดใหม่จากเซิร์ฟเวอร์…',
+      '서버 재연결 · 새로고침': 'เชื่อมต่อเซิร์ฟเวอร์ใหม่ · รีเฟรช',
+      '서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)': 'เชื่อมต่อเซิร์ฟเวอร์ใหม่ · รีเฟรช (รูปและค่าที่กรอกยังคงอยู่)',
+      '⚠️ 서버가 아직 바쁘거나 인터넷이 끊겼어요 · 잠시 뒤 다시 눌러 주세요': '⚠️ เซิร์ฟเวอร์ยังไม่ว่างหรืออินเทอร์เน็ตขาด · ลองกดใหม่อีกครั้งภายหลัง'
+    },
+    en: {
+      '실시간': 'Live',
+      '끊김': 'Offline',
+      '연결 중…': 'Connecting…',
+      '⚠️ 끊김 → 🔄 누르면 바로 복구': '⚠️ Offline → tap 🔄 to reconnect',
+      '🔄 서버에서 다시 불러오는 중…': '🔄 Reloading from server…',
+      '서버 재연결 · 새로고침': 'Reconnect · Refresh',
+      '서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)': 'Reconnect · Refresh (photos and inputs stay as they are)',
+      '⚠️ 서버가 아직 바쁘거나 인터넷이 끊겼어요 · 잠시 뒤 다시 눌러 주세요': '⚠️ Server is still busy or you are offline · try again in a moment'
+    }
+  };
+  Object.keys(DICT_V50).forEach(function (lg) {
+    if (!DICT[lg]) DICT[lg] = {};
+    Object.keys(DICT_V50[lg]).forEach(function (key) { DICT[lg][key] = DICT_V50[lg][key]; });
+  });
   var REV = { th: {}, en: {} };
   (function () {
     ['th', 'en'].forEach(function (lg) {
@@ -6290,6 +6367,7 @@
     if (el.textContent !== s) el.textContent = s;
     /* 기기·검사 도구가 언어와 상관없이 연결 상태를 볼 수 있게 (live · connecting · local · off) */
     try { document.documentElement.setAttribute('data-sync', sync.mode || 'off'); } catch (e) {}
+    try { netPaint(); } catch (e) {}     /* v50 — 헤더 알약·끊김 배너도 같은 상태를 따라간다 */
   }
 
   function ensureFirebase() {
@@ -6390,8 +6468,10 @@
       var remote = {};
       qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; remote[d.id] = o; });
       sync.lastAt = Date.now();
+      sync.err = '';
       applyRemoteItems(remote);
       paintSync();
+      netTouch();                     /* v50 — 스냅샷 도착 = 실시간 */
     }, function (e) {
       if (wsAt !== WS) return;
       sync.err = 'listen:' + String((e && e.message) || e);
@@ -6400,49 +6480,55 @@
     if (typeof un === 'function') SYNC_STOPS.push(un);
     var un2 = f.onSnapshot(f.doc(sync.db, 'shops', shopAt, 'meta', 'main'), function (snap) {
       if (wsAt !== WS) return;
-      sync.metaReady = true;
-      if (!snap.exists()) {
-        /* 공용 저장소에 meta 문서가 아직 없을 때만 이 폰의 값으로 만든다 */
-        sync.metaPending = false;
-        saveMetaRaw();
-        pushMeta();
-        return;
-      }
-      var m = snap.data() || {};
-      var rNo = String(m.nextNo || '');
-      var prevNo = meta.nextNo;
-      if (rNo) sync.remoteNextNo = rNo;
-      var changed = false;
-      if (rNo && rNo !== meta.nextNo) {
-        if (sync.metaDirty && !isLowerNextNo(meta.nextNo, rNo)) {
-          /* 이 폰에서 방금 올린 번호가 원격보다 우선 — 아래에서 다시 올려 맞춘다 */
-          sync.metaPending = true;
-        } else {
-          meta.nextNo = rNo;
-          sync.metaDirty = false;
-          changed = true;
-        }
-      } else if (rNo && rNo === meta.nextNo) {
-        sync.metaDirty = false;
-      }
-      if (typeof m.note === 'string' && m.note !== meta.note && m.uid !== sync.uid) { meta.note = m.note; changed = true; }
-      if (!isSeller() && m.lastCollect && m.lastCollect !== meta.lastCollect) { meta.lastCollect = m.lastCollect; changed = true; }
-      if (changed) {
-        if (isSeller()) ensureSellerNo(true);
-        syncNextNoInput(prevNo);
-        saveMetaRaw();
-        try { paintHeadNo(); renderPfxChips(); } catch (e) {}
-      }
-      if (isSeller() && sync.remoteNextNo && meta.nextNo !== sync.remoteNextNo && sameNoPrefix(meta.nextNo, sync.remoteNextNo) && !isLowerNextNo(meta.nextNo, sync.remoteNextNo)) {
-        sync.metaDirty = true;      /* 같은 접두사에서 셀러 최대 번호+1 로 보정한 값은 다시 올려 맞춘다 */
-        sync.metaPending = true;
-      }
-      if (sync.metaPending) {
-        sync.metaPending = false;
-        if (sync.metaDirty) pushMeta();
-      }
+      applyMetaSnap(snap);
     }, function () {});
     if (typeof un2 === 'function') SYNC_STOPS.push(un2);
+  }
+
+  /* v50 — meta 스냅샷 병합을 분리 (실시간 듣기 · getDocsFromServer 새로고침 둘 다 같은 규칙) */
+  function applyMetaSnap(snap) {
+    sync.metaReady = true;
+    if (!snap.exists()) {
+      /* 공용 저장소에 meta 문서가 아직 없을 때만 이 폰의 값으로 만든다 */
+      sync.metaPending = false;
+      saveMetaRaw();
+      pushMeta();
+      return;
+    }
+    var m = snap.data() || {};
+    var rNo = String(m.nextNo || '');
+    var prevNo = meta.nextNo;
+    if (rNo) sync.remoteNextNo = rNo;
+    var changed = false;
+    if (rNo && rNo !== meta.nextNo) {
+      if (sync.metaDirty && !isLowerNextNo(meta.nextNo, rNo)) {
+        /* 이 폰에서 방금 올린 번호가 원격보다 우선 — 아래에서 다시 올려 맞춘다 */
+        sync.metaPending = true;
+      } else {
+        meta.nextNo = rNo;
+        sync.metaDirty = false;
+        changed = true;
+      }
+    } else if (rNo && rNo === meta.nextNo) {
+      sync.metaDirty = false;
+    }
+    if (typeof m.note === 'string' && m.note !== meta.note && m.uid !== sync.uid) { meta.note = m.note; changed = true; }
+    if (!isSeller() && m.lastCollect && m.lastCollect !== meta.lastCollect) { meta.lastCollect = m.lastCollect; changed = true; }
+    if (changed) {
+      if (isSeller()) ensureSellerNo(true);
+      syncNextNoInput(prevNo);
+      saveMetaRaw();
+      try { paintHeadNo(); renderPfxChips(); } catch (e) {}
+    }
+    if (isSeller() && sync.remoteNextNo && meta.nextNo !== sync.remoteNextNo && sameNoPrefix(meta.nextNo, sync.remoteNextNo) && !isLowerNextNo(meta.nextNo, sync.remoteNextNo)) {
+      sync.metaDirty = true;      /* 같은 접두사에서 셀러 최대 번호+1 로 보정한 값은 다시 올려 맞춘다 */
+      sync.metaPending = true;
+    }
+    if (sync.metaPending) {
+      sync.metaPending = false;
+      if (sync.metaDirty) pushMeta();
+    }
+    netTouch();                   /* v50 — meta 스냅샷 도착 = 실시간 */
   }
 
   function applyRemoteItems(remote) {
@@ -6479,8 +6565,8 @@
     items = next;
     saveItemsRaw();
     render();
-    if (added.length) toast('새 상품이 올라왔어요 · {no}', { no: noLabel(added[0].no) || '' });
-    else if (gone) toast('다른 폰에서 지운 상품을 정리했어요');
+    if (added.length) { if (!net.quiet) toast('새 상품이 올라왔어요 · {no}', { no: noLabel(added[0].no) || '' }); }
+    else if (gone) { if (!net.quiet) toast('다른 폰에서 지운 상품을 정리했어요'); }
     schedulePush();
   }
 
@@ -6893,6 +6979,7 @@
     sharePre = { q: [], busy: false, timer: null, bad: {} };
     blockPaint = {}; descOpen = {}; aiPick = {}; aiGen = {};
     sync.sig = {}; sync.pushed = {}; sync.deleting = {}; sync.backfill = false; sync.err = '';
+    try { net.forceOff = false; } catch (e) {}   /* v50 — 작업 공간을 바꾸면 끊김 표시도 새로 시작 */
     sync.metaReady = false; sync.metaPending = false; sync.metaDirty = false; sync.remoteNextNo = '';
     KS_S = { dispatches: [], done: [], trash: [], mode: 'off', err: '', stop: [] };
     KS_H = { dream: [], local: [], mode: 'off', stop: null };
@@ -7065,6 +7152,7 @@
     if (y0 > 8) uiStartRestore(tab, y0);
     else { try { window.scrollTo(0, 0); } catch (e) {} }
     if (sync.mode === 'live') bindWorkspaceListeners();
+    try { netPaint(); } catch (e) {}
   }
   function switchWorkspace(ws) {
     if (AUTH !== 'owner') return;
@@ -11471,58 +11559,66 @@
     try {
       var shStop = sync.fs.onSnapshot(shareColRef(), function (qs) {
         if (wsAt !== WS) return;
-        var arr = [], seen = {}, had = {}, prev = {};
-        share.items.forEach(function (x) { had[x.id] = 1; prev[x.id] = x; });
-        qs.forEach(function (d) {
-          var o = d.data() || {};
-          seen[d.id] = 1;
-          /* v24 — 같은 상품은 같은 객체를 다시 쓴다(입력칸이 잡고 있는 객체와 화면이 어긌날지 않게) */
-          var x = prev[d.id] || {};
-          x.id = d.id; x.no = o.no || ''; x.price = +o.price || 0; x.note = o.note || '';
-          x.name = o.name || ''; x.chest = o.chest || ''; x.len = o.len || ''; x.size = o.size || ''; x.desc = o.desc || '';
-          x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0; x.photoRev = o.photoRev || '';
-          x.done = !!o.done; x.doneAt = +o.doneAt || 0; x.aiAt = +o.aiAt || 0; x.aiSex = o.aiSex || '';
-          x.tags = Array.isArray(o.tags) ? o.tags.filter(Boolean) : [];
-          x.cat = o.cat || '';
-          x.bjq = +o.bjq || 0;
-          x.kno = o.kno || '';
-          x.kdt = o.kdt || '';
-          x.ths = Array.isArray(o.ths) ? o.ths.filter(Boolean) : [];
-          arr.push(x);
-        });
-        arr.sort(function (a, b) {
-          var d = (b.ts || b.at) - (a.ts || a.at);
-          if (d) return d;
-          return String(b.no || '').localeCompare(String(a.no || ''), 'ko', { numeric: true });
-        });
-        var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
-        share.items = arr;
-        Object.keys(share.rows).concat(Object.keys(share.photoStops)).forEach(function (id) {
-          if (seen[id]) return;
-          if (share.photoStops[id]) share.photoStops[id]();
-          delete share.photoStops[id]; delete share.rows[id]; delete share.photos[id]; delete share.photoSigs[id];
-        });
-        /* 사라진 상품은 체크에서도 뺀다 */
-        Object.keys(sharePick).forEach(function (id) { if (!seen[id]) delete sharePick[id]; });
-        arr.forEach(shareDraftApply);      /* v24 — 아직 못 보낸 입력이 있으면 그 값을 우선 보여 준다 */
-        renderShare();                     /* v24 — 같은 내용이면 다시 그리지 않는다(입력 중 화면 유지) */
-        paintShareBadge();
-        shareDraftFlushAll();              /* v24 — 못 보낸 입력(새로고침 전 등)이 있으면 지금 보낸다 */
-        if (!share.first && fresh.length && state.tab !== 'share') {
-          if (isSeller()) { try { ensureSellerNo(true); } catch (e) {} }
-          toast(isSeller() ? '새 사진이 올라왔어요 · {no}' : '직원이 사진을 올렸어요 · {no}', { no: noLabel(fresh[0].no) || '' });
-        }
-        share.first = false;
+        share.err = '';
+        applyShareQuery(qs);
+        netTouch();                       /* v50 — 공유함 스냅샷 도착 = 실시간 */
       }, function (e) {
         if (wsAt !== WS) return;
         share.err = 'share:' + String((e && e.message) || e);
         share.mode = 'off';
         renderShare(true);
+        try { netPaint(); } catch (e0) {}
       });
       if (typeof shStop === 'function') SYNC_STOPS.push(shStop);
     } catch (e) {
       share.mode = 'off';
     }
+  }
+
+  /* v50 — 공유함 스냅샷 병합 (실시간 듣기 · getDocsFromServer 새로고침 둘 다 같은 규칙) */
+  function applyShareQuery(qs) {
+    var arr = [], seen = {}, had = {}, prev = {};
+    share.items.forEach(function (x) { had[x.id] = 1; prev[x.id] = x; });
+    qs.forEach(function (d) {
+      var o = d.data() || {};
+      seen[d.id] = 1;
+      /* v24 — 같은 상품은 같은 객체를 다시 쓴다(입력칸이 잡고 있는 객체와 화면이 어긋나지 않게) */
+      var x = prev[d.id] || {};
+      x.id = d.id; x.no = o.no || ''; x.price = +o.price || 0; x.note = o.note || '';
+      x.name = o.name || ''; x.chest = o.chest || ''; x.len = o.len || ''; x.size = o.size || ''; x.desc = o.desc || '';
+      x.ts = +o.ts || 0; x.at = +o.at || 0; x.uid = o.uid || ''; x.n = +o.n || 0; x.photoRev = o.photoRev || '';
+      x.done = !!o.done; x.doneAt = +o.doneAt || 0; x.aiAt = +o.aiAt || 0; x.aiSex = o.aiSex || '';
+      x.tags = Array.isArray(o.tags) ? o.tags.filter(Boolean) : [];
+      x.cat = o.cat || '';
+      x.bjq = +o.bjq || 0;
+      x.kno = o.kno || '';
+      x.kdt = o.kdt || '';
+      x.ths = Array.isArray(o.ths) ? o.ths.filter(Boolean) : [];
+      arr.push(x);
+    });
+    arr.sort(function (a, b) {
+      var d = (b.ts || b.at) - (a.ts || a.at);
+      if (d) return d;
+      return String(b.no || '').localeCompare(String(a.no || ''), 'ko', { numeric: true });
+    });
+    var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
+    share.items = arr;
+    Object.keys(share.rows).concat(Object.keys(share.photoStops)).forEach(function (id) {
+      if (seen[id]) return;
+      if (share.photoStops[id]) share.photoStops[id]();
+      delete share.photoStops[id]; delete share.rows[id]; delete share.photos[id]; delete share.photoSigs[id];
+    });
+    /* 사라진 상품은 체크에서도 뺀다 */
+    Object.keys(sharePick).forEach(function (id) { if (!seen[id]) delete sharePick[id]; });
+    arr.forEach(shareDraftApply);      /* v24 — 아직 못 보낸 입력이 있으면 그 값을 우선 보여 준다 */
+    renderShare();                     /* v24 — 같은 내용이면 다시 그리지 않는다(입력 중 화면 유지) */
+    paintShareBadge();
+    shareDraftFlushAll();              /* v24 — 못 보낸 입력(새로고침 전 등)이 있으면 지금 보낸다 */
+    if (!share.first && fresh.length && state.tab !== 'share') {
+      if (isSeller()) { try { ensureSellerNo(true); } catch (e) {} }
+      if (!net.quiet) toast(isSeller() ? '새 사진이 올라왔어요 · {no}' : '직원이 사진을 올렸어요 · {no}', { no: noLabel(fresh[0].no) || '' });
+    }
+    share.first = false;
   }
 
   function paintShareBadge() {
@@ -14639,7 +14735,8 @@
         KS_H.mode = 'live';
         if (state.tab === 'kship') renderKs(true);
         else ksRevRefreshIfOpen();
-      }, function () { if (active && wsAt === WS) KS_H.mode = 'err'; });
+        try { netTouch(); } catch (e0) {}
+      }, function () { if (active && wsAt === WS) { KS_H.mode = 'err'; try { netPaint(); } catch (e0) {} } });
       KS_H.stop = function () { active = false; if (typeof unsubscribe === 'function') unsubscribe(); };
     } catch (e) { KS_H.mode = 'err'; }
   }
@@ -14658,13 +14755,16 @@
           qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
           KS_S[pair[1]] = out;
           KS_S.mode = 'live';
+          KS_S.err = '';
           if (state.tab === 'kship') renderKs(true);
           else ksRevRefreshIfOpen();
+          try { netTouch(); } catch (e0) {}
         }, function (e) {
           if (!active || wsAt !== WS) return;
           KS_S.err = String((e && e.message) || e);
           KS_S.mode = 'err';
           if (state.tab === 'kship') renderKs(true);
+          try { netPaint(); } catch (e0) {}
         });
         if (typeof un === 'function') KS_S.stop.push(function () { active = false; un(); });
       } catch (e) { KS_S.err = String(e); KS_S.mode = 'err'; }
@@ -14675,6 +14775,7 @@
         var out = [];
         qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
         KS_S.trash = out;
+        try { netTouch(); } catch (e0) {}
       }, function () {});
       if (typeof un2 === 'function') KS_S.stop.push(function () { active = false; un2(); });
     } catch (e) {}
@@ -16139,31 +16240,36 @@
     var wsAt = WS;
     ['dispatches', 'done'].forEach(function (col) {
       try {
-        var un = sync.fs.onSnapshot(sksColRef(col), function (qs) { if (wsAt !== WS) return; sksApply(col, qs); }, function () {});
+        var un = sync.fs.onSnapshot(sksColRef(col), function (qs) { if (wsAt !== WS) return; sksApply(col, qs); try { netTouch(); } catch (e0) {} }, function () { try { netPaint(); } catch (e0) {} });
         if (typeof un === 'function') SKS_STOPS.push(un);
       } catch (e) {}
     });
     try {
       var unS = sync.fs.onSnapshot(sksSalesRef(), function (snap) {
         if (wsAt !== WS) return;
-        if (!snap || !snap.exists || !snap.exists()) return;
-        var rm = snap.data() || {};
-        var lc = sks.sales || sksDefaultSales();
-        if (lc._pending || (Number(lc.updatedAt) || 0) > (Number(rm.updatedAt) || 0)) return;
-        var next = {
-          month: rm.month || sksYmNow(), monthTotal: Number(rm.monthTotal) || 0,
-          total: Number(rm.total) || 0, count: Number(rm.count) || 0, updatedAt: Number(rm.updatedAt) || 0
-        };
-        if (JSON.stringify(next) !== JSON.stringify({ month: lc.month, monthTotal: lc.monthTotal, total: lc.total, count: lc.count, updatedAt: lc.updatedAt })) {
-          sks.sales = next; sksSave(); if (state.tab === 'kship') sksRender(true);
-        }
-      }, function () {});
+        sksApplySalesSnap(snap);
+        try { netTouch(); } catch (e0) {}
+      }, function () { try { netPaint(); } catch (e0) {} });
       if (typeof unS === 'function') SKS_STOPS.push(unS);
     } catch (e) {}
     /* 연결 전에 이 폰에만 있던 기록 올리기 */
     sks.dispatches.forEach(function (r) { if (r._pending) sksPushDoc('dispatches', r); });
     sks.done.forEach(function (r) { if (r._pending) sksPushDoc('done', r); });
     if (sks.sales && sks.sales._pending) sksPushSales();
+  }
+  /* v50 — 셀러 매출(sales/main) 스냅샷 병합을 분리 (실시간 듣기 · getDocsFromServer 새로고침 둘 다 같은 규칙) */
+  function sksApplySalesSnap(snap) {
+    if (!snap || !snap.exists || !snap.exists()) return;
+    var rm = snap.data() || {};
+    var lc = sks.sales || sksDefaultSales();
+    if (lc._pending || (Number(lc.updatedAt) || 0) > (Number(rm.updatedAt) || 0)) return;
+    var next = {
+      month: rm.month || sksYmNow(), monthTotal: Number(rm.monthTotal) || 0,
+      total: Number(rm.total) || 0, count: Number(rm.count) || 0, updatedAt: Number(rm.updatedAt) || 0
+    };
+    if (JSON.stringify(next) !== JSON.stringify({ month: lc.month, monthTotal: lc.monthTotal, total: lc.total, count: lc.count, updatedAt: lc.updatedAt })) {
+      sks.sales = next; sksSave(); if (state.tab === 'kship') sksRender(true);
+    }
   }
 
   /* ── 체크(선택) ── */
@@ -17593,6 +17699,313 @@
     } catch (e) {}
   })();
 
+  /* ══════════════════ v50 — 서버 재연결 · 새로고침 (🔄 알약 · 끊김 배너) ══════════════════
+     승인 시안 work/_reconnect_btn_preview 그대로 —
+       · 헤더 제목 옆 알약 [🔄 ● 실시간] / [🔄 ● 끊김] / [🔄 ● 연결 중…] (320px 좁은 폰은 🔄 ● 만)
+       · 끊김·연결 중일 때만 sticky 헤더 아래 노란 배너 ⚠️ 끊김 → 🔄 누르면 바로 복구 / 🔄 서버에서 다시 불러오는 중…
+     · 알약·배너를 누르면 netRefresh():
+         로컬(dkpw_* · LS_UI · LS_SHARE_DRAFT · LS_DELETED · IndexedDB 사진 · 입력 중 칸)은 건드리지 않고
+         caches.keys() 에서 dream-karrot-* 캐시만 삭제 + registration.update()
+         → getDocsFromServer 로 items · share · meta · seller(dispatches/done) · ksales 를 직접 읽어
+           기존 병합 규칙(applyRemoteItems · applyShareQuery · applyMetaSnap · KS_S · KS_H · sksApply)으로 반영 → render()
+         실패(아직 429·오프라인)면 끊김 유지 + 토스트, 성공하면 실시간 복귀 (입력 중인 칸·스크롤·사진 유지)
+     · visibilitychange(visible) · pageshow 때 마지막 스냅샷 60초 초과 또는 구독 오류면 조용히 자동 재구독
+       (stopAllListeners() → startSync() → bindWorkspaceListeners()) + serviceWorker registration.update()
+       화면·스크롤·입력값은 유지, 토스트 없음
+     · 끊김 판정: navigator.onLine===false · 구독 오류(sync.err · share.err · KS_S/KS_H err) · 재연결 실패 · sync 실패
+       실시간 복귀: online · 다음 스냅샷 도착 · 재연결 성공 */
+  var net = { busy: false, forceOff: false, lastAt: 0, quiet: false, quietTimer: null, autoBusy: false };
+  var NET_STALE_MS = 60000;
+  var NET_FETCH_TIMEOUT_MS = 12000;
+
+  function netErr() {
+    if (sync.err) return true;
+    if (typeof share !== 'undefined' && share && share.err) return true;
+    if (typeof KS_S !== 'undefined' && KS_S && KS_S.mode === 'err') return true;
+    if (typeof KS_H !== 'undefined' && KS_H && KS_H.mode === 'err') return true;
+    return false;
+  }
+  function netState() {
+    if (!AUTH) return 'live';                 /* 잠금·입장 전 — 게이트가 헤더를 덮고 있어 알약을 띄울 필요 없음 */
+    if (net.busy) return 'busy';
+    if (navigator.onLine === false) return 'off';
+    if (net.forceOff || netErr() || sync.mode === 'local') return 'off';
+    if (sync.mode === 'connecting') return 'busy';
+    if (sync.mode === 'live' && sync.fs) return 'live';
+    return 'off';
+  }
+  function netPaint() {
+    var st = netState();
+    try {
+      document.body.classList.toggle('net-off', st === 'off');
+      document.body.classList.toggle('net-busy', st === 'busy');
+      document.documentElement.setAttribute('data-net', st);
+    } catch (e) {}
+    var pill = $('btnNet'), tx = $('netPillTx'), bar = $('netBar'), btx = $('netBarTx');
+    if (pill) {
+      if (st === 'busy') pill.setAttribute('aria-busy', 'true'); else pill.removeAttribute('aria-busy');
+      var lb = st === 'busy' ? T('연결 중…') : (st === 'off' ? T('끊김') : T('실시간'));
+      if (tx && tx.textContent !== lb) tx.textContent = lb;
+      var al = T('서버 재연결 · 새로고침'), tt = T('서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)');
+      if (pill.getAttribute('aria-label') !== al) pill.setAttribute('aria-label', al);
+      if (pill.getAttribute('title') !== tt) pill.setAttribute('title', tt);
+    }
+    if (bar) {
+      var show = st !== 'live';
+      if (bar.hidden !== !show) bar.hidden = !show;
+      var bl = st === 'busy' ? T('🔄 서버에서 다시 불러오는 중…') : T('⚠️ 끊김 → 🔄 누르면 바로 복구');
+      if (btx) { if (btx.textContent !== bl) btx.textContent = bl; }
+      else if (bar.textContent !== bl) bar.textContent = bl;
+    }
+    try { paintTopH(); } catch (e) {}
+  }
+  /* 스냅샷 도착 = 실시간 (끊김이었다면 여기서 풀린다) */
+  function netTouch() {
+    net.lastAt = Date.now();
+    net.forceOff = false;
+    netPaint();
+  }
+  /* 자동 재연결 동안은 새 상품·사진 도착 토스트를 잠시 끈다 (조용히) */
+  function netQuiet(ms) {
+    net.quiet = true;
+    try { if (net.quietTimer) { clearTimeout(net.quietTimer); net.quietTimer = null; } } catch (e) {}
+    net.quietTimer = setTimeout(function () { net.quiet = false; net.quietTimer = null; }, ms || 2600);
+  }
+  /* 지금 작업 공간의 실시간 듣기를 모두 끊고 다시 붙인다 — stopAllListeners() → startSync() → bindWorkspaceListeners()
+     (startSync() 는 이미 live 면 바로 'live' 를 돌려주므로 그때는 bindWorkspaceListeners() 를 직접 부른다) */
+  function netRebind() {
+    stopAllListeners();
+    sync.err = '';
+    try { share.err = ''; share.mode = 'off'; } catch (e) {}
+    try { share.photoStops = {}; share.photoLoads = {}; } catch (e) {}   /* 사진 구독도 다시 붙게 (보이는 사진 rows·photos 는 유지) */
+    try { KS_S.err = ''; KS_S.mode = 'wait'; } catch (e) {}
+    try { KS_H.mode = 'wait'; } catch (e) {}
+    if (sync.mode === 'live' && sync.fs) {
+      bindWorkspaceListeners();
+      return Promise.resolve('live');
+    }
+    return startSync();
+  }
+  function netTimeout(p, ms) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var tm = setTimeout(function () { if (done) return; done = true; rej(new Error('net-timeout')); }, ms);
+      p.then(function (v) { if (done) return; done = true; clearTimeout(tm); res(v); },
+             function (e) { if (done) return; done = true; clearTimeout(tm); rej(e); });
+    });
+  }
+  /* 서버에서 직접 최신 데이터 읽기 — 구독(onSnapshot)은 캐시된 스냅샷을 먼저 줄 수 있어서 getDocsFromServer 로 읽는다.
+     items · meta · share · seller(dispatches/done/k2trash) · ksales — 작업 공간(매장 A / 당근셀러 B)에 맞게. */
+  function netPullFromServer() {
+    var f = sync.fs;
+    if (!f || !sync.db) return Promise.resolve(false);
+    var GD = f.getDocsFromServer || f.getDocs;
+    var GDOC = f.getDocFromServer || f.getDoc;
+    if (typeof GD !== 'function' || typeof GDOC !== 'function') return Promise.resolve(false);
+    var wsAt = WS;
+    var jobs = [];
+    jobs.push(GD.call(f, itemsCol()).then(function (qs) {
+      if (wsAt !== WS) return;
+      var remote = {};
+      qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; remote[d.id] = o; });
+      sync.lastAt = Date.now();
+      applyRemoteItems(remote);
+    }));
+    jobs.push(GDOC.call(f, metaDoc()).then(function (snap) {
+      if (wsAt !== WS) return;
+      applyMetaSnap(snap);
+    }));
+    jobs.push(GD.call(f, shareColRef()).then(function (qs) {
+      if (wsAt !== WS) return;
+      applyShareQuery(qs);
+    }));
+    if (isSeller()) {
+      /* 당근셀러 작업 공간 — 셀러 출고지시서(dispatches · done) · 매출(sales/main) */
+      ['dispatches', 'done'].forEach(function (col) {
+        jobs.push(GD.call(f, sksColRef(col)).then(function (qs) {
+          if (wsAt !== WS) return;
+          try { sksApply(col, qs); } catch (e) {}
+        }));
+      });
+      jobs.push(GDOC.call(f, sksSalesRef()).then(function (snap) {
+        if (wsAt !== WS) return;
+        try { sksApplySalesSnap(snap); } catch (e) {}
+      }));
+    } else {
+      /* 당근셀러(읽기 전용) — dispatches · done · k2trash */
+      ['dispatches', 'done'].forEach(function (col) {
+        jobs.push(GD.call(f, sellerCol(col)).then(function (qs) {
+          if (wsAt !== WS) return;
+          var out = []; qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
+          KS_S[col] = out; KS_S.mode = 'live'; KS_S.err = '';
+        }));
+      });
+      jobs.push(GD.call(f, k2TrashCol()).then(function (qs) {
+        if (wsAt !== WS) return;
+        var out = []; qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
+        KS_S.trash = out;
+      }));
+      /* 출고완료 매출 이력 (ksales) */
+      jobs.push(GD.call(f, ksalesCol()).then(function (qs) {
+        if (wsAt !== WS) return;
+        var out = []; qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
+        KS_H.dream = out; KS_H.mode = 'live';
+      }));
+    }
+    return Promise.all(jobs).then(function () {
+      if (wsAt !== WS) return false;
+      try { render(); } catch (e) {}
+      try { if (isSeller()) { if (state.tab === 'kship') sksRender(true); } else renderKs(true); } catch (e) {}   /* 합계·목록은 render() 서명에 없으니 직접 칠한다 */
+      try { renderShare(); } catch (e) {}
+      try { paintShareBadge(); } catch (e) {}
+      try { ksRevRefreshIfOpen(); } catch (e) {}
+      return true;
+    });
+  }
+  /* 🔄 알약 · 노란 배너 탭 — 서버 재연결 · 새로고침 */
+  function netRefresh() {
+    if (net.busy) return Promise.resolve(false);
+    if (!AUTH) return Promise.resolve(false);
+    net.busy = true;
+    net.quiet = false;
+    try { if (net.quietTimer) { clearTimeout(net.quietTimer); net.quietTimer = null; } } catch (e) {}
+    netPaint();
+
+    /* ① dream-karrot-* 서비스워커 캐시만 삭제 + 새 sw.js 확인 — 로컬 상품·화면·입력값·사진은 그대로 */
+    var swJob = Promise.resolve();
+    try {
+      if (window.caches && typeof caches.keys === 'function') {
+        swJob = caches.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (k) { return String(k).indexOf('dream-karrot-') === 0; })
+            .map(function (k) { return caches.delete(k); }));
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        swJob = swJob.then(function () {
+          try {
+            navigator.serviceWorker.getRegistration().then(function (r) { if (r) { try { r.update(); } catch (e) {} } }, function () {});
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
+
+    var fail = function () {
+      net.busy = false;
+      net.forceOff = true;
+      netPaint();
+      try { toast('⚠️ 서버가 아직 바쁘거나 인터넷이 끊겼어요 · 잠시 뒤 다시 눌러 주세요'); } catch (e) {}
+      return false;
+    };
+    if (navigator.onLine === false) {
+      /* 인터넷이 아예 없으면 서버에 물어보지 않고 바로 끊김 유지 + 토스트 */
+      return swJob.then(fail);
+    }
+
+    /* ② 서버에서 직접 최신 데이터 (getDocsFromServer) — 캐시가 아니라 서버가 답해야 성공 */
+    var prep = (sync.mode === 'live' && sync.fs) ? Promise.resolve('live') : startSync();
+    return prep.then(function (st) {
+      if (st !== 'live' || !sync.fs) return false;
+      return swJob.then(function () { return netTimeout(netPullFromServer(), NET_FETCH_TIMEOUT_MS); });
+    }).then(function (ok) {
+      if (!ok) return fail();
+      /* ③ 성공 — 구독을 다시 붙이고 실시간 복귀 (화면·스크롤·입력값 유지) */
+      net.forceOff = false;
+      net.lastAt = Date.now();
+      sync.err = '';
+      try { return netRebind().then(function () { return true; }, function () { return true; }); } catch (e) { return true; }
+    }).then(function (ok2) {
+      if (ok2 === false) return false;
+      net.busy = false;
+      try { netRestoreInput(); } catch (e) {}   /* 입력 중이던 칸의 포커스·커서 위치 그대로 */
+      netPaint();
+      return true;
+    }).catch(function () { return fail(); });
+  }
+  /* 조용한 자동 재구독 — visibilitychange(visible) · pageshow · online */
+  function netAutoReconnect(why) {
+    if (!AUTH || net.busy || net.autoBusy) return Promise.resolve(false);
+    if (navigator.onLine === false) { netPaint(); return Promise.resolve(false); }
+    net.autoBusy = true;
+    netQuiet(3200);
+    var p;
+    try { p = netRebind(); } catch (e) { p = Promise.resolve('offline'); }
+    return Promise.resolve(p).then(function (st) {
+      net.autoBusy = false;
+      if (st === 'live') net.forceOff = false;
+      netPaint();
+      return st === 'live';
+    }, function () { net.autoBusy = false; netPaint(); return false; });
+  }
+  function netResume() {
+    if (!AUTH || document.visibilityState === 'hidden') return;
+    var stale = !net.lastAt || (Date.now() - net.lastAt > NET_STALE_MS);
+    if (!(stale || netErr() || net.forceOff)) return;
+    /* 서비스 워커 갱신 확인 */
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (r) { if (r) { try { r.update(); } catch (e) {} } }, function () {});
+      }
+    } catch (e) {}
+    if (navigator.onLine === false) { netPaint(); return; }
+    netAutoReconnect('resume');
+  }
+  function netOnline() {
+    if (!AUTH) return;
+    var st = netState();
+    if (st === 'off' || st === 'busy' || netErr() || net.forceOff || sync.mode !== 'live') {
+      netAutoReconnect('online').then(function () { try { schedulePush(); } catch (e) {} });
+    } else {
+      netPaint();
+      try { schedulePush(); } catch (e) {}
+    }
+  }
+  (function netBind() {
+    var pill = $('btnNet'), bar = $('netBar');
+    if (pill) pill.addEventListener('click', function () { netRefresh(); });
+    if (bar) bar.addEventListener('click', function () { netRefresh(); });
+    window.addEventListener('offline', function () { try { netPaint(); } catch (e) {} });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') { try { netResume(); } catch (e) {} }
+    });
+    window.addEventListener('pageshow', function () { try { netResume(); } catch (e) {} });
+    /* 입력 중이던 칸(포커스·커서 위치)을 기억한다 — 새로고침이 끝나도 그대로 둔다 */
+    document.addEventListener('focusin', function (e) {
+      var el = e.target;
+      if (!el || !el.tagName || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+      if (!el.id || (el.closest && el.closest('.gate, #netBar, #btnNet'))) return;
+      netLastInput = { id: el.id, v: String(el.value || '').slice(0, 300), s: null, e: null };
+      try { netLastInput.s = el.selectionStart; netLastInput.e = el.selectionEnd; } catch (err) {}
+    });
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el || !el.id || !netLastInput || netLastInput.id !== el.id) return;
+      netLastInput.v = String(el.value || '').slice(0, 300);
+      try { netLastInput.s = el.selectionStart; netLastInput.e = el.selectionEnd; } catch (err) {}
+    });
+    document.addEventListener('focusout', function (e) {
+      var el = e.target;
+      if (!el || !el.id || !netLastInput || netLastInput.id !== el.id) return;
+      try { netLastInput.s = el.selectionStart; netLastInput.e = el.selectionEnd; } catch (err) {}
+    });
+    netPaint();
+  })();
+  var netLastInput = null;
+  function netRestoreInput() {
+    var li = netLastInput;
+    if (!li || !li.id) return;
+    var el = $(li.id);
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+    if (el.closest && el.closest('[hidden]')) return;
+    if (String(el.value || '').slice(0, 300) !== li.v) return;   /* 값이 바뀌었으면 건드리지 않는다 */
+    try {
+      el.focus();
+      if (li.s !== null && li.e !== null && el.setSelectionRange) el.setSelectionRange(li.s, li.e);
+    } catch (e) {}
+    netLastInput = null;
+  }
+
   /* ══════════════════ 시작 ══════════════════ */
   initI18nHtml();
   loadData();
@@ -17624,7 +18037,12 @@
     try { new ResizeObserver(paintTopH).observe(document.querySelector('header.top')); } catch (e) {}
   }
   bootSync();
-  window.addEventListener('online', function () { if (readPin()) startSync().then(function () { schedulePush(); }); });
+  window.addEventListener('online', function () {
+    if (!readPin()) return;
+    /* v50 — 인터넷이 돌아오면 조용히 재구독(startSync → bindWorkspaceListeners) + 밀린 저장 전송 */
+    if (typeof netOnline === 'function') netOnline();
+    else startSync().then(function () { schedulePush(); });
+  });
   restoreCaptureMediaDraft();     /* v24 — 1번 탭 사진·분할컷 초안 복원 (IndexedDB) */
   if (window.MutationObserver) {
     new MutationObserver(function () { scheduleApply(); })
