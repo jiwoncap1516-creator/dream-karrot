@@ -131,7 +131,7 @@
     {
       "name": "S2b 당근셀러 화면은 B 품번으로 동작",
       "passed": true,
-      "extra": "B008"
+      "extra": "B001"
     },
     {
       "name": "S3 스냅샷 전에는 metaReady=false 이고 pushMeta 쓰기 없음",
@@ -167,8 +167,8 @@
         "note": "빈티지 특성상 미세 사용감 있을 수 있습니다",
         "lastCollect": "",
         "recentCollects": [],
-        "updatedAt": 1797725148963,
-        "uid": "uipr9n3"
+        "updatedAt": 1797745461405,
+        "uid": "ubxu2i6"
       }
     },
     {

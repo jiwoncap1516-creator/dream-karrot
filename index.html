@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="48">
+<html lang="ko" data-app-version="49">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v49 (2026-12-20) — 4번 탭 🥕 당근 출고: 지시서 카드 하단에 가로 꽉 찬 초록 ✅ 출고완료(매출에 저장) 버튼 (당근셀러 보기 전용 제외)
+     · 누르면 ksSetStage(2) + ksHistAdd(shops/dream/ksales 매출 이력) + 기존 K2.undo 호환 → ✅ 출고완료 목록 · 저장 토스트 · 방금 저장됨 배지
+     · 전환 바 아래 [📋 출고 대기 (N건) | ✅ 출고완료 (M건)] 2칸 필터 · 출고완료 카드의 ↩️ 복구(출고 대기로 되돌리기) = ksHistRemove + ksSetStage(1)
+     · 한·태·영 · 320/390 넘침·잘림 0 · 검증: _test/v49/test_v49.py (목 Firestore) · test_v49_cloud.py (shops/dream-test49 두 폰) · live_v49_readonly.py
      v34 (2026-12-18) — 4번 탭 🥕 당근 출고: 맨 위 **오늘 출고·매출 카드**(당근·번장 / 당근셀러 / 전체 합계 · KST 오늘)
      · 서브탭 [🥕 당근·번장 | 🛍️ 당근셀러] — 당근셀러는 같은 Firebase 의 shops/dream-karrot-only/{dispatches,done} 실시간
      · 출고지시서를 날짜(MM/DD)별로 묶어 머리에 건수·소계 (12/18 · 12-18 · 12월 18일 · 2026-12-18 모두 같은 날 — 중복 0)
@@ -2819,6 +2823,142 @@
     .v37-qj-btn{width:42px;height:30px}
   }
 
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v49 (2026-12-20) — 🥕 당근 출고 카드별 ✅ 출고완료 · ✅ 출고완료 목록 ↩️ 복구
+     ① 📋 출고 대기 | ✅ 출고완료  2칸 전환
+     ② 지시서 카드 하단 큰 ✅ 출고완료 버튼 (매출에 저장)
+     ③ ✅ 출고완료 목록 — 방금 저장됨 배지 · ↩️ 복구(한 번에 출고 대기로)
+     크림 + 당근 오렌지(#FF6F0F) · 출고완료 초록(#16803C) — 기존 k2 시안 톤 그대로
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ① 출고 대기 / 출고완료 2칸 전환 */
+  .k2seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;background:#EDE8E0;border-radius:16px;padding:4px;min-width:0}
+  .k2segb{
+    display:flex;align-items:center;justify-content:center;gap:5px;height:48px;padding:0 6px;min-width:0;
+    border:0;border-radius:12px;background:transparent;color:#6E675D;
+    font-size:14px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+  }
+  .k2segb>span:first-child{font-size:16px;line-height:1;flex:none}
+  .k2segb b{font-size:12px;font-weight:900;color:#B08453;flex:none}
+  .k2segb.on{background:#fff;color:#E15E06;box-shadow:0 8px 18px -14px rgba(17,24,39,.9)}
+  .k2segb.on b{color:#E15E06}
+  .k2segb.kdone.on{color:#157A3C}
+  .k2segb.kdone.on b{color:#157A3C}
+  .k2segb:active{opacity:.9}
+
+  /* ② 지시서 카드 하단 — 큰 ✅ 출고완료 버튼 */
+  .k2c-done{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:56px;margin-top:1px;
+    border:0;border-radius:15px;background:linear-gradient(155deg,#22A858,#16803C);color:#fff;
+    font-size:17.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    box-shadow:0 14px 24px -14px rgba(22,128,60,.95);
+  }
+  .k2c-done .k2c-done-ic{font-size:19px;line-height:1;flex:none}
+  .k2c-done .k2c-done-tx{flex:none}
+  .k2c-done small{font-size:11px;font-weight:800;opacity:.9;letter-spacing:-.2px;margin-left:2px;flex:none}
+  .k2c-done:active{transform:translateY(1px);filter:brightness(.95)}
+
+  /* ③ ✅ 출고완료 목록 */
+  .k2dtop{display:flex;align-items:baseline;gap:7px;padding:5px 3px 0;min-width:0}
+  .k2dtop>span:first-child{font-size:15px;font-weight:900;color:#157A3C;letter-spacing:-.3px;white-space:nowrap}
+  .k2dtop .k2dtop-n{font-size:11.5px;font-weight:800;color:#6E9A80;white-space:nowrap}
+  .k2dtop .k2dtop-p{margin-left:auto;font-size:15px;font-weight:900;color:#16803C;letter-spacing:-.4px;white-space:nowrap}
+  .k2dcard{
+    background:#F6FBF8;border:1.5px solid #BFDCCB;border-radius:20px;padding:11px;
+    display:flex;flex-direction:column;gap:9px;min-width:0;
+    box-shadow:0 18px 34px -26px rgba(22,128,60,.6);
+  }
+  .k2dcard.just{border-color:#1FA152;background:#F1FAF2;box-shadow:0 0 0 3px rgba(31,161,82,.15),0 18px 34px -26px rgba(22,128,60,.75)}
+  .k2d-head{display:flex;align-items:center;gap:7px;min-width:0}
+  .k2d-badge{
+    display:inline-flex;align-items:center;gap:4px;flex:none;
+    font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#fff;line-height:1.2;white-space:nowrap;
+    background:#2F8E57;border-radius:999px;padding:5px 10px;
+  }
+  .k2d-badge.just{background:linear-gradient(155deg,#22A858,#12803B);box-shadow:0 8px 14px -10px rgba(22,128,60,.9)}
+  .k2d-when{margin-left:auto;min-width:0;font-size:11px;font-weight:800;color:#5C8C6E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .k2d-body{display:flex;gap:9px;min-width:0;align-items:stretch}
+  .k2d-thumbs{display:flex;gap:5px;flex:none}
+  .k2d-th{position:relative;width:62px;height:62px;border-radius:12px;overflow:hidden;background:#E3EEE6;box-shadow:0 0 0 1.5px rgba(17,24,39,.06)}
+  .k2d-th img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+  .k2d-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .k2d-kno{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .k2d-kno i{font-style:normal;font-size:10px;font-weight:900;color:#5C8C6E;white-space:nowrap;flex:none}
+  .k2d-kno b{font-size:19px;font-weight:900;color:#14633A;letter-spacing:-.4px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .k2d-nm{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.3px;line-height:1.25;color:#1C1917;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .k2d-price{font-size:17px;font-weight:900;color:#16803C;letter-spacing:-.4px;white-space:nowrap}
+  .k2d-price em{font-style:normal;font-size:10.5px;font-weight:800;color:#5C8C6E;margin-left:2px}
+  .k2d-restore{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:54px;
+    border-radius:15px;border:1.5px solid #FFB27E;background:#FFF4EA;color:#C2410C;
+    font-size:16.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+  }
+  .k2d-restore .k2d-restore-ic{font-size:17px;line-height:1;flex:none}
+  .k2d-restore small{font-size:11px;font-weight:800;color:#B08453;letter-spacing:-.2px;margin-left:2px;flex:none}
+  .k2d-restore:active{background:#FFE7D3}
+  /* 출고완료 목록 — 카드가 적어도 마지막 카드의 ↩️ 복구가 토스트에 가리지 않게 아래 여백 */
+  #k2Sheet.k49done{padding-bottom:58px}
+  /* ④ v49 검색 툴바 — 스크롤해도 화면 상단(헤더·작업공간 바 바로 아래)에 붙어 따라오는 얇은 한 줄 바
+     · 높이 38px (320 은 36px) · 흰 바탕 · 당근 오렌지 테두리 · [🔍] [입력칸] [건수 배지] [✕] */
+  .k2sbarwrap{
+    position:-webkit-sticky;position:sticky;top:calc(var(--topH,56px) + var(--barH,0px));z-index:28;
+    background:#F6F4F0;padding:2px 0 5px;margin:-3px 0 -2px;min-width:0;
+  }
+  .k2sbar{
+    display:flex;align-items:center;gap:5px;height:38px;min-width:0;padding:0 5px 0 10px;
+    border-radius:12px;border:1.5px solid #FFD2B0;background:#fff;
+    box-shadow:0 10px 20px -18px rgba(17,24,39,.7);
+  }
+  .k2sbar:focus-within{border-color:#FF6F0F;box-shadow:0 0 0 3px rgba(255,111,15,.15)}
+  .k2sbar .k2sb-ic{flex:none;font-size:14px;line-height:1}
+  .k2sbar .k2sb-in{
+    flex:1 1 auto;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;
+    font-size:14px;font-weight:800;color:#1C1917;letter-spacing:-.2px;
+    -webkit-appearance:none;appearance:none;
+  }
+  .k2sbar .k2sb-in::placeholder{color:#B7A99A;font-weight:700;font-size:12.5px}
+  .k2sbar .k2sb-in::-webkit-search-cancel-button,
+  .k2sbar .k2sb-in::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+  .k2sbar .k2sb-n{
+    flex:none;min-width:42px;text-align:center;padding:2px 7px;border-radius:999px;
+    background:#FFF1E6;color:#E15E06;font-size:12px;font-weight:900;line-height:1.35;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .k2sbar .k2sb-x{
+    flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    background:#FBF8F4;border:1.5px solid #E9E3D9;color:#B5ADA3;font-size:11px;font-weight:900;line-height:1;padding:0;
+  }
+  .k2sbar .k2sb-x.on{background:#FFF1E6;border-color:#FFD2B0;color:#E15E06}
+  .k2sbar .k2sb-x:disabled{opacity:.55}
+  .k2sbar .k2sb-x:active{background:#F1ECE5}
+  @media (max-width:359px){
+    .k2sbar{height:36px;gap:4px;padding:0 4px 0 8px}
+    .k2sbar .k2sb-in{font-size:12.5px}
+    .k2sbar .k2sb-in::placeholder{font-size:11px}
+    .k2sbar .k2sb-n{min-width:36px;font-size:11px;padding:2px 6px}
+    .k2sbar .k2sb-x{width:24px;height:24px;font-size:10px}
+  }
+  /* 저장 완료 토스트 — 초록 · 한 줄 */
+  .toast.k2ok{background:#14633A;width:max-content;max-width:calc(100vw - 28px)}
+  @media (max-width:359px){
+    /* 320 — 일괄 바 첫 줄(전체선택 · 오늘만 체크 · 체크한 지시서 없음)가 잘리지 않게 */
+    .k2bar .k2bt{gap:4px}
+    .k2bar .k2all{padding:0 6px 0 4px;gap:3px;font-size:11px}
+    .k2bar .k2all .k2ckb{width:20px;height:20px;border-radius:6px;font-size:12px}
+    .k2bar .k2seln{font-size:10.5px;letter-spacing:-.3px}
+    .k2segb{height:46px;font-size:13px;gap:4px}
+    .k2segb b{font-size:11px}
+    .k2c-done{font-size:16px;height:54px}
+    .k2c-done small{font-size:10px}
+    .k2d-th{width:54px;height:54px;border-radius:11px}
+    .k2d-kno b{font-size:17px}
+    .k2d-nm{font-size:12.5px}
+    .k2d-price{font-size:15.5px}
+    .k2d-restore{height:52px;font-size:15px}
+    .k2d-restore small{font-size:10px}
+    .k2dtop>span:first-child{font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -3017,6 +3157,25 @@
         <span class="k2sw-i" aria-hidden="true">📋</span>
         <span class="k2sw-t">출고지시서 <b id="k2TabN">(0건)</b></span>
       </button>
+    </div>
+    <!-- v49 시안 — 📋 출고 대기 / ✅ 출고완료 목록 전환 -->
+    <div class="k2seg" id="k2Seg" role="tablist" aria-label="출고 목록">
+      <button type="button" class="k2segb on" id="k2SegWait" role="tab" aria-selected="true">
+        <span aria-hidden="true">📋</span><span>출고 대기</span><b id="k2SegWaitN">(0건)</b>
+      </button>
+      <button type="button" class="k2segb kdone" id="k2SegDone" role="tab" aria-selected="false">
+        <span aria-hidden="true">✅</span><span>출고완료</span><b id="k2SegDoneN">(0건)</b>
+      </button>
+    </div>
+
+    <!-- v49 검색 툴바 — 품번 · 수거번호 · 품명 실시간 검색 (스크롤해도 화면 상단에 붙어 따라옴 · 출고 대기/출고완료 둘 다) -->
+    <div class="k2sbarwrap" id="k2SearchWrap">
+      <div class="k2sbar" role="search">
+        <span class="k2sb-ic" aria-hidden="true">🔍</span>
+        <input id="k2Search" class="k2sb-in" type="search" autocomplete="off" enterkeyhint="search" placeholder="품번 · 수거번호 · 품명 검색" aria-label="품번·수거번호·품명으로 지시서 검색" />
+        <span class="k2sb-n" id="k2SearchN">0건</span>
+        <button type="button" class="k2sb-x" id="k2SearchX" aria-label="검색어 지우기" title="검색어 지우기" disabled>✕</button>
+      </div>
     </div>
 
     <!-- ① 사진 2장 → ② 고칠 칸 → 📋 출고지시서 만들기 -->
@@ -6738,7 +6897,7 @@
     KS_S = { dispatches: [], done: [], trash: [], mode: 'off', err: '', stop: [] };
     KS_H = { dream: [], local: [], mode: 'off', stop: null };
     KS_TARGET = null;
-    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false;
+    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false; K2.list = 'wait'; K2.just = null; K2.q = '';
     try { sksReset(); } catch (e) {}
     lastRenderSig = '';
     try { urlCache.clear(); } catch (e) {}
@@ -14122,7 +14281,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {} };
+  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '' };
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -14985,6 +15144,16 @@
     pr.appendChild(h('em', null, '원'));
     info.appendChild(pr);
     el.appendChild(info);
+    if (!ro) {
+      var dn = h('button', 'k2c-done');
+      dn.type = 'button';
+      dn.setAttribute('aria-label', (noLabel(it.no) ? noLabel(it.no) + ' ' : '') + T('출고완료') + ' · ' + T('매출에 저장'));
+      dn.appendChild(h('span', 'k2c-done-ic', '✅'));
+      dn.appendChild(h('span', 'k2c-done-tx', T('출고완료')));
+      dn.appendChild(h('small', null, T('매출에 저장')));
+      dn.addEventListener('click', function () { v49DoneOne(it.id); });
+      el.appendChild(dn);
+    }
     return el;
   }
 
@@ -15006,6 +15175,10 @@
     var box = $('k2Wait');
     if (!box) return;
     box.textContent = '';
+    if (v49Q()) {
+      rows = v49Filter(rows);
+      if (!rows.length) return;   /* 검색 중에는 '출고 대기 없음 / 새 지시서' 상자를 숨긴다 */
+    }
     if (rows.length) {
       var head = h('div', 'k2dayhead');
       head.appendChild(h('b', null, '출고 대기'));
@@ -15083,7 +15256,7 @@
     var undo = $('k2Undo');
     if (undo) {
       var u = (K2.undo && K2.undo[0]) ? K2.undo[0].ids.length : 0;
-      undo.hidden = !u; undo.disabled = !!K2.undoBusy;
+      undo.hidden = !u || K2.list === 'done'; undo.disabled = !!K2.undoBusy;
       undo.textContent = '↩️ ' + T('복구') + (u ? ' (' + k2Cnt(u) + ')' : '');
     }
   }
@@ -15091,9 +15264,11 @@
   function k2PaintCards() {
     var cards = $('k2Cards');
     if (!cards) return;
-    var pend = k2Rows(1);
     cards.textContent = '';
+    if (K2.list === 'done') { v49PaintDoneCards(cards); return; }
+    var pend = v49Filter(k2Rows(1));
     if (!pend.length) {
+      if (v49Q()) { cards.appendChild(v49EmptySearch()); return; }
       var em = h('div', 'k2empty');
       em.appendChild(h('b', null, '출고지시서가 비어 있어요'));
       em.appendChild(h('span', null, '위 📝 출고지시서 만들기에서 사진 2~3장을 올리면 여기에 쌓여요'));
@@ -15215,6 +15390,7 @@
     ksRevRefreshIfOpen();
     k2PaintSrc();
     k2PaintSwitch();
+    v49PaintSeg();
     if (sw) sw.hidden = onSeller;
     form.hidden = onSeller || (K2.view !== 'form');
     sheet.hidden = onSeller || (K2.view !== 'sheet');
@@ -15237,12 +15413,13 @@
       }
     }
     var strip = $('k2Strip');
-    if (strip) strip.hidden = !pend.length;
+    if (strip) strip.hidden = !pend.length || K2.list === 'done';
 
     k2PaintCards();
     k2PaintSel();
     k2TodayRows(done);
     k2WaitRows(wait);
+    v49SyncList();
   }
 
   /* 서브탭 표시 — [🥕 당근·번장 N] [🛍️ 당근셀러 M] */
@@ -17192,6 +17369,229 @@
     });
     history.pushState({ s: 1 }, '');
   }
+
+
+  /* ══════════════════ v49 — 카드별 ✅ 출고완료 + ✅ 출고완료 목록 ↩️ 복구 ══════════════════
+     · K2.list: 'wait'(📋 출고 대기 지시서) | 'done'(✅ 출고완료 목록)
+     · v49DoneOne(id): 카드의 ✅ 출고완료 → ksSetStage(2) + ksHistAdd(매출 이력 저장) + K2.undo(기존 ↩️ 복구와 호환)
+                       → ✅ 출고완료 목록으로 전환 · 초록 토스트
+     · v49RestoreOne(id): 목록의 ↩️ 복구 → ksHistRemove + ksSetStage(1) → 출고 대기로 되돌림 */
+  /* v49 검색 — 품번(no) · 수거번호(collect) · 상품명(name) 대소문자 무시 · 여러 단어는 모두 들어간 것만 */
+  function v49Q() { return String(K2.q || '').trim().toLowerCase(); }
+  function v49Match(it) {
+    var q = v49Q();
+    if (!q) return true;
+    var hay = [it && it.no, it && it.collect, it && it.name].join(' ').toLowerCase();
+    var toks = q.split(/\s+/);
+    for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
+    return true;
+  }
+  function v49Filter(list) { return (list || []).filter(v49Match); }
+  function v49EmptySearch() {
+    var q = String(K2.q || '').trim();
+    var em = h('div', 'k2empty');
+    em.appendChild(h('b', null, '검색 결과가 없어요'));
+    var sp = h('span');
+    sp.textContent = T('{q}에 맞는 지시서가 없어요 · 다른 검색어로 찾아보세요', { q: q });
+    em.appendChild(sp);
+    return em;
+  }
+  function v49PaintSearch() {
+    var wrap = $('k2SearchWrap');
+    if (wrap) wrap.hidden = (K2.src === 'seller') || (K2.view !== 'sheet');
+    var inp = $('k2Search');
+    if (inp && inp.value !== (K2.q || '')) inp.value = K2.q || '';
+    var q = !!v49Q();
+    var list = (K2.list === 'done') ? v49Filter(k2Rows(2)) : v49Filter(k2Rows(1));
+    var n = $('k2SearchN');
+    if (n) n.textContent = k2Cnt(list.length);
+    var x = $('k2SearchX');
+    if (x) { x.disabled = !q; x.classList.toggle('on', q); }
+  }
+  function v49PaintSeg() {
+    var seg = $('k2Seg');
+    if (seg) seg.hidden = (K2.src === 'seller') || (K2.view !== 'sheet');
+    var w = $('k2SegWait'), d = $('k2SegDone');
+    var wn = $('k2SegWaitN'), dn = $('k2SegDoneN');
+    var onDone = (K2.list === 'done');
+    if (w) { w.classList.toggle('on', !onDone); w.setAttribute('aria-selected', !onDone ? 'true' : 'false'); }
+    if (d) { d.classList.toggle('on', onDone); d.setAttribute('aria-selected', onDone ? 'true' : 'false'); }
+    if (wn) wn.textContent = '(' + k2Cnt(k2Rows(1).length) + ')';
+    if (dn) dn.textContent = '(' + k2Cnt(k2Rows(2).length) + ')';
+    v49PaintSearch();
+  }
+  function v49SyncList() {
+    var done = (K2.list === 'done');
+    var sh = $('k2Sheet'); if (sh) sh.classList.toggle('k49done', done);
+    var bar = $('k2Bar'); if (bar) bar.hidden = done;
+    var waitBox = $('k2Wait'); if (waitBox) waitBox.hidden = done;
+    var strip = $('k2Strip'); if (strip && done) strip.hidden = true;
+    var todayBox = $('k2Today'); if (todayBox && done) todayBox.hidden = true;
+    var und = $('k2Undo'); if (und && done) und.hidden = true;
+    var right = $('k2SheetRight');
+    if (right && done) right.textContent = '';
+  }
+  /* 카드 하나를 그 자리에서 ✅ 출고완료 → 매출 이력(ksales)에 저장하고 ✅ 출고완료 목록으로 */
+  function v49DoneOne(id) {
+    var it = k2Find(id);
+    if (!it) return;
+    var at = Date.now();
+    ksSetStage(it, 2);
+    Promise.resolve(ksHistAdd(it, at)).then(function (ok) {
+      if (ok === false && sync.mode === 'live') toast(T('매출 이력을 저장하지 못했어요 · 이 폰에는 남겨 뒀어요'));
+    });
+    K2.undo = [{ kind: 'done', ids: [id], at: at }].concat(K2.undo || []).slice(0, 5);
+    K2.just = { id: id, at: at };
+    delete K2.sel[id];
+    k2UndoSave();
+    saveItems();
+    K2.list = 'done';
+    renderKs(true);
+    try { render(); } catch (e) {}
+    var tt = $('toast');
+    if (tt) tt.classList.add('k2ok');
+    toast('✅ 출고완료 · {p} 저장했어요', { p: (+it.price || 0).toLocaleString('en-US') + '원' });
+    setTimeout(function () { var t = $('toast'); if (t) t.classList.remove('k2ok'); }, 2100);
+  }
+  /* ✅ 출고완료 목록의 ↩️ 복구 → 매출 이력을 지우고 출고 대기로 되돌린다 */
+  function v49RestoreOne(id) {
+    var it = k2Find(id);
+    if (!it) return;
+    Promise.all([ksHistRemove(id)]).then(function (res) {
+      if (!res.every(Boolean)) { toast(T('되돌리지 못했어요 · 인터넷을 확인해 주세요')); return; }
+      ksSetStage(it, 1);
+      K2.undo = (K2.undo || []).filter(function (b) {
+        return !(b && b.kind === 'done' && (b.ids || []).length === 1 && b.ids[0] === id);
+      });
+      if (K2.just && K2.just.id === id) K2.just = null;
+      k2UndoSave();
+      saveItems();
+      K2.list = 'wait';
+      renderKs(true);
+      try { render(); } catch (e) {}
+      var tt = $('toast'); if (tt) tt.classList.remove('k2ok');
+      toast('↩️ {no} 출고 대기로 되돌렸어요', { no: noLabel(it.no) || it.collect || '' });
+    });
+  }
+  function v49SaveWhen(it, just) {
+    var d = String(it.packDate || '').slice(0, 10);
+    var lbl = d ? k2DayLabel(d) : '';
+    if (just && K2.just && K2.just.at) {
+      var t = new Date(K2.just.at + 9 * 3600000);
+      return (lbl ? lbl + ' · ' : '') + T('{t} 저장', { t: k2P2(t.getUTCHours()) + ':' + k2P2(t.getUTCMinutes()) });
+    }
+    return (lbl ? lbl + ' ' : '') + T('출고완료');
+  }
+  function v49DoneCard(it) {
+    var just = !!(K2.just && K2.just.id === it.id);
+    var el = h('article', 'k2dcard' + (just ? ' just' : ''));
+    el.dataset.id = it.id;
+
+    var head = h('div', 'k2d-head');
+    var bd = h('span', 'k2d-badge' + (just ? ' just' : ''));
+    bd.textContent = just ? ('● ' + T('방금 저장됨')) : ('✅ ' + T('출고완료'));
+    head.appendChild(bd);
+    head.appendChild(h('span', 'k2d-when', v49SaveWhen(it, just)));
+    el.appendChild(head);
+
+    var body = h('div', 'k2d-body');
+    var tw = h('div', 'k2d-thumbs');
+    [[it.photoKey, it.thumb], [it.photoKey2, it.thumb2]].forEach(function (r) {
+      if (!r[0] && !r[1]) return;
+      var th = h('div', 'k2d-th');
+      var im = document.createElement('img');
+      im.alt = '';
+      setPhoto(im, r[0], r[1]);
+      th.appendChild(im);
+      tw.appendChild(th);
+    });
+    if (tw.children.length) body.appendChild(tw);
+    var tx = h('div', 'k2d-tx');
+    var kn = h('div', 'k2d-kno');
+    kn.appendChild(h('i', null, T('수거번호')));
+    kn.appendChild(h('b', null, it.collect || '—'));
+    tx.appendChild(kn);
+    tx.appendChild(h('p', 'k2d-nm', it.name || T('상품명 없음')));
+    var pr = h('span', 'k2d-price');
+    pr.appendChild(document.createTextNode(+it.price ? (+it.price).toLocaleString('en-US') : '0'));
+    pr.appendChild(h('em', null, '원'));
+    tx.appendChild(pr);
+    body.appendChild(tx);
+    el.appendChild(body);
+
+    var rs = h('button', 'k2d-restore');
+    rs.type = 'button';
+    rs.setAttribute('aria-label', (noLabel(it.no) ? noLabel(it.no) + ' ' : '') + T('복구') + ' · ' + T('출고 대기로 되돌리기'));
+    rs.appendChild(h('span', 'k2d-restore-ic', '↩️'));
+    rs.appendChild(h('span', 'k2d-restore-tx', T('복구')));
+    rs.appendChild(h('small', null, T('출고 대기로 되돌리기')));
+    rs.addEventListener('click', function () { v49RestoreOne(it.id); });
+    el.appendChild(rs);
+    return el;
+  }
+  function v49PaintDoneCards(cards) {
+    var done = v49Filter(k2Rows(2));
+    done.sort(function (a, b) {
+      var ja = (K2.just && K2.just.id === a.id) ? 1 : 0, jb = (K2.just && K2.just.id === b.id) ? 1 : 0;
+      if (ja !== jb) return jb - ja;
+      return (+(b.updatedAt || 0)) - (+(a.updatedAt || 0));
+    });
+    if (!done.length) {
+      if (v49Q()) { cards.appendChild(v49EmptySearch()); return; }
+      var em = h('div', 'k2empty');
+      em.appendChild(h('b', null, T('출고완료한 지시서가 없어요')));
+      em.appendChild(h('span', null, T('지시서 카드의 ✅ 출고완료를 누르면 여기에 저장돼요')));
+      cards.appendChild(em);
+      return;
+    }
+    var top = h('div', 'k2dtop');
+    top.appendChild(h('span', null, '✅ ' + T('출고완료')));
+    top.appendChild(h('span', 'k2dtop-n', k2Cnt(done.length)));
+    top.appendChild(h('span', 'k2dtop-p', k2Won(k2Sum(done))));
+    cards.appendChild(top);
+    done.forEach(function (x) { cards.appendChild(v49DoneCard(x)); });
+  }
+  (function v49Bind() {
+    var w = $('k2SegWait'), d = $('k2SegDone');
+    if (w) w.addEventListener('click', function () { if (K2.list === 'wait') return; K2.list = 'wait'; renderKs(true); });
+    if (d) d.addEventListener('click', function () { if (K2.list === 'done') return; K2.list = 'done'; renderKs(true); });
+    /* v49 검색 — 입력할 때마다 실시간 필터 · ✕ 지우기 · Esc 지우기 */
+    var sq = $('k2Search'), sx = $('k2SearchX');
+    if (sq) {
+      sq.addEventListener('input', function () { K2.q = sq.value; renderKs(true); });
+      sq.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sq.value) { e.preventDefault(); sq.value = ''; K2.q = ''; renderKs(true); }
+      });
+    }
+    if (sx) sx.addEventListener('click', function () {
+      K2.q = ''; if (sq) { sq.value = ''; try { sq.focus(); } catch (e) {} }
+      renderKs(true);
+    });
+    /* 한·태·영 — v49 새 문구 */
+    try {
+      DICT.th['매출에 저장'] = 'บันทึกยอดขาย'; DICT.en['매출에 저장'] = 'Save to sales';
+      DICT.th['출고 대기로 되돌리기'] = 'ย้ายกลับไปรอส่ง'; DICT.en['출고 대기로 되돌리기'] = 'Back to To ship';
+      DICT.th['출고완료한 지시서가 없어요'] = 'ยังไม่มีใบสั่งส่งที่จัดส่งแล้ว'; DICT.en['출고완료한 지시서가 없어요'] = 'No shipped dispatch sheets yet';
+      DICT.th['지시서 카드의 ✅ 출고완료를 누르면 여기에 저장돼요'] = 'กด ✅ จัดส่งแล้วที่การ์ดใบสั่งส่ง แล้วจะบันทึกที่นี่'; DICT.en['지시서 카드의 ✅ 출고완료를 누르면 여기에 저장돼요'] = 'Tap ✅ Shipped on a dispatch card and it is saved here';
+      DICT.th['방금 저장됨'] = 'เพิ่งบันทึก'; DICT.en['방금 저장됨'] = 'Just saved';
+      DICT.th['{t} 저장'] = '{t} บันทึก'; DICT.en['{t} 저장'] = '{t} Saved';
+      DICT.th['✅ 출고완료 · {p} 저장했어요'] = '✅ จัดส่งแล้ว · บันทึก {p} แล้ว'; DICT.en['✅ 출고완료 · {p} 저장했어요'] = '✅ Shipped · saved {p}';
+      DICT.th['↩️ {no} 출고 대기로 되돌렸어요'] = '↩️ ย้าย {no} กลับไปรอส่งแล้ว'; DICT.en['↩️ {no} 출고 대기로 되돌렸어요'] = '↩️ {no} moved back to To ship';
+      DICT.th['품번 · 수거번호 · 품명 검색'] = 'ค้นหารหัส · รหัสรับของ · ชื่อ'; DICT.en['품번 · 수거번호 · 품명 검색'] = 'Search no. · pickup · name';
+      DICT.th['품번·수거번호·품명으로 지시서 검색'] = 'ค้นหาใบสั่งส่งด้วยรหัส · รหัสรับของ · ชื่อ'; DICT.en['품번·수거번호·품명으로 지시서 검색'] = 'Search dispatch sheets by no., pickup no., or name';
+      DICT.th['검색 결과가 없어요'] = 'ไม่พบผลการค้นหา'; DICT.en['검색 결과가 없어요'] = 'No results found';
+      DICT.th['{q}에 맞는 지시서가 없어요 · 다른 검색어로 찾아보세요'] = 'ไม่พบใบสั่งส่งที่ตรงกับ {q} · ลองค้นด้วยคำอื่น'; DICT.en['{q}에 맞는 지시서가 없어요 · 다른 검색어로 찾아보세요'] = 'No dispatch sheets match {q} · try another search';
+      /* v49 새 문구 — 태국어↔영어로 바꿔도 placeholder·aria-label 이 다시 번역되게 REV 에도 넣는다 */
+      ['매출에 저장', '출고 대기로 되돌리기', '출고완료한 지시서가 없어요', '지시서 카드의 ✅ 출고완료를 누르면 여기에 저장돼요', '방금 저장됨',
+       '✅ 출고완료 · {p} 저장했어요', '↩️ {no} 출고 대기로 되돌렸어요', '품번 · 수거번호 · 품명 검색', '품번·수거번호·품명으로 지시서 검색',
+       '검색 결과가 없어요', '{q}에 맞는 지시서가 없어요 · 다른 검색어로 찾아보세요', '{t} 저장'].forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
 
   /* ══════════════════ 시작 ══════════════════ */
   initI18nHtml();
