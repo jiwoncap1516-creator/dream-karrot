@@ -401,6 +401,29 @@ def run():
         record("S2 전환 중 원격 meta 를 낮춘 쓰기 0건", len(mwA) == 0 and len(mwB) == 0, {"A": mwA, "B": mwB})
         ctx.close()
 
+        # ── S2b · 당근셀러 원격 meta 가 비정상 접두사(A003)일 때 새 사장님 전환 ──
+        reset_store(); seed_common(meta_b="A003")
+        put("shops/dream-karrot-only/items/iS_A001", {"no": "A001", "name": "테스트1", "price": 0, "chest": "", "len": "", "size": "",
+                                                       "note": "", "desc": "", "cuts": 7, "createdAt": 1, "updatedAt": 2, "thumb": "", "uid": "seed"})
+        put("shops/dream-karrot-only/items/iS_B001", {"no": "B001", "name": "테스트2", "price": 0, "chest": "", "len": "", "size": "",
+                                                       "note": "", "desc": "", "cuts": 7, "createdAt": 1, "updatedAt": 2, "thumb": "", "uid": "seed"})
+        since2b = len(REQS)
+        ctx, pg = new_ctx(b)
+        pg.goto(BASE + "/index.html", wait_until="load")
+        pg.wait_for_timeout(400)
+        tap_pin(pg, PIN_OWNER)
+        wait_js(pg, "() => document.documentElement.getAttribute('data-sync') === 'live'", 10000)
+        wait_js(pg, "() => (JSON.parse(localStorage.getItem('dkpw_meta_v1')||'{}')).nextNo === 'A049'", 8000)
+        pg.wait_for_timeout(500)
+        pg.evaluate("() => document.getElementById('wsBtnSeller').click()")
+        pg.wait_for_timeout(1500)
+        inp2b = pg.evaluate("() => (document.getElementById('stNoInput')||{}).value || ''")
+        mw2b = writes(since2b, "shops/dream-karrot-only/meta/main")
+        m2b = get("shops/dream-karrot-only/meta/main") or {}
+        record("S2b 셀러 원격 meta 가 A003 이어도 전환 시 쓰기 0건·원격 유지", len(mw2b) == 0 and m2b.get("nextNo") == "A003", {"writes": mw2b, "remote": m2b.get("nextNo")})
+        record("S2b 당근셀러 화면은 B 품번으로 동작", bool(inp2b) and inp2b.startswith("B"), inp2b)
+        ctx.close()
+
         # ── S3 · 첫 원격 meta 스냅샷 전 로컬 저장(경합) ──
         reset_store(); seed_common()
         since3 = len(REQS)

@@ -1,5 +1,5 @@
 {
-  "passed": 23,
+  "passed": 25,
   "failed": 0,
   "results": [
     {
@@ -121,6 +121,19 @@
       }
     },
     {
+      "name": "S2b 셀러 원격 meta 가 A003 이어도 전환 시 쓰기 0건·원격 유지",
+      "passed": true,
+      "extra": {
+        "writes": [],
+        "remote": "A003"
+      }
+    },
+    {
+      "name": "S2b 당근셀러 화면은 B 품번으로 동작",
+      "passed": true,
+      "extra": "B008"
+    },
+    {
       "name": "S3 스냅샷 전에는 metaReady=false 이고 pushMeta 쓰기 없음",
       "passed": true,
       "extra": {
@@ -154,8 +167,8 @@
         "note": "빈티지 특성상 미세 사용감 있을 수 있습니다",
         "lastCollect": "",
         "recentCollects": [],
-        "updatedAt": 1797724111063,
-        "uid": "uhu266p"
+        "updatedAt": 1797725148963,
+        "uid": "uipr9n3"
       }
     },
     {

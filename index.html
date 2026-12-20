@@ -6274,8 +6274,8 @@
         saveMetaRaw();
         try { paintHeadNo(); renderPfxChips(); } catch (e) {}
       }
-      if (isSeller() && sync.remoteNextNo && meta.nextNo !== sync.remoteNextNo && !isLowerNextNo(meta.nextNo, sync.remoteNextNo)) {
-        sync.metaDirty = true;      /* 셀러 최대 번호+1 로 보정한 값은 다시 올려 맞춘다 */
+      if (isSeller() && sync.remoteNextNo && meta.nextNo !== sync.remoteNextNo && sameNoPrefix(meta.nextNo, sync.remoteNextNo) && !isLowerNextNo(meta.nextNo, sync.remoteNextNo)) {
+        sync.metaDirty = true;      /* 같은 접두사에서 셀러 최대 번호+1 로 보정한 값은 다시 올려 맞춘다 */
         sync.metaPending = true;
       }
       if (sync.metaPending) {
@@ -6379,6 +6379,10 @@
   function isDefaultStartNo(no) {
     var a = nextNoRank(no);
     return a.has && a.n === 1;      /* A001 · B001 · SR-001 같은 시작 번호 */
+  }
+  function sameNoPrefix(a, b) {
+    var x = nextNoRank(a), y = nextNoRank(b);
+    return !!x.p && x.p === y.p;
   }
   /* v48 — 원격 meta.nextNo 를 받은 뒤 아직 손대지 않은 품번 칸(빈 칸이거나 자동으로 채워졌던 예전 번호)을 새 번호로 맞춘다 */
   function syncNextNoInput(prevNo) {
