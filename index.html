@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="51">
+<html lang="ko" data-app-version="52">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -3053,6 +3053,89 @@
     .k2dsum{gap:4px}
   }
 </style>
+<!-- ══════ v52 — 스크롤해도 보이는 당일 매출 고정 바 · 카드 금액 인라인 입력·수정 ══════ -->
+<style id="v52-style">
+  /* ── ① 검색바 바로 아래(sticky 영역 안) — '오늘 매출' 한 줄 바 ── */
+  .k2tb{
+    display:flex;align-items:center;gap:6px;width:100%;height:44px;margin-top:5px;padding:0 9px 0 11px;
+    border-radius:13px;border:1.5px solid #FFD2B0;background:#FFF6EE;color:#1C1917;text-align:left;min-width:0;
+    box-shadow:0 10px 22px -18px rgba(225,94,6,.9);
+  }
+  .k2tb:active{background:#FFEFE0}
+  .k2tb-lead{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+  .k2tb-ic{font-style:normal;font-size:14px;line-height:1;flex:none}
+  .k2tb-lb{font-size:12px;font-weight:900;color:#5B4A3A;letter-spacing:-.4px;white-space:nowrap}
+  .k2tb-val{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;flex:1 1 auto;min-width:0;
+    white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+  .k2tb-n{font-size:12px;font-weight:900;color:#9A6B3E;letter-spacing:-.2px}
+  .k2tb-p{font-size:18px;font-weight:900;color:#E15E06;letter-spacing:-.7px}
+  .k2tb-val em{font-style:normal;font-size:11px;font-weight:900;color:#B08453;margin-left:1px}
+  .k2tb-src{flex:none;display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:900;color:#7A6A58;
+    background:#fff;border:1.5px solid #F1E2D2;border-radius:999px;padding:3px 7px;line-height:1.2;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .k2tb-src i{font-style:normal;font-size:10.5px;line-height:1}
+  .k2tb-go{flex:none;font-size:16px;font-weight:900;color:#C98A56;line-height:1;padding:0 1px 1px 0}
+  .k2tb.zero{background:#FBF8F4;border-color:#E9E3D9;box-shadow:none}
+  .k2tb.zero .k2tb-p{color:#A89E92}
+  .k2tb.zero .k2tb-lb{color:#6E675D}
+  .k2tb.zero .k2tb-src{color:#A89E92;border-color:#EDE7DD}
+  @keyframes k2tbpop{0%{transform:scale(1)}30%{transform:scale(1.03);background:#FFE7CE;border-color:#FF8A3D}100%{transform:scale(1)}}
+  .k2tb.up{animation:k2tbpop .6s ease}
+  @media (max-width:359px){
+    .k2tb{height:42px;gap:4px;padding:0 7px 0 9px;margin-top:4px}
+    .k2tb-src{display:none}
+    .k2tb-lb{font-size:11px;letter-spacing:-.5px}
+    .k2tb-ic{font-size:12.5px}
+    .k2tb-n{font-size:11px}
+    .k2tb-p{font-size:16px;letter-spacing:-.6px}
+    .k2tb-val em{font-size:10px}
+  }
+
+  /* ── ② 카드 금액 인라인 입력·수정 ── */
+  .k2c-price-btn{
+    display:inline-flex;align-items:center;gap:3px;border:0;background:transparent;
+    padding:4px 5px 4px 7px;margin:-4px -5px -4px 0;border-radius:10px;
+    font-size:19px;font-weight:900;color:#E15E06;letter-spacing:-.6px;white-space:nowrap;flex:none;
+  }
+  .k2c-price-btn:active{background:#FFF1E6}
+  .k2c-price-btn .k2c-pen{font-style:normal;font-size:11px;line-height:1;opacity:.9;margin-left:1px}
+  .k2c-price.editing{opacity:.4}
+  .k2c-price.k2c-none{font-size:12.5px;font-weight:900;color:#A89E92;letter-spacing:-.2px;flex:none;
+    background:#F6F2EC;border:1.5px dashed #DED5C8;border-radius:9px;padding:4px 8px;line-height:1.2;white-space:nowrap}
+  .k2pe{display:flex;align-items:center;gap:6px;min-width:0}
+  .k2pe.need{padding:5px;border-radius:15px;background:#FFF8F2;border:1.5px solid #FFD2B0;
+    box-shadow:0 10px 20px -20px rgba(225,94,6,.9)}
+  .k2pe-inw{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;height:46px;padding:0 10px;
+    border-radius:12px;border:1.5px solid #FFD2B0;background:#fff}
+  .k2pe.need .k2pe-inw{border-color:#FF6F0F;box-shadow:0 0 0 3px rgba(255,111,15,.10)}
+  .k2pe-inw:focus-within{border-color:#FF6F0F;box-shadow:0 0 0 3px rgba(255,111,15,.16)}
+  .k2pe-in{flex:1 1 auto;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;
+    font-size:18px;font-weight:900;color:#1C1917;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+  .k2pe-in::placeholder{font-size:13.5px;font-weight:800;color:#B7A99A;letter-spacing:-.3px}
+  .k2pe-won{flex:none;font-size:12.5px;font-weight:900;color:#B08453;display:none}
+  .k2pe-inw.has .k2pe-won{display:inline}
+  .k2pe-ok{flex:none;height:46px;padding:0 14px;border-radius:12px;border:0;
+    background:linear-gradient(155deg,#FF8235,#FF6F0F);color:#fff;font-size:14px;font-weight:900;letter-spacing:-.3px;
+    box-shadow:0 10px 18px -12px rgba(255,111,15,.95);white-space:nowrap}
+  .k2pe-ok:active{opacity:.88}
+  @media (max-width:359px){
+    .k2c-price-btn{font-size:17px}
+    .k2c-price.k2c-none{font-size:11.5px;padding:3px 6px}
+    .k2pe-inw{height:44px;padding:0 8px}
+    .k2pe-in{font-size:17px}
+    .k2pe-in::placeholder{font-size:12.5px}
+    .k2pe-ok{height:44px;padding:0 11px;font-size:13px}
+  }
+
+  /* ── 토스트 안 ↩️ 복구 버튼 (금액 저장 직후 그 자리에서 되돌리기) ── */
+  .toast .toast-undo{
+    pointer-events:auto;display:inline-flex;align-items:center;gap:3px;margin-left:8px;vertical-align:1px;
+    height:26px;padding:0 9px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:900;letter-spacing:-.2px;
+    line-height:1;white-space:nowrap;
+  }
+  .toast .toast-undo:active{background:rgba(255,255,255,.32)}
+</style>
 </head>
 <body>
 
@@ -3279,6 +3362,8 @@
         <span class="k2sb-n" id="k2SearchN">0건</span>
         <button type="button" class="k2sb-x" id="k2SearchX" aria-label="검색어 지우기" title="검색어 지우기" disabled>✕</button>
       </div>
+      <!-- v52 — 스크롤해도 검색바와 함께 붙어 따라오는 '오늘 매출' 고정 바 (renderKs → v52PaintToday) -->
+      <button type="button" class="k2tb" id="k2TodayBar" aria-label="오늘 매출"></button>
     </div>
 
     <!-- ① 사진 2장 → ② 고칠 칸 → 📋 출고지시서 만들기 -->
@@ -7036,7 +7121,7 @@
     KS_S = { dispatches: [], done: [], trash: [], mode: 'off', err: '', stop: [] };
     KS_H = { dream: [], local: [], mode: 'off', stop: null };
     KS_TARGET = null;
-    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false; K2.list = 'wait'; K2.just = null; K2.q = ''; K2.date = '';
+    K2.undo = []; K2.view = 'sheet'; K2.manual = false; K2.sel = {}; K2.a = null; K2.b = null; K2.c = null; K2.box = ''; K2.src = 'main'; K2.dateEdit = {}; K2.busy = false; K2.list = 'wait'; K2.just = null; K2.q = ''; K2.date = ''; K2.priceEdit = {}; K2.priceDraft = {};
     try { sksReset(); } catch (e) {}
     lastRenderSig = '';
     try { urlCache.clear(); } catch (e) {}
@@ -14431,7 +14516,7 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '', date: '' };
+  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '', date: '', priceEdit: {}, priceDraft: {} };
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -15315,13 +15400,26 @@
     /* v38 — 수거번호 바로 아래 📅 출고 날짜 (눌러서 그 자리에서 수정·등록) */
     k2DateRow(it, ro).forEach(function (n) { el.appendChild(n); });
 
+    /* v52 — 금액 인라인 입력·수정: 0원/없음 카드는 [금액 입력 (원)][저장] 칸이 늘 보이고,
+       금액이 있는 카드는 금액(✏️)을 누르면 그 자리에서 고친다 */
+    var price = +it.price || 0;
+    var pEdit = !!K2.priceEdit[it.id] || price <= 0;
     var info = h('div', 'k2c-info');
     info.appendChild(h('p', 'k2c-nm', it.name || T('상품명 없음')));
-    var pr = h('span', 'k2c-price');
-    pr.appendChild(document.createTextNode(+it.price ? (+it.price).toLocaleString('en-US') : '0'));
-    pr.appendChild(h('em', null, '원'));
-    info.appendChild(pr);
+    if (price > 0) {
+      var pr = h('button', 'k2c-price k2c-price-btn' + (pEdit ? ' editing' : ''));
+      pr.type = 'button';
+      pr.appendChild(document.createTextNode(price.toLocaleString('en-US')));
+      pr.appendChild(h('em', null, '원'));
+      pr.appendChild(h('i', 'k2c-pen', '✏️'));
+      pr.setAttribute('aria-label', T('{no} 금액 {p} 수정', { no: noLabel(it.no) || it.collect || '', p: k2Won(price) }));
+      if (!pEdit) pr.addEventListener('click', function () { v52PriceEdit(it.id, ro); });
+      info.appendChild(pr);
+    } else {
+      info.appendChild(h('span', 'k2c-price k2c-none', T('금액 없음')));
+    }
     el.appendChild(info);
+    if (pEdit) el.appendChild(v52PriceRow(it, ro, price));
     if (!ro) {
       var dn = h('button', 'k2c-done');
       dn.type = 'button';
@@ -15511,6 +15609,39 @@
       k2UndoSave();
     }
     function finish(ok) { K2.undoBusy=false; k2PaintSel(); return ok; }
+    /* v52 — 금액 인라인 저장 되돌리기 (원래 금액으로) */
+    if (b.kind === 'price') {
+      var pOld = b.old || [], pIds = b.ids || [];
+      if (b.seller) {
+        var pre = pIds.map(function (id) { return (KS_S.dispatches || []).filter(function (r) { return r.id === id; })[0]; });
+        if (pre.some(function (r) { return !r; })) { toast(T('되돌릴 지시서가 없어요')); return Promise.resolve(false); }
+        if (sync.mode !== 'live' || !sync.fs) { toast(T('인터넷에 연결되면 되돌릴 수 있어요')); return Promise.resolve(false); }
+        K2.undoBusy = true; k2PaintSel();
+        try {
+          var bpatch = sync.fs.writeBatch(sync.db);
+          pre.forEach(function (r, i) { bpatch.set(sellerDoc('dispatches', r.id), { price: (+pOld[i] || 0), updatedAt: Date.now() }, { merge: true }); });
+          return bpatch.commit().then(function () {
+            pre.forEach(function (r, i) { r.price = (+pOld[i] || 0); r.updatedAt = Date.now(); });
+            consumed(); renderKs(true);
+            var t1 = $('toast'); if (t1) t1.classList.remove('k2ok');
+            toast(T('↩️ {no} 금액을 {p}으로 되돌렸어요', { no: noLabel(pre[0].no) || pre[0].kno || '', p: k2Won(+pOld[0] || 0) }));
+            return finish(true);
+          }, function () { toast(T('되돌리지 못했어요 · 인터넷을 확인해 주세요')); return finish(false); });
+        } catch (e0) { K2.undoBusy = false; k2PaintSel(); return Promise.resolve(false); }
+      }
+      var pTg = pIds.map(k2Find).filter(Boolean);
+      if (pTg.length !== pIds.length) { toast(T('되돌릴 지시서가 없어요')); return Promise.resolve(false); }
+      K2.undoBusy = true; k2PaintSel();
+      pTg.forEach(function (it, i) {
+        it.price = (+pOld[i] || 0); it.updatedAt = Date.now();
+        delete K2.priceEdit[it.id]; delete K2.priceDraft[it.id];
+      });
+      if (!saveItems()) { K2.undoBusy = false; k2PaintSel(); toast(T('되돌리지 못했어요')); return Promise.resolve(false); }
+      consumed(); renderKs(true); try { render(); } catch (e0) {}
+      var t2 = $('toast'); if (t2) t2.classList.remove('k2ok');
+      toast(T('↩️ {no} 금액을 {p}으로 되돌렸어요', { no: noLabel(pTg[0].no) || pTg[0].collect || '', p: k2Won(pTg[0].price) }));
+      return Promise.resolve(finish(true));
+    }
     if (b.kind === 'del' && b.seller) {
       var recs=(KS_S.trash || []).filter(function (r) { return (b.ids || []).indexOf(r.id)>=0; });
       if (recs.length !== (b.ids || []).length) { toast('되돌릴 지시서가 없어요'); return Promise.resolve(false); }
@@ -15561,6 +15692,7 @@
     v51FixDate();                    /* v51 — 고른 날짜에 남은 지시서가 없으면 전체로 되돌림 */
     /* 맨 위 오늘 출고·매출 카드와 서브탭은 두 화면 모두 늘 보인다 */
     k2PaintSum();
+    v52PaintToday();                 /* v52 — 스크롤해도 보이는 오늘 매출 고정 바 */
     ksRevRefreshIfOpen();
     k2PaintSrc();
     k2PaintSwitch();
@@ -17921,6 +18053,274 @@
         '{d} 날짜만 보기': 'Show only {d}',
         '✅ {no} 출고완료 · {p} 저장했어요': '✅ {no} shipped · saved {p}',
         '✅ {d} {n} 출고완료 · {p} 저장했어요': '✅ {d} {n} shipped · saved {p}'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════ v52 — 스크롤해도 보이는 당일 매출 바 · 카드 금액 인라인 입력 ══════════════════
+     · #k2TodayBar (검색바 바로 아래 sticky): 오늘(KST) 출고완료한 매출 — 당근 N건 · 셀러 M건 · 합계 P원
+       출고완료/이 날짜 출고/일괄 출고완료/복구/금액 저장 때 renderKs → 즉시 숫자 갱신 · 누르면 📊 매출확인
+     · k2Card 금액: 0원/없음 카드는 [금액 입력 (원)][저장] 인라인 칸이 늘 보이고,
+       금액이 있는 카드는 금액(✏️)을 누르면 그 자리에서 수정 — Enter · 저장 · 포커스 아웃 → 저장, Esc 취소
+       저장은 ↩️ 복구(큰 ↩️ 복구 버튼 + 토스트 안 ↩️ 복구) 가능 */
+  var V52_SEEN_P = null;
+  var V52_BUSY = {};
+
+  /* 오늘(KST) 완료된 매출 — 출고완료 누른 날(doneAt/doneIso)이 오늘인 완료 행.
+     출고 날짜(kdate)와 상관없이 오늘 눌러서 저장된 매출이 바로 합산된다. */
+  /* 다른 폰에서 ↩️ 복구(출고 대기로 되돌림)하면 이 폰의 localStorage 매출 사본(KS_H.local)이 남아
+     있어도 '완료'로 세지 않는다 — 지금 출고 대기/지시서면 완료가 아니다 (v52 클라우드 검증에서 발견) */
+  function v52SaleStillDone(r) {
+    if (r.src === 'seller') {
+      var sid = String(r.itemId || r.id || '');
+      if ((KS_S.dispatches || []).some(function (d) { return d.id === sid; })) return false;
+      return true;
+    }
+    var it = k2Find(r.itemId || r.id);
+    if (it && ksStage(it) < 2) return false;
+    return true;
+  }
+  function v52TodayDoneRows() {
+    var iso = k2TodayIso();
+    return ksSaleRows().filter(function (r) {
+      if (r._saleState !== 'done') return false;
+      if (!v52SaleStillDone(r)) return false;
+      var d = k2KstIso(r.doneAt) || String(r.doneIso || '').slice(0, 10);
+      return d === iso;
+    });
+  }
+  function v52TodayStat() {
+    var rows = v52TodayDoneRows();
+    var mine = rows.filter(function (r) { return r.src !== 'seller'; });
+    var sell = rows.filter(function (r) { return r.src === 'seller'; });
+    return { n: rows.length, p: k2Sum(rows), mineN: mine.length, mineP: k2Sum(mine), sellN: sell.length, sellP: k2Sum(sell) };
+  }
+  function v52PaintToday() {
+    var bar = $('k2TodayBar');
+    if (!bar) return;
+    var st = v52TodayStat();
+    var md = k2TodayMd();
+    bar.textContent = '';
+    bar.classList.toggle('zero', !st.n);
+    bar.dataset.n = String(st.n);
+    bar.dataset.p = String(st.p);
+    bar.dataset.mine = String(st.mineN);
+    bar.dataset.sell = String(st.sellN);
+    var lead = h('span', 'k2tb-lead');
+    lead.appendChild(h('i', 'k2tb-ic', '📊'));
+    lead.appendChild(h('span', 'k2tb-lb', T('오늘 {d} 매출', { d: md })));
+    bar.appendChild(lead);
+    var val = h('span', 'k2tb-val');
+    val.appendChild(h('b', 'k2tb-n', k2Cnt(st.n)));
+    val.appendChild(document.createTextNode(' · '));
+    val.appendChild(h('b', 'k2tb-p', (+st.p).toLocaleString('en-US')));
+    val.appendChild(h('em', null, T('원')));
+    bar.appendChild(val);
+    var src = h('span', 'k2tb-src');
+    src.appendChild(h('i', null, '🥕'));
+    src.appendChild(document.createTextNode(String(st.mineN)));
+    src.appendChild(h('i', null, '🛍️'));
+    src.appendChild(document.createTextNode(String(st.sellN)));
+    bar.appendChild(src);
+    bar.appendChild(h('span', 'k2tb-go', '›'));
+    bar.setAttribute('aria-label', T('오늘 {d} 매출', { d: k2DayLabel(md) }) + ' · ' + k2Cnt(st.n) + ' · ' + k2Won(st.p) + ' · ' + T('매출확인 열기'));
+    if (V52_SEEN_P !== null && st.p > V52_SEEN_P) {
+      bar.classList.remove('up'); void bar.offsetWidth; bar.classList.add('up');
+    }
+    V52_SEEN_P = st.p;
+  }
+
+  /* ── 카드 금액 인라인 입력·수정 ── */
+  function v52PriceRaw(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    if (d.length > 9) d = d.slice(0, 9);
+    return d;
+  }
+  function v52Fmt(v) {
+    var d = v52PriceRaw(v);
+    return d ? (+d).toLocaleString('en-US') : '';
+  }
+  function v52CardTarget(ro, id) {
+    if (ro) {
+      var rec = null;
+      (KS_S.dispatches || []).forEach(function (r) { if (r.id === id) rec = r; });
+      return rec ? { src: 'seller', id: id, price: +rec.price || 0, ref: rec } : null;
+    }
+    var it = k2Find(id);
+    return it ? { src: 'dream', id: id, price: +it.price || 0, ref: it } : null;
+  }
+  function v52PriceEdit(id, ro) {
+    var t = v52CardTarget(ro, id);
+    if (!t) return;
+    K2.priceEdit[id] = 1;
+    K2.priceDraft[id] = t.price ? String(t.price) : '';
+    renderKs(true);
+    setTimeout(function () {
+      var q = document.querySelector('#k2Cards .k2card[data-id="' + id + '"] .k2pe-in, #k2SellerCards .k2card[data-id="' + id + '"] .k2pe-in');
+      if (q) { try { q.focus(); var n = q.value.length; q.setSelectionRange(n, n); } catch (e) {} }
+    }, 30);
+  }
+  function v52CancelEdit(id) {
+    delete K2.priceEdit[id];
+    delete K2.priceDraft[id];
+    renderKs(true);
+  }
+  function v52ToastUndo(msg, vars) {
+    toast(msg, vars);
+    var t = $('toast');
+    if (!t) return;
+    t.classList.add('k2ok');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast-undo';
+    b.textContent = '↩️ ' + T('복구');
+    b.setAttribute('aria-label', T('방금 저장한 금액 되돌리기'));
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); k2UndoLast(); });
+    t.appendChild(b);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); t.classList.remove('k2ok'); }, 3600);
+  }
+  function v52PriceSave(ro, id, raw) {
+    var tgt = v52CardTarget(ro, id);
+    if (!tgt) { delete K2.priceEdit[id]; delete K2.priceDraft[id]; return false; }
+    var n = +v52PriceRaw(raw) || 0;
+    var old = tgt.price;
+    if (!n || n === old) {
+      delete K2.priceDraft[id]; delete K2.priceEdit[id];
+      renderKs(true);
+      return false;
+    }
+    if (ro) {
+      if (sync.mode !== 'live' || !sync.fs) { toast(T('인터넷에 연결되면 저장할 수 있어요')); return false; }
+      try {
+        sync.fs.setDoc(sellerDoc('dispatches', id), { price: n, updatedAt: Date.now() }, { merge: true }).then(function () {
+          (KS_S.dispatches || []).forEach(function (r) { if (r.id === id) { r.price = n; r.updatedAt = Date.now(); } });
+          delete K2.priceEdit[id]; delete K2.priceDraft[id];
+          K2.undo = [{ kind: 'price', seller: true, ids: [id], old: [old], at: Date.now() }].concat(K2.undo || []).slice(0, 5);
+          k2UndoSave(); renderKs(true);
+          v52ToastUndo('💰 {no} 금액 {p} 저장했어요', { no: noLabel(tgt.ref.no) || tgt.ref.kno || '', p: k2Won(n) });
+        }, function () { toast(T('저장하지 못했어요 · 인터넷을 확인해 주세요')); });
+      } catch (e) { toast(T('저장하지 못했어요 · 인터넷을 확인해 주세요')); }
+      return true;
+    }
+    var it = k2Find(id);
+    if (!it) return false;
+    it.price = n;
+    it.updatedAt = Date.now();
+    delete K2.priceEdit[id]; delete K2.priceDraft[id];
+    K2.undo = [{ kind: 'price', seller: false, ids: [id], old: [old], at: Date.now() }].concat(K2.undo || []).slice(0, 5);
+    k2UndoSave();
+    saveItems();
+    renderKs(true);
+    try { render(); } catch (e) {}
+    v52ToastUndo('💰 {no} 금액 {p} 저장했어요', { no: noLabel(it.no) || it.collect || '', p: k2Won(n) });
+    return true;
+  }
+  function v52PriceCommit(ro, id, raw) {
+    var digits = v52PriceRaw(raw);
+    var t = v52CardTarget(ro, id);
+    if (!t) return;
+    if (!digits) {
+      if (t.price > 0) {
+        toast(T('금액을 입력해 주세요'));
+        var q = document.querySelector('.k2pe[data-id="' + id + '"] .k2pe-in');
+        if (q) { try { q.focus(); } catch (e) {} }
+      }
+      return;
+    }
+    if ((+digits) === t.price) { v52CancelEdit(id); return; }
+    V52_BUSY[id] = 1;
+    v52PriceSave(ro, id, digits);
+    setTimeout(function () { delete V52_BUSY[id]; }, 420);
+  }
+  function v52PriceRow(it, ro, price) {
+    var need = price <= 0;
+    var row = h('div', 'k2pe' + (need ? ' need' : ' edit'));
+    row.dataset.id = it.id;
+    var inw = h('span', 'k2pe-inw');
+    var inp = document.createElement('input');
+    inp.className = 'k2pe-in';
+    inp.type = 'text';
+    inp.inputMode = 'numeric';
+    inp.autocomplete = 'off';
+    inp.setAttribute('enterkeyhint', 'done');
+    inp.placeholder = T('금액 입력 (원)');
+    inp.setAttribute('aria-label', (noLabel(it.no) || it.collect || '') + ' ' + T('금액 입력 (원)'));
+    var init = K2.priceDraft[it.id];
+    if (init === undefined) init = price > 0 ? String(price) : '';
+    inp.value = v52Fmt(init);
+    if (inp.value) inw.classList.add('has');
+    inp.addEventListener('input', function () {
+      var digits = v52PriceRaw(inp.value);
+      inp.value = digits ? (+digits).toLocaleString('en-US') : '';
+      K2.priceDraft[it.id] = digits;
+      inw.classList.toggle('has', !!digits);
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); v52PriceCommit(ro, it.id, inp.value); }
+      else if (e.key === 'Escape') { e.preventDefault(); v52CancelEdit(it.id); }
+    });
+    inp.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (V52_BUSY[it.id]) return;
+        var live = document.querySelector('.k2pe[data-id="' + it.id + '"] .k2pe-in');
+        if (!live || live !== inp) return;
+        if (document.activeElement === inp) return;
+        if (v52PriceRaw(inp.value)) v52PriceCommit(ro, it.id, inp.value);
+        else if (price > 0) v52CancelEdit(it.id);
+      }, 180);
+    });
+    inw.appendChild(inp);
+    inw.appendChild(h('b', 'k2pe-won', T('원')));
+    row.appendChild(inw);
+    var okB = h('button', 'k2pe-ok', T('저장'));
+    okB.type = 'button';
+    okB.setAttribute('aria-label', T('금액 저장'));
+    okB.addEventListener('mousedown', function (e) { e.preventDefault(); });     /* blur 대신 클릭으로 저장 */
+    okB.addEventListener('click', function () { v52PriceCommit(ro, it.id, inp.value); });
+    row.appendChild(okB);
+    return row;
+  }
+  (function v52Bind() {
+    var tb = $('k2TodayBar');
+    if (tb) tb.addEventListener('click', function () { try { ksRevOpen(); } catch (e) {} });
+    try { v52PaintToday(); } catch (e) {}
+  })();
+  (function v52Dict() {
+    try {
+      var th = {
+        '오늘 {d} 매출': 'ยอดขายวันนี้ {d}',
+        '매출확인 열기': 'เปิดดูยอดขาย',
+        '금액 입력 (원)': 'ใส่จำนวนเงิน (วอน)',
+        '금액 없음': 'ยังไม่มีจำนวนเงิน',
+        '금액 저장': 'บันทึกจำนวนเงิน',
+        '금액 수정': 'แก้ไขจำนวนเงิน',
+        '금액을 입력해 주세요': 'กรุณาใส่จำนวนเงิน',
+        '💰 {no} 금액 {p} 저장했어요': '💰 {no} บันทึกจำนวนเงิน {p} แล้ว',
+        '↩️ {no} 금액을 {p}으로 되돌렸어요': '↩️ คืนจำนวนเงิน {no} เป็น {p} แล้ว',
+        '{no} 금액 {p} 수정': 'แก้ไขจำนวนเงิน {no} {p}',
+        '방금 저장한 금액 되돌리기': 'ย้อนกลับจำนวนเงินที่เพิ่งบันทึก'
+      };
+      var en = {
+        '오늘 {d} 매출': 'Today {d} sales',
+        '매출확인 열기': 'Open sales',
+        '금액 입력 (원)': 'Enter amount (KRW)',
+        '금액 없음': 'No amount',
+        '금액 저장': 'Save amount',
+        '금액 수정': 'Edit amount',
+        '금액을 입력해 주세요': 'Enter an amount',
+        '💰 {no} 금액 {p} 저장했어요': '💰 {no} amount {p} saved',
+        '↩️ {no} 금액을 {p}으로 되돌렸어요': '↩️ {no} amount restored to {p}',
+        '{no} 금액 {p} 수정': 'Edit {no} amount {p}',
+        '방금 저장한 금액 되돌리기': 'Undo the amount just saved'
       };
       Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
       Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
