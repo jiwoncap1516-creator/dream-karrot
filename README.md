@@ -9,6 +9,7 @@
 **② [높음] 2번 탭(49건 · 이미지 394개) 새로고침 크래시 방지 — 점진 렌더**
 - `renderShare`: 처음 **12장**(`SHARE_BATCH`)만 그리고 아래 **`[더 보기 · 남은 N건]`**(`#shMore`) 버튼 + 아래로 내리면 `IntersectionObserver` 로 다음 12장 자동 추가. 필터·검색이 바뀌면 처음 12장부터, 같은 조건이면 펼친 만큼 유지. **검색·전체선택·필터는 데이터 전체 기준**(검색 점프 ▼ 가 아직 안 그린 카드로 가면 그 카드까지 펼쳐서 이동). 보던 스크롤 위치 복원(`uiRestore`) 때도 필요한 만큼 펼침.
 - 모든 썸네일 `loading="lazy" decoding="async"`(메인·마지막 컷 포함) · `.scard` `content-visibility:auto; contain-intrinsic-size:auto 620px`.
+- 사진 선반입(`SHARE_PRELOAD`) 6→2장 · `sharePreNext` 의 중복 `sharePaintStrip` 제거 — 새로고침 직후 720×960 원본 data URL 을 한꺼번에 디코드하던 메모리 피크를 줄임.
 
 **③ [중간] 첫 스냅샷 전 '0건 빈 화면' → `⏳ 불러오는 중…`**
 - 2번 탭 `share.ready`(첫 공유함 스냅샷) · 3번 탭/4번 탭 `sync.itemsReady`(첫 상품 스냅샷) · 4번 탭 `KS_S.mode==='wait'` 기준. 빈 목록 자리에만 로딩을 띄우고(로컬에 이미 있는 카드는 먼저 보임), 오프라인(`sync.mode==='local'`)은 기존 '연결되지 않았어요' 그대로. `renderSig`·`renderBj` 시그니처에 로딩 상태 포함.

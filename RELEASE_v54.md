@@ -15,6 +15,7 @@
 - 처음 **12장**(`SHARE_BATCH`)만 렌더 + **`[더 보기 · 남은 N건]`**(`#shMore`) 버튼 · `IntersectionObserver`(rootMargin 320px) 로 아래로 내리면 다음 12장 자동 추가. 필터/검색이 바뀌면 12장부터, 같은 조건이면 펼친 만큼 유지(`share.showKey` · `share.shown`).
 - 검색·전체선택·필터는 **전체 데이터 기준 유지** — `shareJumpScroll` 이 아직 안 그린 카드로 가면 그 카드까지 펼쳐서 이동. 스크롤 복원(`uiRestore`) 중이면 저장 위치까지 `shareGrowTo`.
 - 썸네일 전부 `loading="lazy" decoding="async"`(`v37Tile`) · `.scard { content-visibility:auto; contain-intrinsic-size:auto 620px }`.
+- 사진 선반입 `SHARE_PRELOAD` 6→2 · `sharePreNext` 중복 `sharePaintStrip` 제거 (새로고침 직후 큰 원본 data URL 대량 디코드로 생기던 메모리 피크 감소).
 - 결과: 49건·이미지 394개(12.9MB DOM·32,533px) → **처음 12장(이미지 96개)** 만 그리고 나머지는 내릴 때/버튼으로. 새로고침 3/3 크래시 0.
 
 ## 3) 첫 스냅샷 전 `⏳ 불러오는 중…`
