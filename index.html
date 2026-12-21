@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="52">
+<html lang="ko" data-app-version="53">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v53 (2026-12-21) — 🔒 전앱 화면·입력·사진 유지: 4번 탭 🥕 당근 출고(사진 2~3장 → AI 5칸 → 지시서)의
+       올리던 사진(IndexedDB kv 'k2' · Blob)과 품번·출고 날짜·수거번호·상품명·판매금액 칸, 보던 화면(만들기/목록·검색어·날짜 칩)을
+       입력 즉시(localStorage dkpw_k2_draft_v1) 저장 → 카메라·앨범·다른 앱 전환·새로고침 뒤 그대로 복원 · 출고지시서 완료 때만 초안 삭제
+     · 열어 둔 안내 시트(더보기·복사·수동등록·주소)도 uiState.sheet 로 기억 · sw 캐시 dream-karrot-v53
      v50 (2026-12-20) — 서버 재연결 · 새로고침: 헤더 제목 옆 알약 [🔄 ● 실시간/끊김/연결 중…] + 끊김·연결 중일 때만 노란 배너
      · 승인 시안 그대로 · 알약·배너 탭 = 로컬(dkpw_* · LS_UI · LS_SHARE_DRAFT · LS_DELETED · 사진 · 입력 중 칸) 유지,
        dream-karrot-* 서비스워커 캐시만 삭제 + registration.update() → getDocsFromServer 로 items·share·meta·seller·ksales 직접 읽어 기존 병합 규칙으로 반영 → render()
@@ -7165,17 +7169,18 @@
   /* ══════════════════ v44 · 보던 화면·스크롤 기억 (모드별 분리 · 알트탭/새로고침 후 그 자리로) ══════════════════
      localStorage 키 dkpw_ui_v1(매장) / dkonly_ui_v1(당근셀러) — {tab, share(필터), shQ(검색어), scroll:{탭:y}} */
   var LS_UI = 'dkpw_ui_v1';
-  var uiState = { tab: '', share: 'wait', shQ: '', scroll: {} };
+  var uiState = { tab: '', share: 'wait', shQ: '', scroll: {}, sheet: '' };
   var uiScrollTimer = null, uiRestore = null, uiBusy = false;
   function uiLoad() {
     LS_UI = lk('dkpw_ui_v1');
-    uiState = { tab: '', share: 'wait', shQ: '', scroll: {} };
+    uiState = { tab: '', share: 'wait', shQ: '', scroll: {}, sheet: '' };
     try {
       var raw = JSON.parse(localStorage.getItem(LS_UI) || '{}');
       if (raw && typeof raw === 'object') {
         if (raw.share === 'wait' || raw.share === 'done' || raw.share === 'all') uiState.share = raw.share;
         if (typeof raw.shQ === 'string') uiState.shQ = raw.shQ;
         if (typeof raw.tab === 'string') uiState.tab = raw.tab;
+        if (typeof raw.sheet === 'string') uiState.sheet = raw.sheet;
         if (raw.scroll && typeof raw.scroll === 'object') {
           Object.keys(raw.scroll).forEach(function (k) {
             var v = Number(raw.scroll[k]);
@@ -7192,6 +7197,7 @@
         uiState.share = (state.share === 'done' || state.share === 'all' || state.share === 'wait') ? state.share : 'wait';
         uiState.shQ = String(state.shQ || '');
       }
+      if (uiState.sheet && !$('gate').hidden) uiState.sheet = '';
       localStorage.setItem(LS_UI, JSON.stringify(uiState));
     } catch (e) {}
   }
@@ -7270,6 +7276,8 @@
     paintHeadNo();
     try { restoreCaptureMediaDraft(); } catch (e) {}
     if (isSeller()) { try { sksLoad(); } catch (e) {} }
+    if (isSeller()) { try { sksPhotosRestore(); } catch (e) {} }   /* v53 — 당근셀러 출고지시서 올리던 사진 2장 복원 */
+    try { restoreK2Draft(); } catch (e) {}   /* v53 — 4번 탭 사진·5칸 초안 복원 */
     /* v44 — 보던 필터·검색어·탭·스크롤 자리 복원 (모드별 ui 키) */
     uiLoad();
     state.share = uiState.share || 'wait';
@@ -7288,6 +7296,10 @@
     var y0 = uiState.scroll[tab] || 0;
     if (y0 > 8) uiStartRestore(tab, y0);
     else { try { window.scrollTo(0, 0); } catch (e) {} }
+    /* v53 — 열어 둔 안내 시트(더보기·복사·수동등록·주소)는 새로고침 뒤에도 그대로 */
+    if (uiState.sheet && K2_SHEET_KEEP[uiState.sheet] && $(uiState.sheet)) {
+      try { $(uiState.sheet).classList.add('on'); syncLock(); } catch (e) {}
+    }
     if (sync.mode === 'live') bindWorkspaceListeners();
     try { netPaint(); } catch (e) {}
   }
@@ -10314,8 +10326,15 @@
   }
 
   /* ══════════════════ 시트 · 설치 · 기타 ══════════════════ */
-  function openSheet(id) { $(id).classList.add('on'); syncLock(); }
-  function closeSheet(id) { $(id).classList.remove('on'); syncLock(); }
+  function openSheet(id) {
+    $(id).classList.add('on'); syncLock();
+    /* v53 — 열린 안내 시트 기억 */
+    if (AUTH && K2_SHEET_KEEP[id]) { uiState.sheet = id; uiSave(); }
+  }
+  function closeSheet(id) {
+    $(id).classList.remove('on'); syncLock();
+    if (uiState.sheet === id) { uiState.sheet = ''; uiSave(); }
+  }
 
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -15202,18 +15221,21 @@
   /* v35 — 4번 탭에 들어오면 기본은 📋 출고지시서 전체 목록.
      사진·칸을 채워 작업 중인 만들기 화면은 그대로 둔다 */
   function k2EnterTab() {
-    if (!k2FormBusy()) K2.manual = false;
+    /* v53 — 초안으로 되살린 '만들기' 화면은 그대로 둔다 */
+    if (!k2FormBusy() && K2.view !== 'form') K2.manual = false;
   }
   function k2GoForm() {
     K2.view = 'form';
     K2.manual = true;
     renderKs(true);
+    try { k2DraftSaveText(); } catch (e) {}
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
   function k2GoSheet() {
     K2.view = 'sheet';
     K2.manual = true;
     renderKs(true);
+    try { k2DraftSaveText(); } catch (e) {}
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
   }
 
@@ -15795,6 +15817,7 @@
       if (old && old.url) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
       K2[which] = { blob: blob, url: URL.createObjectURL(blob) };
       k2PaintShots();
+      try { k2DraftSaveText(); k2DraftSavePhotos(); } catch (e) {}   /* v53 — 올린 사진 즉시 초안 저장 */
       if ((K2.a && K2.b) || (K2.a && K2.c) || (K2.b && K2.c)) k2Ai();
       else k2PaintAi('idle');
     }).catch(function () { toast(T('사진 저장에 실패했어요')); });
@@ -15893,6 +15916,7 @@
     var pr = parsePrice(o.price);
     if (pr) $('k2Price').value = pr.toLocaleString('en-US');
     if (o.box) K2.box = String(o.box).replace(/\s+/g, ' ').trim().slice(0, 30);
+    try { if (K2.view !== 'form') { K2.view = 'form'; K2.manual = true; } k2DraftSaveText(); } catch (e) {}   /* v53 */
   }
   function k2FilledText(o) {
     var labs = [];
@@ -15926,6 +15950,7 @@
     k2PaintShots();
     k2PaintAi('idle');
     try { $('k2FileA').value = ''; $('k2FileB').value = ''; $('k2FileC').value = ''; } catch (e) {}
+    try { k2DraftClear(); } catch (e) {}   /* v53 — 출고지시서로 저장했으니 초안 비움 */
   }
   function k2Make() {
     var no = String(($('k2No') || {}).value || '').trim();
@@ -16194,12 +16219,32 @@
       return n > keep ? Object.assign({}, r, { img: '', img2: '', src: '' }) : r;
     });
   }
+  /* v53 — 당근셀러 작업공간의 출고지시서 올리던 사진 2장(초안)도 IndexedDB(kv 'ks_photos')로 · localStorage 에는 글자만 */
+  function sksPhotosSave(list) {
+    var arr = (Array.isArray(list) ? list : []).filter(function (x) { return x && /^data:/.test(String(x || '')); }).slice(0, 2);
+    if (!arr.length) { try { draftIdbDel('ks_photos'); } catch (e) {} return; }
+    try { draftIdbSet('ks_photos', { photos: arr, at: Date.now() }); } catch (e) {}
+  }
+  function sksPhotosRestore() {
+    if (!isSeller()) return Promise.resolve(false);
+    if (sks.form.photos && sks.form.photos.some(Boolean)) return Promise.resolve(false);
+    return draftIdbGet('ks_photos').then(function (m) {
+      if (!m || !Array.isArray(m.photos) || !m.photos.length) return false;
+      sks.form.photos = [m.photos[0] || '', m.photos[1] || ''];
+      if (sks.sub === 'make' || sks.form.editingId) {
+        if (state.tab === 'kship') sksRender(true);
+      }
+      return true;
+    }).catch(function () { return false; });
+  }
   function sksSave() {
+    try { sksPhotosSave(sks.form.photos); } catch (e) {}
+    var formSlim = Object.assign({}, sks.form, { photos: [] });
     var steps = [9999, 6, 0];
     for (var i = 0; i < steps.length; i++) {
       try {
         localStorage.setItem(LS_KS, JSON.stringify({
-          form: sks.form, sub: sks.sub, sales: sks.sales, seq: sks.seq, rangeFrom: sks.rangeFrom, rangeTo: sks.rangeTo,
+          form: formSlim, sub: sks.sub, sales: sks.sales, seq: sks.seq, rangeFrom: sks.rangeFrom, rangeTo: sks.rangeTo,
           dispatches: sksSlimList(sks.dispatches, steps[i]), done: sksSlimList(sks.done, steps[i])
         }));
         return true;
@@ -16221,8 +16266,9 @@
         if (raw.form && typeof raw.form === 'object') sks.form = Object.assign(sks.form, raw.form);
         if (!Array.isArray(sks.form.photos)) sks.form.photos = [];
         if (typeof sks.form.editingId !== 'string') sks.form.editingId = '';
-        /* v7 — 예전 버전이 sub:'make'로 저장해 둔 폰도 새로고침하면 바로 전체 지시서 목록으로 시작한다 */
+        /* v53 — 출고지시서 만들기 화면에서 새로고침·앱 전환돼도 그 화면 그대로 */
         if (raw.sub === 'done' || raw.sub === 'sales') sks.sub = 'sales';
+        else if (raw.sub === 'make') sks.sub = 'make';
         else sks.sub = 'list';
         if (Array.isArray(raw.dispatches)) sks.dispatches = raw.dispatches.map(sksNormRec);
         if (Array.isArray(raw.done)) sks.done = raw.done.map(sksNormRec);
@@ -18639,6 +18685,116 @@
     } catch (e) {}
     netLastInput = null;
   }
+
+
+  /* ══════════════════ v53 — 전앱 화면·입력·사진 유지 (4번 탭 당근 출고 초안) ══════════════════
+     카메라·앨범을 다녀오거나 다른 앱 전환·새로고침으로 탭이 다시 열려도
+     올려 둔 사진 2~3장(K2.a/b/c)과 적은 5칸, 보던 화면(만들기/목록·검색어·날짜 칩)을 그대로 되살린다.
+     · 글자·화면: localStorage lk('dkpw_k2_draft_v1') — 입력 즉시(디바운스 없음)
+     · 사진 Blob : IndexedDB openDraftDB() kv 'k2' — shrinkFile 로 줄인 Blob 원본 그대로
+     · 비우는 곳: 📋 출고지시서 만들기 완료(k2ResetForm) 때만 — 사진 교체는 덮어쓰기 */
+  var LS_K2_DRAFT = 'dkpw_k2_draft_v1';
+  var k2DraftLoading = false;
+  function k2DraftKey() { return lk(LS_K2_DRAFT); }
+  function k2DraftSnap() {
+    return {
+      v: 1, at: Date.now(),
+      no: $('k2No') ? $('k2No').value : '',
+      kno: $('k2Kno') ? $('k2Kno').value : '',
+      name: $('k2Name') ? $('k2Name').value : '',
+      price: $('k2Price') ? $('k2Price').value : '',
+      date: $('k2Date') ? $('k2Date').value : '',
+      dateIso: ($('k2Date') && $('k2Date').dataset.shipIso) || ($('k2DatePick') ? $('k2DatePick').value : ''),
+      box: K2.box || '',
+      view: K2.view || 'sheet', manual: !!K2.manual,
+      src: K2.src || 'main', list: K2.list || 'wait', q: K2.q || '', dateFilter: K2.date || ''
+    };
+  }
+  function k2DraftSaveText() {
+    if (k2DraftLoading || !AUTH || isSeller()) return;
+    try { localStorage.setItem(k2DraftKey(), JSON.stringify(k2DraftSnap())); } catch (e) {}
+  }
+  function k2DraftSavePhotos() {
+    if (!AUTH || isSeller()) return;
+    var shots = { at: Date.now() };
+    ['a', 'b', 'c'].forEach(function (w) { if (K2[w] && K2[w].blob) shots[w] = K2[w].blob; });
+    if (!shots.a && !shots.b && !shots.c) { try { draftIdbDel('k2'); } catch (e) {} return; }
+    try { draftIdbSet('k2', shots); } catch (e) {}
+  }
+  function k2DraftHas() {
+    return !!(K2.a || K2.b || K2.c || (typeof k2FormBusy === 'function' && k2FormBusy()));
+  }
+  function k2DraftClear() {
+    try { localStorage.removeItem(k2DraftKey()); } catch (e) {}
+    try { draftIdbDel('k2'); } catch (e) {}
+  }
+  /* 부팅·작업공간 전환 뒤 — 저장해 둔 글자·사진을 되살린다 (그사이 새로 입력했으면 건드리지 않는다) */
+  function restoreK2Draft() {
+    if (!AUTH || isSeller()) return Promise.resolve(false);
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(k2DraftKey()) || 'null'); } catch (e) { d = null; }
+    var busyNow = k2DraftHas();
+    if (d && typeof d === 'object' && !busyNow) {
+      k2DraftLoading = true;
+      if (typeof d.no === 'string' && $('k2No')) $('k2No').value = d.no;
+      if (typeof d.kno === 'string' && $('k2Kno')) $('k2Kno').value = d.kno;
+      if (typeof d.name === 'string' && $('k2Name')) $('k2Name').value = d.name;
+      if (typeof d.price === 'string' && $('k2Price')) $('k2Price').value = d.price;
+      if (typeof d.date === 'string' && $('k2Date')) {
+        $('k2Date').value = d.date;
+        var iso = d.dateIso || (typeof kdtISO === 'function' ? kdtISO(d.date) : '');
+        if (iso) { $('k2Date').dataset.shipIso = iso; if ($('k2DatePick')) $('k2DatePick').value = iso; }
+      }
+      if (typeof d.box === 'string') K2.box = d.box;
+      if (d.view === 'form' || d.view === 'sheet') { K2.view = d.view; if (d.manual) K2.manual = true; }
+      if (d.src === 'seller' || d.src === 'main') K2.src = d.src;
+      if (d.list === 'done' || d.list === 'wait') K2.list = d.list;
+      if (typeof d.q === 'string') K2.q = d.q;
+      if (typeof d.dateFilter === 'string') K2.date = d.dateFilter;
+      k2DraftLoading = false;
+    }
+    return draftIdbGet('k2').then(function (m) {
+      if (!m) return false;
+      var applied = false;
+      ['a', 'b', 'c'].forEach(function (w) {
+        if (m[w] && !K2[w]) {
+          try {
+            var blob = (typeof Blob !== 'undefined' && m[w] instanceof Blob) ? m[w] : new Blob([m[w]], { type: 'image/jpeg' });
+            K2[w] = { blob: blob, url: URL.createObjectURL(blob) };
+            applied = true;
+          } catch (e) {}
+        }
+      });
+      if (applied) {
+        K2.view = 'form';
+        K2.manual = true;
+        try { k2PaintShots(); } catch (e) {}
+        try { k2PaintAi('idle'); } catch (e) {}
+        if (state.tab === 'kship') { try { renderKs(true); } catch (e) {} }
+      }
+      return applied;
+    }).catch(function () { return false; });
+  }
+  /* v53 — 열어 둔 안내 시트도 기억 (새로고침 뒤 그대로) */
+  var K2_SHEET_KEEP = { moreSheet: 1, copySheet: 1, manualSheet: 1, addrSheet: 1 };
+  var v53BindDone = false;
+  function v53Bind() {
+    if (v53BindDone) return;
+    v53BindDone = true;
+    ['k2No', 'k2Kno', 'k2Name', 'k2Price', 'k2Date', 'k2DatePick'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.addEventListener('input', function () { k2DraftSaveText(); });
+      el.addEventListener('change', function () { k2DraftSaveText(); });
+    });
+    var sq = $('k2Search');
+    if (sq) sq.addEventListener('input', function () { k2DraftSaveText(); });
+    ['k2SegWait', 'k2SegDone', 'k2SrcMain', 'k2SrcSeller', 'k2Make'].forEach(function (id) {
+      var el = $(id); if (el) el.addEventListener('click', function () { setTimeout(k2DraftSaveText, 0); });
+    });
+    window.addEventListener('pagehide', function () { try { k2DraftSaveText(); } catch (e) {} });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { try { k2DraftSaveText(); } catch (e) {} } });
+  }
+  v53Bind();
 
   /* ══════════════════ 시작 ══════════════════ */
   initI18nHtml();
