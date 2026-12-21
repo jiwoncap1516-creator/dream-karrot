@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="53">
+<html lang="ko" data-app-version="54">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -3140,6 +3140,107 @@
   }
   .toast .toast-undo:active{background:rgba(255,255,255,.32)}
 </style>
+<!-- ══════ v54 시안 — 같은 날 중복 체크 (수거번호 · 사진) (미리보기 사본 전용) ══════ -->
+<style id="v54-style">
+  /* ── 만들기 화면 경고 박스 — 수거번호 칸 바로 아래(#v54KnoWarn) · 사진 줄 바로 아래(#v54PhotoWarn) ── */
+  .v54warn{
+    display:flex;flex-direction:column;gap:8px;min-width:0;
+    background:#FFF4EE;border:2px solid #FF6B3D;border-radius:16px;padding:10px 11px 11px;
+    box-shadow:0 16px 30px -20px rgba(224,58,10,.75);
+  }
+  .v54warn[hidden]{display:none}
+  .v54w-head{display:flex;align-items:center;gap:6px;min-width:0}
+  .v54w-ic{font-style:normal;font-size:16px;line-height:1;flex:none}
+  .v54w-head b{font-size:14px;font-weight:900;letter-spacing:-.3px;color:#C2340C;line-height:1.2;min-width:0}
+  .v54w-sub{margin:0;font-size:11.5px;font-weight:800;color:#9A4A2A;line-height:1.35;letter-spacing:-.2px;word-break:keep-all}
+  .v54w-sub b{color:#C2340C;font-weight:900}
+  .v54w-item{display:flex;align-items:center;gap:9px;min-width:0;background:#fff;border:1.5px solid #FFD2B0;border-radius:13px;padding:7px;min-height:76px}
+  .v54w-thumb{flex:none;width:62px;height:62px;border-radius:11px;overflow:hidden;background:#EFEAE2;display:grid;place-items:center}
+  .v54w-thumb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+  .v54w-ph{font-style:normal;font-size:22px;opacity:.45}
+  .v54w-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .v54w-no{font-size:10.5px;font-weight:900;color:#E15E06;letter-spacing:.1px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v54w-nm{margin:0;font-size:13px;font-weight:900;color:#1C1917;letter-spacing:-.3px;line-height:1.25;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .v54w-meta{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+  .v54w-meta b{font-size:13.5px;font-weight:900;color:#E15E06;letter-spacing:-.3px;flex:none}
+  .v54w-meta span{font-size:10.5px;font-weight:800;color:#8A7862;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .v54w-st{align-self:flex-start;font-size:10px;font-weight:900;border-radius:999px;padding:2px 7px;line-height:1.3;white-space:nowrap}
+  .v54w-st.wait{background:#FFF1E6;color:#C2410C;border:1px solid #FFD2B0}
+  .v54w-st.done{background:#EAF6EE;color:#1B7A40;border:1px solid #C9E7D4}
+  .v54w-more{margin:0;font-size:11px;font-weight:900;color:#C2340C}
+  /* 사진 비교 — 방금 올린 사진 vs 같은 날 기존 사진 */
+  .v54w-cmp{display:flex;align-items:stretch;gap:6px;min-width:0}
+  .v54w-cmpc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .v54w-cmpimg{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#EFEAE2;
+    border:2px solid #FF6F0F;box-shadow:0 10px 18px -14px rgba(225,94,6,.8)}
+  .v54w-cmpc.ex .v54w-cmpimg{border-color:#B9AFA1}
+  .v54w-cmpimg img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+  .v54w-cmpimg i{position:absolute;left:5px;top:5px;font-style:normal;font-size:9.5px;font-weight:900;color:#fff;background:rgba(28,25,23,.66);border-radius:6px;padding:2px 5px;line-height:1.2}
+  .v54w-cmpc span{font-size:10.5px;font-weight:900;color:#5B4A3A;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v54w-vs{flex:none;align-self:center;width:30px;height:30px;border-radius:50%;background:#FF6F0F;color:#fff;
+    font-size:10px;font-weight:900;display:grid;place-items:center;letter-spacing:.3px;box-shadow:0 8px 14px -8px rgba(255,111,15,.95)}
+  .v54w-btns{display:flex;gap:6px;min-width:0}
+  .v54w-b{flex:1 1 0;min-width:0;height:46px;padding:0 5px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+  .v54w-b.go{background:#fff;border:1.6px solid #FF6F0F;color:#E15E06}
+  .v54w-b.go:active{background:#FFF1E6}
+  .v54w-b.pick{background:#fff;border:1.6px solid #E4DCD1;color:#3A3630}
+  .v54w-b.pick:active{background:#F6F2EC}
+  .v54w-b.force{background:#fff;border:1.6px solid #E4DCD1;color:#6E675D}
+  .v54w-b.force:active{background:#F6F2EC}
+  .v54w-btns.three .v54w-b{font-size:12px;padding:0 3px;gap:2px}
+  @keyframes v54shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .v54warn.v54shake{animation:v54shake .42s ease}
+  @media (max-width:359px){
+    .v54warn{padding:8px 8px 9px;gap:7px}
+    .v54w-head b{font-size:12.5px}
+    .v54w-sub{font-size:10.5px}
+    .v54w-thumb{width:52px;height:52px}
+    .v54w-nm{font-size:12px}
+    .v54w-b{height:42px;font-size:12px}
+    .v54w-btns.three .v54w-b{font-size:10.5px;letter-spacing:-.4px}
+    .v54w-vs{width:24px;height:24px;font-size:9px}
+  }
+
+  /* ── 목록 카드 맨 위 중복 배지 (⚠️ 중복 수거번호 / ⚠️ 중복 사진) ── */
+  .v54badges{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+  .v54badges[hidden]{display:none}
+  .v54b{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;
+    border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .v54b-kno{background:#FFECE3;color:#C2340C;border:1.5px solid #FF8A5C}
+  .v54b-photo{background:#FFF6E0;color:#9A5B00;border:1.5px solid #F5C451}
+  .k2card.v54dup{border-color:#FF9A6B;box-shadow:0 0 0 2px rgba(255,107,61,.12),0 18px 34px -26px rgba(224,58,10,.7)}
+  .k2dcard.v54dup{border-color:#FF9A6B;box-shadow:0 0 0 2px rgba(255,107,61,.12),0 18px 34px -26px rgba(224,58,10,.55)}
+  @keyframes v54flash{0%{box-shadow:0 0 0 0 rgba(255,107,61,.65)}70%{box-shadow:0 0 0 7px rgba(255,107,61,0)}100%{box-shadow:0 0 0 0 rgba(255,107,61,0)}}
+  .k2card.v54flash,.k2dcard.v54flash{animation:v54flash 1.4s ease 2}
+</style>
+<style id="v54qa-style">
+  /* v54 QA — 2번 탭 점진 렌더(카드 12장씩) · content-visibility · 로딩 · 2단계 삭제 · 알약 여유 · PIN 조기 숨김 */
+  #shList .scard { content-visibility: auto; contain-intrinsic-size: auto 620px; }
+  .sh-more {
+    display: block; width: 100%; margin: 2px 0 4px; padding: 14px 12px; min-height: 50px;
+    border-radius: 14px; border: 1.5px dashed var(--line2, #E4DCD1); background: var(--card, #fff);
+    color: var(--accent, #FF6F0F); font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    text-align: center; line-height: 1.25;
+  }
+  .sh-more small { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--sub); }
+  .sh-more:active { transform: translateY(1px); }
+  .k2load { padding: 30px 10px; text-align: center; font-size: 13px; font-weight: 800; color: var(--sub); line-height: 1.5; }
+  .k2load b { display: block; font-size: 15px; font-weight: 900; color: var(--text); }
+  .k2load span { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--sub); }
+  .k2act.del.arm {
+    width: auto; min-width: 58px; padding: 0 8px; background: #C2340C; border-color: #C2340C; color: #fff;
+    font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  }
+  /* ④ 캐시된 PIN 이 있는 기기는 첫 페인트부터 게이트를 그리지 않는다 (깜빡임 0) */
+  html[data-pin-cached="1"] #gate { display: none !important; }
+  /* ⑤ 상단 🔄 실시간 알약 글자 잘림 0 (padding 여유 + 최소 폭) */
+  #btnNet { padding: 0 9px 0 6px; height: 24px; min-width: max-content; overflow: visible; }
+  #btnNet .netpill-tx { padding-top: 1px; padding-right: 1px; }
+  #btnNet::after { inset: -7px 0; }   /* v54 — ::after 가 좌우로 -2px 삐져나와 scrollWidth(73) > clientWidth(71) 로 보이던 잘림 제거 (누르는 칸은 위아래로만 넓힘) */
+</style>
+<script id="v54-pin-early">/* v54 — 부팅 스크립트 최상단: 캐시된 PIN 이 있으면 첫 페인트부터 PIN 게이트를 숨긴다 */ (function(){try{if(localStorage.getItem('dkpw_pin_v1'))document.documentElement.setAttribute('data-pin-cached','1');}catch(e){}})();</script>
 </head>
 <body>
 
@@ -3405,6 +3506,9 @@
           </label>
         </div>
 
+        <!-- v54 — 같은 날 같은/비슷한 사진 경고 (사진 줄 바로 아래 · 방금 올린 사진 vs 기존 사진 비교) -->
+        <div class="v54warn v54photo" id="v54PhotoWarn" hidden></div>
+
         <button type="button" class="k2aifill" id="k2AiFill" hidden>
           <span class="k2ai-ic" aria-hidden="true">🤖</span>
           <span class="k2aitx">
@@ -3441,6 +3545,8 @@
           <span>수거번호 <i>AI</i></span>
           <span class="k2inwrap"><input type="text" id="k2Kno" autocomplete="off" placeholder="당근 604D" aria-label="수거번호" /></span>
         </label>
+        <!-- v54 — 같은 날 같은 수거번호 경고 (수거번호 칸 바로 아래 · renderKs → v54CheckForm) -->
+        <div class="v54warn v54kno" id="v54KnoWarn" hidden></div>
 
         <label class="k2fld">
           <span>상품명 <i>AI</i></span>
@@ -6673,6 +6779,7 @@
   }
 
   function applyRemoteItems(remote) {
+    sync.itemsReady = true;   /* v54 — 첫 상품 스냅샷 도착 */
     deletedItems = readDeletedItems();
     if (isSeller()) { try { ensureSellerNo(); } catch (e) {} }
     var byId = {};
@@ -6880,6 +6987,7 @@
   function gateShow(msg) {
     var g = $('gate');
     if (!g) return;
+    try { document.documentElement.removeAttribute('data-pin-cached'); } catch (e) {}
     g.hidden = false;
     pinBuf = ''; pinBusy = false;
     paintPinDots(false);
@@ -6996,7 +7104,8 @@
   function bootSync() {
     var stored = readPin();
     if (!stored) { gateShow('비밀번호를 누르면 내 작업 화면이 열려요'); return; }
-    gateShow('확인 중…');
+    /* v54 — 캐시된 PIN 이 있는 기기는 첫 페인트부터 게이트를 띄우지 않는다 (깜빡임 0).
+       확인은 조용히 뒤에서 하고, PIN 이 바뀌었을 때만 게이트를 보여 준다 */
     ensureFirebase().then(function () { return fetchPinConfig(); }, function () { return fetchPinConfig(); }).then(function () {
       var role = roleOfHash(stored);
       if (!role) {
@@ -7114,6 +7223,8 @@
     state.share = 'wait'; state.scope = 'cut'; state.sel = false; state.shQ = '';
     selPick = {}; sharePick = {}; kfOpen = {};
     share.items = []; share.mode = 'off'; share.err = ''; share.sig = ''; share.photos = {}; share.rows = {}; share.first = true;
+    share.ready = false; share.shown = 12; share.showKey = ''; share._grow = false;
+    sync.itemsReady = false;
     try { Object.keys(share.photoStops || {}).forEach(function (id) { if (share.photoStops[id]) share.photoStops[id](); }); } catch (e) {}
     share.photoStops = {}; share.photoLoads = {}; share.photoSigs = {}; share.photoBusy = {};
     shareDraft = {}; shareAuto = { timers: {}, busy: {}, again: {} }; shareSave = {}; shareSaveChain = {};
@@ -7294,7 +7405,7 @@
     setTab(tab);
     uiBusy = false;
     var y0 = uiState.scroll[tab] || 0;
-    if (y0 > 8) uiStartRestore(tab, y0);
+    if (y0 > 8) { uiStartRestore(tab, y0); if (tab === 'share') { try { shareGrowTo(y0); } catch (e) {} } }
     else { try { window.scrollTo(0, 0); } catch (e) {} }
     /* v53 — 열어 둔 안내 시트(더보기·복사·수동등록·주소)는 새로고침 뒤에도 그대로 */
     if (uiState.sheet && K2_SHEET_KEEP[uiState.sheet] && $(uiState.sheet)) {
@@ -8142,7 +8253,7 @@
   var lastRenderSig = '';
   function renderSig() {
     var parts = [state.filter, state.dong, state.q, state.sort, state.sel ? 1 : 0, curLang,
-      Object.keys(selPick).sort().join(',')];
+      Object.keys(selPick).sort().join(','), sync.mode || '', sync.itemsReady ? 1 : 0, (typeof KS_S !== 'undefined' ? KS_S.mode : '')];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       parts.push([it.id, it.no, it.collect, it.name, it.price, it.note, it.desc, it.k ? 1 : 0, it.b ? 1 : 0,
@@ -11759,6 +11870,7 @@
     });
     var fresh = arr.filter(function (x) { return !had[x.id] && x.uid !== sync.uid; });
     share.items = arr;
+    share.ready = true;   /* v54 — 첫 공유함 스냅샷 도착 (아래 renderShare 보다 먼저!) */
     Object.keys(share.rows).concat(Object.keys(share.photoStops)).forEach(function (id) {
       if (seen[id]) return;
       if (share.photoStops[id]) share.photoStops[id]();
@@ -11875,7 +11987,17 @@
     if (!ids.length) return;
     var id = ids[shJump.i];
     var card = document.querySelector('#shList .scard[data-id="' + id + '"]');
-    if (!card) return;
+    if (!card) {
+      /* v54 — 점진 렌더로 아직 안 그린 카드면 그 카드가 나올 때까지 펼친다 */
+      var jrows = shareRowsVisible(), jidx = -1;
+      for (var jk = 0; jk < jrows.length; jk++) { if (jrows[jk].id === id) { jidx = jk; break; } }
+      if (jidx >= 0 && (share.shown || SHARE_BATCH) <= jidx) {
+        share.shown = Math.min(jrows.length, (Math.floor(jidx / SHARE_BATCH) + 1) * SHARE_BATCH);
+        renderShare(true);
+        card = document.querySelector('#shList .scard[data-id="' + id + '"]');
+      }
+      if (!card) return;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#shList .scard.qhit'), function (c) { c.classList.remove('qhit'); });
     card.classList.add('qhit');
     var off = 0, hd = document.querySelector('header.top'), sb = $('storeBar'), tb = $('shToolBar');
@@ -12127,7 +12249,7 @@
   function shareSigCalc() {
     var rows = shareRowsVisible();
     var waitN = share.items.filter(function (x) { return !x.done; }).length;
-    return JSON.stringify([curLang, state.share, state.shQ, share.mode, share.items.length, waitN, rows.map(function (x) {
+    return JSON.stringify([curLang, state.share, state.shQ, share.mode, share.ready ? 1 : 0, share.shown || SHARE_BATCH, share.items.length, waitN, rows.map(function (x) {
       return [x.id, x.no, x.price, x.note, x.name, x.desc, x.chest, x.len, x.size || '', x.ts, x.done, x.n,
         (x.ths || []).length, x.aiAt || 0, x.bjq || 0, descOpen[x.id] ? 1 : 0, x.kno || '', x.kdt || '',
         (x.tags || []).join(','), x.cat || '', x.aiSex || ''];
@@ -12158,6 +12280,16 @@
       : '';
 
     box.textContent = '';
+    /* v54 — 첫 스냅샷 전에는 '0건/없음' 대신 '불러오는 중…' */
+    if ((share.mode !== 'live' && sync.mode !== 'local') || (share.mode === 'live' && !share.ready)) {
+      var ld = h('div', 'empty k2load');
+      ld.id = 'shLoading';
+      ld.appendChild(h('b', null, T('⏳ 불러오는 중…')));
+      ld.appendChild(h('span', null, T('공유함을 받고 있어요')));
+      box.appendChild(ld);
+      shareSelPaint();
+      return;
+    }
     if (share.mode !== 'live') {
       var nc = h('div', 'empty');
       nc.innerHTML = T('<b>공용 저장소에 연결되지 않았어요</b><span>인터넷이 연결되면 직원 폰 사진이 여기 모여요.</span>');
@@ -12178,8 +12310,23 @@
       shareSelPaint();
       return;
     }
-    rows.forEach(function (x) { box.appendChild(shareCard(x)); });
-    sharePreloadList(rows);          /* 누르기 전에 사진을 미리 받아 둔다(카톡 공유가 바로 열리게) */
+    /* v54 — 점진 렌더: 필터/검색이 바뀌면 12장부터, 같은 조건이면 펼친 만큼 유지 */
+    var skey = state.share + '|' + String(state.shQ || '').trim();
+    if (share.showKey !== skey) { share.showKey = skey; share.shown = SHARE_BATCH; }
+    if (!(share.shown >= SHARE_BATCH)) share.shown = SHARE_BATCH;
+    var shown = Math.min(rows.length, share.shown);
+    for (var ri = 0; ri < shown; ri++) box.appendChild(shareCard(rows[ri]));
+    if (rows.length > shown) {
+      var moreB = h('button', 'sh-more');
+      moreB.type = 'button';
+      moreB.id = 'shMore';
+      moreB.appendChild(document.createTextNode(T('더 보기 · 남은 {n}건', { n: rows.length - shown })));
+      moreB.appendChild(h('small', null, T('아래로 내리면 이어서 불러와요')));
+      moreB.addEventListener('click', function () { shareShowMore(); });
+      box.appendChild(moreB);
+      shareBindMore(moreB);
+    } else if (shareMoreIO) { try { shareMoreIO.disconnect(); shareMoreIO = null; } catch (e) {} }
+    sharePreloadList(rows.slice(0, shown));          /* 누르기 전에 사진을 미리 받아 둔다(카톡 공유가 바로 열리게) */
     try { shareJumpUpdate(); } catch (e) {}
 
     if (fKey) {
@@ -12199,6 +12346,7 @@
       }
     }
     shareSelPaint();
+    try { if (share.mode === 'live' && share.ready && uiRestore && uiRestore.tab === 'share' && uiRestore.y > 8) shareGrowTo(uiRestore.y); } catch (e) {}
     uiRestoreKick('share');     /* v44 — 목록이 Firestore에서 그려진 직후 보던 스크롤 자리로 */
   }
 
@@ -12621,7 +12769,7 @@
     var im = document.createElement('img');
     im.alt = '';
     im.decoding = 'async';
-    if (kind === 'cut') im.loading = 'lazy';
+    im.loading = 'lazy';   /* v54 — 2번 탭 점진 렌더: 메인·마지막 컷까지 lazy (메모리·렌더 부담 감소) */
     im.src = it.d;
     if (kind === 'main') {
       b.setAttribute('aria-label', T('{no} 메인 사진 크게 보기', { no: x.no || '' }));
@@ -14502,7 +14650,7 @@
     if (bb) { bb.hidden = !soldN; bb.textContent = String(soldN); }
 
     var rows = bjRows();
-    var sig = JSON.stringify([curLang, BJF.filter, Object.keys(BJF.pick).sort(), rows.map(function (x) {
+    var sig = JSON.stringify([curLang, BJF.filter, Object.keys(BJF.pick).sort(), bjLoading() ? 1 : 0, rows.map(function (x) {
       return [x.id, x.no, x.name, x.price, x.chest, x.len, x.collect || '', (x.thumb || '').length,
         x.buyer || '', x.phone || '', x.addr || '', x.invNo || '', x.bship || 0,
         x.soldOn || '', x.pend || '', x.updatedAt || 0].join('\u0001');
@@ -14514,6 +14662,15 @@
     if (act && box.contains(act) && act.getAttribute) fkey = act.getAttribute('data-k') || '';
     box.textContent = '';
     if (!rows.length) {
+      if (bjLoading()) {                   /* v54 — 첫 스냅샷 전에는 '없음' 대신 불러오는 중 */
+        var ld = h('div', 'empty k2load');
+        ld.id = 'bjLoading';
+        ld.appendChild(h('b', null, T('⏳ 불러오는 중…')));
+        ld.appendChild(h('span', null, T('상품 목록을 받고 있어요')));
+        box.appendChild(ld);
+        bjPaintSel();
+        return;
+      }
       var emp = h('div', 'empty');
       emp.innerHTML = all.length
         ? T('<b>조건에 맞는 상품이 없어요</b><span>위 필터를 바꿔 보세요.</span>')
@@ -14699,7 +14856,7 @@
     var doneSell = sell.filter(function (r) { return r._saleState === 'done'; }).length;
     var doneN = doneMine + doneSell, leftN = (mine.length + sell.length) - doneN;
     var sub = $('k2SumSub');
-    if (sub) sub.textContent = T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
+    if (sub) sub.textContent = k2Loading() ? T('⏳ 불러오는 중…') : T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
   }
 
   /* ── 날짜별 묶음 (연도를 포함한 YYYY-MM-DD로 구분) ── */
@@ -15344,6 +15501,7 @@
   function k2Card(it, ro) {
     var el = h('article', 'k2card' + (ro ? ' k2card-ro' : ''));
     el.dataset.id = it.id;
+    v54BadgeSlot(el, { src: ro ? 'seller' : 'dream', id: it.id });   /* v54 — 카드 맨 위 같은 날 중복 배지 */
     if (!ro && K2.sel[it.id]) el.classList.add('on');
 
     var head = h('div', 'k2c-head');
@@ -15371,11 +15529,31 @@
     ed.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('수정'));
     ed.title = T('수정');
     ed.addEventListener('click', function () { k2OpenEdit(ro ? 'seller' : 'dream', it.id); });
+    /* v54 — 🗑 2단계 확인: 첫 탭 → [한 번 더](4초 뒤 자동 해제) · 두 번째 탭에 삭제 (↩️ 복구는 그대로) */
     var dl = h('button', 'k2act del', '🗑');
     dl.type = 'button';
     dl.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('삭제'));
     dl.title = T('삭제');
-    dl.addEventListener('click', function () { k2Delete(ro ? 'seller' : 'dream', it.id); });
+    var dlArmT = 0;
+    dl.addEventListener('click', function () {
+      if (dl.classList.contains('arm')) {
+        clearTimeout(dlArmT);
+        dl.classList.remove('arm');
+        k2Delete(ro ? 'seller' : 'dream', it.id);
+        return;
+      }
+      dl.classList.add('arm');
+      dl.textContent = T('한 번 더');
+      dl.title = T('한 번 더 누르면 삭제');
+      dl.setAttribute('aria-label', T('한 번 더 누르면 삭제'));
+      clearTimeout(dlArmT);
+      dlArmT = setTimeout(function () {
+        dl.classList.remove('arm');
+        dl.textContent = '🗑';
+        dl.title = T('삭제');
+        dl.setAttribute('aria-label', (noLabel(it.no) || '') + ' ' + T('삭제'));
+      }, 4000);
+    });
     acts.appendChild(ed);
     acts.appendChild(dl);
     head.appendChild(acts);
@@ -15499,10 +15677,13 @@
     }
     var add = h('button', 'k2emptybox');
     add.type = 'button';
-    add.appendChild(h('span', 'k2ico', '🥕'));
+    var k2waiting = !rows.length && k2Loading();
+    if (k2waiting) add.id = 'k2WaitLoading';
+    add.appendChild(h('span', 'k2ico', k2waiting ? '' : '🥕'));   /* v54 — 글자 앞 ⏳ 와 겹치지 않게 아이콘 칸 비움 */
     var eb = h('span', 'k2eb');
-    eb.appendChild(h('b', null, rows.length ? '＋ 사진 2~3장으로 새 지시서' : '출고 대기 없음'));
-    if (!rows.length) eb.appendChild(h('small', null, '사진 2~3장 올리면 또 지시서가 만들어져요'));
+    eb.appendChild(h('b', null, k2waiting ? T('⏳ 불러오는 중…') : (rows.length ? '＋ 사진 2~3장으로 새 지시서' : '출고 대기 없음')));
+    if (!rows.length && !k2waiting) eb.appendChild(h('small', null, '사진 2~3장 올리면 또 지시서가 만들어져요'));
+    if (k2waiting) eb.appendChild(h('small', null, T('출고지시서를 받고 있어요')));
     add.appendChild(eb);
     add.addEventListener('click', k2GoForm);
     box.appendChild(add);
@@ -15562,6 +15743,14 @@
     var pend = v51WaitList();
     if (!pend.length) {
       if (v49Q()) { cards.appendChild(v49EmptySearch()); return; }
+      if (k2Loading()) {
+        var ld = h('div', 'k2empty k2load');
+        ld.id = 'k2Loading';
+        ld.appendChild(h('b', null, T('⏳ 불러오는 중…')));
+        ld.appendChild(h('span', null, T('출고지시서를 받고 있어요')));
+        cards.appendChild(ld);
+        return;
+      }
       var em = h('div', 'k2empty');
       em.appendChild(h('b', null, '출고지시서가 비어 있어요'));
       em.appendChild(h('span', null, '위 📝 출고지시서 만들기에서 사진 2~3장을 올리면 여기에 쌓여요'));
@@ -15749,6 +15938,7 @@
     k2TodayRows(done);
     k2WaitRows(wait);
     v49SyncList();
+    try { v54OnRender(); } catch (e) {}   /* v54 — 만들기 화면이면 같은 날 중복 검사 */
   }
 
   /* 서브탭 표시 — [🥕 당근·번장 N] [🛍️ 당근셀러 M] */
@@ -15784,6 +15974,7 @@
         if (ico) ico.hidden = false;
       }
     });
+    try { v54ShotsChanged(); } catch (e) {}   /* v54 — 사진이 바뀌면 같은 날 사진 중복 검사 */
   }
   function k2PaintAi(mode, txt) {
     var b = $('k2AiFill'), t = $('k2AiTitle'), s = $('k2AiSub');
@@ -15917,6 +16108,7 @@
     if (pr) $('k2Price').value = pr.toLocaleString('en-US');
     if (o.box) K2.box = String(o.box).replace(/\s+/g, ' ').trim().slice(0, 30);
     try { if (K2.view !== 'form') { K2.view = 'form'; K2.manual = true; } k2DraftSaveText(); } catch (e) {}   /* v53 */
+    try { v54CheckForm(); } catch (e) {}   /* v54 — AI가 채운 수거번호 · 출고 날짜도 같은 날 중복 검사 */
   }
   function k2FilledText(o) {
     var labs = [];
@@ -15951,8 +16143,11 @@
     k2PaintAi('idle');
     try { $('k2FileA').value = ''; $('k2FileB').value = ''; $('k2FileC').value = ''; } catch (e) {}
     try { k2DraftClear(); } catch (e) {}   /* v53 — 출고지시서로 저장했으니 초안 비움 */
+    try { v54Reset(); } catch (e) {}       /* v54 — 경고 배너 비우기 */
   }
   function k2Make() {
+    /* v54 — [📋 출고지시서 만들기] 를 누를 때도 같은 날 중복을 자동 비교 — 확인 전에는 등록하지 않는다 */
+    if (typeof v54BlockMake === 'function' && v54BlockMake()) return;
     var no = String(($('k2No') || {}).value || '').trim();
     var kno = String(($('k2Kno') || {}).value || '').trim();
     var name = String(($('k2Name') || {}).value || '').trim();
@@ -17847,6 +18042,7 @@
     var just = !!(K2.just && K2.just.id === it.id);
     var el = h('article', 'k2dcard' + (just ? ' just' : ''));
     el.dataset.id = it.id;
+    v54BadgeSlot(el, { src: 'dream', id: it.id });   /* v54 — 카드 맨 위 같은 날 중복 배지 */
 
     var head = h('div', 'k2d-head');
     var bd = h('span', 'k2d-badge' + (just ? ' just' : ''));
@@ -18155,6 +18351,15 @@
     var st = v52TodayStat();
     var md = k2TodayMd();
     bar.textContent = '';
+    if (k2Loading()) {                      /* v54 — 첫 스냅샷 전에는 0건 0원 대신 불러오는 중 */
+      bar.classList.add('k2tb-wait');
+      var wl = h('span', 'k2tb-lead');
+      wl.appendChild(h('i', 'k2tb-ic', '⏳'));
+      wl.appendChild(h('span', 'k2tb-lb', T('⏳ 불러오는 중…')));
+      bar.appendChild(wl);
+      return;
+    }
+    bar.classList.remove('k2tb-wait');
     bar.classList.toggle('zero', !st.n);
     bar.dataset.n = String(st.n);
     bar.dataset.p = String(st.p);
@@ -18367,6 +18572,614 @@
         '↩️ {no} 금액을 {p}으로 되돌렸어요': '↩️ {no} amount restored to {p}',
         '{no} 금액 {p} 수정': 'Edit {no} amount {p}',
         '방금 저장한 금액 되돌리기': 'Undo the amount just saved'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════ v54 — 같은 날 중복 체크 (수거번호 · 사진) ══════════════════
+     · 만들기 화면: 사진 업로드 · 수거번호/출고 날짜 입력·AI 추출·수정 · [📋 출고지시서 만들기] 때
+       같은 날(kdate) 기존 출고 대기/완료 건(드림 매장 + 당근셀러)과 자동 비교
+     · 수거번호: 공백·대소문자 정규화 ("당근630d" == "당근 630D")
+     · 사진: 9×8 캔버스 dHash(64비트) — 해밍 거리 ≤3 '같은 사진' / ≤10 '거의 같은 사진' (유사)
+     · 경고: 수거번호 → 수거번호 칸 바로 아래 배너(#v54KnoWarn)
+             사진     → 사진 줄 바로 아래 비교 카드(#v54PhotoWarn)
+     · 목록: 같은 날 중복 건 카드 맨 위 배지 (⚠️ 중복 수거번호 / ⚠️ 중복 사진) */
+  var V54_SAME = 3;          /* 해밍 거리 ≤ 3  → 같은 사진 */
+  var V54_SIM = 10;          /* 해밍 거리 ≤ 10 → 거의 같은 사진 (64비트 중 84% 이상 비슷) */
+  var V54_BYPASS = false;    /* '그래도 등록' 으로 k2Make 를 통과시킬 때만 true */
+  var V54_HASH = {};         /* 기존 건 썸네일 dHash 캐시: key → 64비트 문자열 | '' 실패 | null 계산 중 */
+  var V54_FORM_TIMER = 0, V54_BADGE_TIMER = 0;
+  var V54_FORM = { kno: [], photo: [] };
+
+  function v54NormKno(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function v54DateIso() {
+    var raw = String(($('k2Date') && $('k2Date').value) || '').trim();
+    var chosen = $('k2Date') && $('k2Date').dataset.shipIso;
+    return kdtISO((chosen && mdLabel(chosen) === raw) ? chosen : raw);
+  }
+
+  /* ── 9×8 캔버스 dHash (64비트) ── */
+  function v54Dhash(img) {
+    var c = document.createElement('canvas');
+    c.width = 9; c.height = 8;
+    var x = c.getContext('2d');
+    x.drawImage(img, 0, 0, 9, 8);
+    var d = x.getImageData(0, 0, 9, 8).data, bits = '';
+    for (var r = 0; r < 8; r++) {
+      for (var col = 0; col < 8; col++) {
+        var i = (r * 9 + col) * 4, j = i + 4;
+        var g1 = d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114;
+        var g2 = d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114;
+        bits += (g1 > g2 ? '1' : '0');
+      }
+    }
+    return bits;
+  }
+  function v54Dist(a, b) {
+    if (!a || !b || a.length !== 64 || b.length !== 64) return 99;
+    var n = 0;
+    for (var i = 0; i < 64; i++) if (a.charAt(i) !== b.charAt(i)) n++;
+    return n;
+  }
+  function v54Pct(d) { return Math.round((64 - d) / 64 * 100); }
+  function v54HashKey(c, j) { return 't|' + c.src + '|' + c.id + '|' + j + '|' + (c.thumbs[j] || '').length; }
+
+  /* ── 방금 올린 사진(Blob URL)의 dHash — 사진이 바뀌면 새로 계산 ── */
+  function v54FormHash(slot) {
+    var st = K2[slot];
+    if (!st || !st.url) return null;
+    if (st.v54src !== st.url) {
+      st.v54src = st.url; st.v54h = null;
+      (function (o, url) {
+        var img = new Image();
+        img.onload = function () { var hh = ''; try { hh = v54Dhash(img); } catch (e) { hh = ''; } o.v54h = hh; v54ScheduleForm(0); };
+        img.onerror = function () { o.v54h = ''; v54ScheduleForm(0); };
+        img.src = url;
+      })(st, st.url);
+      return null;
+    }
+    return st.v54h;
+  }
+  /* ── 기존 건 썸네일(작은 data URL)의 dHash — 한 번 계산해 캐시 ── */
+  function v54ThumbHash(key, url) {
+    if (!url) return '';
+    if (V54_HASH[key] !== undefined) return V54_HASH[key];
+    V54_HASH[key] = null;
+    (function (k, u) {
+      var img = new Image();
+      img.onload = function () {
+        var hh = '';
+        try { hh = v54Dhash(img); } catch (e) { hh = ''; }
+        V54_HASH[k] = hh;
+        v54ScheduleForm(0);
+        v54ScheduleBadges();
+      };
+      img.onerror = function () { V54_HASH[k] = ''; };
+      img.src = u;
+    })(key, url);
+    return null;
+  }
+
+  /* ── 같은 날 비교 대상 — 드림 매장(출고 대기·지시서·완료) + 당근셀러(배차·완료) ── */
+  function v54Candidates(selfItem) {
+    var out = [];
+    ksAll().forEach(function (it) {
+      var st = ksStage(it);
+      if (st < 1) return;
+      if (selfItem && it.id === selfItem.id) return;   /* 같은 품번 = 새로 만들지 않고 그 건을 수정 */
+      out.push({ src: 'dream', id: it.id, no: noLabel(it.no) || '', name: it.name || '', price: +it.price || 0,
+                 collect: it.collect || '', kdate: k2DayKey(it.kdate, it), stage: st, seller: false,
+                 thumbs: [it.thumb || '', it.thumb2 || '', it.thumb3 || ''] });
+    });
+    (KS_S.dispatches || []).forEach(function (r) {
+      out.push({ src: 'seller', id: r.id, no: noLabel(r.no) || '', name: r.name || '', price: +r.price || 0,
+                 collect: r.kno || '', kdate: kdtISO(r.kdate, r), stage: 1, seller: true,
+                 thumbs: [r.img || r.src || '', r.img2 || '', r.img3 || r.thumb3 || ''] });
+    });
+    (KS_S.done || []).forEach(function (r) {
+      out.push({ src: 'seller', id: 'q' + r.id, rawId: r.id, no: noLabel(r.no) || '', name: r.name || '', price: +r.price || 0,
+                 collect: r.kno || '', kdate: kdtISO(r.kdate, r), stage: 2, seller: true,
+                 thumbs: [r.img || r.src || '', r.img2 || '', r.img3 || r.thumb3 || ''] });
+    });
+    return out;
+  }
+
+  function v54FormState() {
+    var no = String(($('k2No') && $('k2No').value) || '').replace(/\s+/g, '').trim();
+    return {
+      knoRaw: String(($('k2Kno') && $('k2Kno').value) || '').trim(),
+      kno: v54NormKno(($('k2Kno') && $('k2Kno').value) || ''),
+      iso: v54DateIso(), no: no
+    };
+  }
+
+  function v54FindFormDups() {
+    var f = v54FormState();
+    var res = { kno: [], photo: [], iso: f.iso, pending: false };
+    if (!f.iso) return res;
+    var selfIt = f.no ? itemByNo(f.no) : null;
+    var day = v54Candidates(selfIt).filter(function (c) { return c.kdate && c.kdate === f.iso; });
+    /* ① 수거번호 — 공백·대소문자 무시하고 같으면 중복 */
+    if (f.kno) {
+      day.forEach(function (c) { if (v54NormKno(c.collect) === f.kno) res.kno.push(c); });
+    }
+    /* ② 사진 — 방금 올린 사진 1~3 vs 같은 날 기존 사진 1~3 (dHash 해밍 거리) */
+    var slots = ['a', 'b', 'c'];
+    for (var si = 0; si < slots.length; si++) {
+      var s = slots[si], st = K2[s];
+      if (!st || !st.url) continue;
+      var fh = v54FormHash(s);
+      if (fh === null) { res.pending = true; continue; }
+      if (!fh) continue;
+      for (var ci = 0; ci < day.length; ci++) {
+        var c = day[ci];
+        for (var j = 0; j < 3; j++) {
+          if (!c.thumbs[j]) continue;
+          var ch = v54ThumbHash(v54HashKey(c, j), c.thumbs[j]);
+          if (ch === null) { res.pending = true; continue; }
+          if (!ch) continue;
+          var d = v54Dist(fh, ch);
+          if (d <= V54_SIM) res.photo.push({ slot: s, slotIdx: si + 1, cand: c, cslotIdx: j + 1, dist: d, pct: v54Pct(d), same: d <= V54_SAME });
+        }
+      }
+    }
+    res.photo.sort(function (x, y) { return x.dist - y.dist; });
+    return res;
+  }
+
+  /* ── 작은 부품 ── */
+  function v54StatusChip(c) {
+    var sp = h('span', 'v54w-st ' + (c.stage === 2 ? 'done' : 'wait'));
+    sp.textContent = (c.stage === 2 ? '✅ ' + T('출고완료') : '📋 ' + T('출고 대기')) + (c.seller ? ' · 🛍️ ' + T('당근셀러') : '');
+    return sp;
+  }
+  function v54ItemCard(c) {
+    var row = h('div', 'v54w-item');
+    var th = h('div', 'v54w-thumb');
+    if (c.thumbs[0]) { var im = document.createElement('img'); im.alt = ''; im.src = c.thumbs[0]; th.appendChild(im); }
+    else th.appendChild(h('i', 'v54w-ph', '📷'));
+    row.appendChild(th);
+    var info = h('div', 'v54w-info');
+    info.appendChild(h('span', 'v54w-no', c.no || T('품번 없음')));
+    var nm = h('p', 'v54w-nm'); nm.textContent = c.name || T('상품명 없음'); info.appendChild(nm);
+    var meta = h('div', 'v54w-meta');
+    meta.appendChild(h('b', null, k2Won(c.price)));
+    var mt = h('span'); mt.textContent = '· ' + T('수거번호') + ' ' + (c.collect || '—'); meta.appendChild(mt);
+    info.appendChild(meta);
+    info.appendChild(v54StatusChip(c));
+    row.appendChild(info);
+    return row;
+  }
+  function v54Buttons(items) {
+    var row = h('div', 'v54w-btns' + (items.length >= 3 ? ' three' : ''));
+    items.forEach(function (it) {
+      var b = h('button', 'v54w-b ' + it.cls, it.txt);
+      b.type = 'button';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); it.fn(); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function v54Flash(el) {
+    if (!el) return;
+    el.classList.remove('v54shake'); void el.offsetWidth; el.classList.add('v54shake');
+    setTimeout(function () { try { el.classList.remove('v54shake'); } catch (e) {} }, 520);
+  }
+
+  /* ── ① 수거번호 중복 배너 (#k2KnoWarn) ── */
+  function v54PaintKnoWarn(list, f) {
+    var box = $('v54KnoWarn');
+    if (!box) return;
+    if (!list.length) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false; box.textContent = '';
+    var c = list[0];
+    var head = h('div', 'v54w-head');
+    head.appendChild(h('i', 'v54w-ic', '⚠️'));
+    head.appendChild(h('b', null, T('같은 날 같은 수거번호가 있어요')));
+    box.appendChild(head);
+    var sub = h('p', 'v54w-sub');
+    sub.textContent = T('{d} · {k} 가 이미 출고 목록에 있어요', { d: k2DayLabel(f.iso), k: c.collect });
+    box.appendChild(sub);
+    box.appendChild(v54ItemCard(c));
+    if (list.length > 1) {
+      var more = h('p', 'v54w-more'); more.textContent = T('+ 같은 날 같은 수거번호 {n}건 더', { n: list.length - 1 }); box.appendChild(more);
+    }
+    box.appendChild(v54Buttons([
+      { cls: 'go', txt: '📋 ' + T('기존 건 보기'), fn: function () { v54OpenExisting(c); } },
+      { cls: 'force', txt: T('그래도 등록'), fn: v54AllowMake }
+    ]));
+    box.dataset.src = c.src; box.dataset.id = c.id;
+  }
+
+  /* ── ② 사진 중복 비교 카드 (#v54PhotoWarn) ── */
+  function v54PaintPhotoWarn(list, f) {
+    var box = $('v54PhotoWarn');
+    if (!box) return;
+    if (!list.length) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false; box.textContent = '';
+    var m = list[0], c = m.cand;
+    var head = h('div', 'v54w-head');
+    head.appendChild(h('i', 'v54w-ic', '⚠️'));
+    head.appendChild(h('b', null, T('같은 날 같은 사진이 있어요')));
+    box.appendChild(head);
+    var sub = h('p', 'v54w-sub');
+    var exName = (c.no || T('기존 건')) + ' ' + T('사진 {n}', { n: m.cslotIdx });
+    sub.textContent = m.same
+      ? T('{d} · 사진 {n} 이 {k} 과 같은 사진이에요', { d: k2DayLabel(f.iso), n: String(m.slotIdx), k: exName })
+      : T('{d} · 사진 {n} 이 {k} 과 거의 같아요 · {p}% 비슷', { d: k2DayLabel(f.iso), n: String(m.slotIdx), k: exName, p: String(m.pct) });
+    box.appendChild(sub);
+
+    var cmp = h('div', 'v54w-cmp');
+    var a = h('div', 'v54w-cmpc');
+    var a1 = h('div', 'v54w-cmpimg');
+    var mi = document.createElement('img'); mi.alt = ''; mi.src = K2[m.slot].url; a1.appendChild(mi);
+    a1.appendChild(h('i', null, 'NEW'));
+    a.appendChild(a1);
+    var ac = h('span'); ac.textContent = T('방금 올린 사진 {n}', { n: m.slotIdx }); a.appendChild(ac);
+    cmp.appendChild(a);
+    cmp.appendChild(h('div', 'v54w-vs', 'VS'));
+    var b = h('div', 'v54w-cmpc ex');
+    var b1 = h('div', 'v54w-cmpimg');
+    var ei = document.createElement('img'); ei.alt = ''; ei.src = c.thumbs[m.cslotIdx - 1]; b1.appendChild(ei);
+    b1.appendChild(h('i', null, T(c.no || '기존')));
+    b.appendChild(b1);
+    var bc = h('span'); bc.textContent = exName; b.appendChild(bc);
+    cmp.appendChild(b);
+    box.appendChild(cmp);
+
+    box.appendChild(v54ItemCard(c));
+    if (list.length > 1) {
+      var more = h('p', 'v54w-more'); more.textContent = T('+ 같은 날 비슷한 사진 {n}건 더', { n: list.length - 1 }); box.appendChild(more);
+    }
+    box.appendChild(v54Buttons([
+      { cls: 'go', txt: '📋 ' + T('기존 건 보기'), fn: function () { v54OpenExisting(c); } },
+      { cls: 'pick', txt: '📷 ' + T('사진 바꾸기'), fn: function () { v54PickPhoto(m.slot); } },
+      { cls: 'force', txt: T('그래도 등록'), fn: v54AllowMake }
+    ]));
+    box.dataset.slot = m.slot; box.dataset.src = c.src; box.dataset.id = c.id;
+  }
+
+  function v54CheckForm() {
+    var fm = $('k2Form');
+    if (!fm || fm.hidden) return;
+    var f = v54FormState();
+    var dup = v54FindFormDups();
+    V54_FORM = dup;
+    try { v54PaintKnoWarn(dup.kno, f); } catch (e) {}
+    try { v54PaintPhotoWarn(dup.photo, f); } catch (e) {}
+  }
+  function v54ScheduleForm(delay) {
+    clearTimeout(V54_FORM_TIMER);
+    V54_FORM_TIMER = setTimeout(function () { try { v54CheckForm(); } catch (e) {} }, delay === undefined ? 90 : delay);
+  }
+  function v54ShotsChanged() {
+    var fm = $('k2Form');
+    if (!fm || fm.hidden) return;
+    ['a', 'b', 'c'].forEach(function (s) {
+      var st = K2[s];
+      if (st && st.url && st.v54src !== st.url) { try { v54FormHash(s); } catch (e) {} }
+    });
+    v54ScheduleForm(50);
+  }
+  function v54OnRender() {
+    var fm = $('k2Form');
+    if (fm && !fm.hidden) v54ScheduleForm(40);
+  }
+  function v54Reset() {
+    var k = $('v54KnoWarn'), p = $('v54PhotoWarn');
+    if (k) { k.hidden = true; k.textContent = ''; delete k.dataset.id; }
+    if (p) { p.hidden = true; p.textContent = ''; delete p.dataset.id; }
+    V54_FORM = { kno: [], photo: [] };
+  }
+
+  /* ── 최종 [📋 출고지시서 만들기] — 같은 날 중복이면 등록 전에 먼저 확인 ── */
+  function v54BlockMake() {
+    if (V54_BYPASS) return false;
+    var f = v54FormState();
+    var dup = v54FindFormDups();
+    V54_FORM = dup;
+    if (!dup.kno.length && !dup.photo.length) return false;
+    try { v54PaintKnoWarn(dup.kno, f); v54PaintPhotoWarn(dup.photo, f); } catch (e) {}
+    if (dup.kno.length) v54Flash($('v54KnoWarn'));
+    if (dup.photo.length) v54Flash($('v54PhotoWarn'));
+    toast(T('⚠️ 같은 날 중복이 있어요 · 확인하고 그래도 등록을 눌러 주세요'));
+    var el = dup.kno.length ? $('v54KnoWarn') : $('v54PhotoWarn');
+    if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+    return true;
+  }
+  /* [그래도 등록] — 경고를 확인했으니 이번 한 번만 통과시켜 지시서를 만든다 */
+  function v54AllowMake() {
+    V54_BYPASS = true;
+    try { k2Make(); } catch (e) { V54_BYPASS = false; }
+    setTimeout(function () { V54_BYPASS = false; }, 0);
+  }
+
+  /* ── [기존 건 보기] — 그 건이 있는 목록으로 가서 카드를 가운데로 · 반짝 ── */
+  function v54ScrollToCard(id) {
+    setTimeout(function () {
+      var el = document.querySelector('#k2SellerCards .k2card[data-id="' + id + '"]') ||
+               document.querySelector('#k2Cards .k2card[data-id="' + id + '"], #k2Cards .k2dcard[data-id="' + id + '"]');
+      if (!el) return;
+      try { el.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) {}
+      el.classList.remove('v54flash'); void el.offsetWidth; el.classList.add('v54flash');
+      setTimeout(function () { try { el.classList.remove('v54flash'); } catch (e) {} }, 2900);
+    }, 70);
+  }
+  function v54OpenExisting(c) {
+    if (!c) return;
+    K2.q = ''; if ($('k2Search')) $('k2Search').value = '';
+    K2.date = ''; K2.sel = {};
+    if (c.src === 'seller') {
+      K2.src = 'seller'; K2.view = 'sheet'; K2.manual = true; K2.list = 'wait';
+      renderKs(true);
+      v54ScrollToCard(c.rawId || c.id);
+      toast(T('기존 건으로 이동했어요'));
+      return;
+    }
+    var it = k2Find(c.id);
+    if (!it) { toast(T('기존 건을 찾지 못했어요')); return; }
+    K2.src = 'main'; K2.view = 'sheet'; K2.manual = true;
+    K2.list = ksStage(it) === 2 ? 'done' : 'wait';
+    renderKs(true);
+    v54ScrollToCard(c.id);
+    toast(T('기존 건으로 이동했어요'));
+  }
+  /* ── [📷 사진 바꾸기] — 그 사진 칸을 눌러 새 사진을 고르게 한다 ── */
+  function v54PickPhoto(slot) {
+    K2.v54Pick = slot;
+    var n = slot === 'a' ? 1 : (slot === 'b' ? 2 : 3);
+    toast(T('바꿀 사진 {n} 을 골라 주세요', { n: String(n) }));
+    var inp = $('k2File' + slot.toUpperCase());
+    if (inp) { try { inp.click(); } catch (e) {} }
+  }
+
+  /* ── 목록 카드 맨 위 중복 배지 ── */
+  function v54BadgeRecs() {
+    var out = [];
+    ksAll().forEach(function (it) {
+      var st = ksStage(it);
+      if (st < 1) return;
+      out.push({ src: 'dream', id: it.id, kdate: k2DayKey(it.kdate, it), collect: it.collect || '',
+                 thumbs: [it.thumb || '', it.thumb2 || '', it.thumb3 || ''] });
+    });
+    (KS_S.dispatches || []).forEach(function (r) {
+      out.push({ src: 'seller', id: r.id, kdate: kdtISO(r.kdate, r), collect: r.kno || '',
+                 thumbs: [r.img || r.src || '', r.img2 || '', r.img3 || r.thumb3 || ''] });
+    });
+    (KS_S.done || []).forEach(function (r) {
+      out.push({ src: 'seller', id: 'q' + r.id, kdate: kdtISO(r.kdate, r), collect: r.kno || '',
+                 thumbs: [r.img || r.src || '', r.img2 || '', r.img3 || r.thumb3 || ''] });
+    });
+    return out;
+  }
+  function v54DupFlags(src, id) {
+    var recs = v54BadgeRecs(), me = null;
+    for (var i = 0; i < recs.length; i++) if (recs[i].src === src && recs[i].id === id) { me = recs[i]; break; }
+    var out = { kno: 0, photo: false };
+    if (!me || !me.kdate) return out;
+    var day = recs.filter(function (r) { return r.kdate === me.kdate && !(r.src === me.src && r.id === me.id); });
+    var nk = v54NormKno(me.collect);
+    if (nk) day.forEach(function (r) { if (v54NormKno(r.collect) === nk) out.kno++; });
+    for (var j = 0; j < 3 && !out.photo; j++) {
+      if (!me.thumbs[j]) continue;
+      var h1 = v54ThumbHash(v54HashKey(me, j), me.thumbs[j]);
+      if (!h1) continue;                       /* null(계산 중) · ''(실패) → 다음에 다시 */
+      for (var ci = 0; ci < day.length && !out.photo; ci++) {
+        var r = day[ci];
+        for (var k = 0; k < 3; k++) {
+          if (!r.thumbs[k]) continue;
+          var h2 = v54ThumbHash(v54HashKey(r, k), r.thumbs[k]);
+          if (!h2) continue;
+          if (v54Dist(h1, h2) <= V54_SIM) { out.photo = true; break; }
+        }
+      }
+    }
+    return out;
+  }
+  function v54FillBadge(el) {
+    if (!el) return;
+    var box = el.querySelector('.v54badges');
+    if (!box) return;
+    var f = v54DupFlags(el.dataset.v54src, el.dataset.v54id);
+    box.textContent = '';
+    if (!f.kno && !f.photo) {
+      box.hidden = true; box.removeAttribute('data-kno'); box.removeAttribute('data-photo');
+      el.classList.remove('v54dup'); return;
+    }
+    box.hidden = false;
+    el.classList.add('v54dup');
+    box.dataset.kno = f.kno ? '1' : '0';
+    box.dataset.photo = f.photo ? '1' : '0';
+    if (f.kno) box.appendChild(h('span', 'v54b v54b-kno', '⚠️ ' + T('중복 수거번호')));
+    if (f.photo) box.appendChild(h('span', 'v54b v54b-photo', '⚠️ ' + T('중복 사진')));
+  }
+  function v54BadgeSlot(el, rec) {
+    var box = h('div', 'v54badges');
+    box.hidden = true;
+    el.insertBefore(box, el.firstChild);
+    el.dataset.v54src = rec.src;
+    el.dataset.v54id = rec.id;
+    try { v54FillBadge(el); } catch (e) {}
+  }
+  function v54RefreshBadges() {
+    var els = document.querySelectorAll('#k2Cards .k2card[data-v54id], #k2Cards .k2dcard[data-v54id], #k2SellerCards .k2card[data-v54id]');
+    Array.prototype.forEach.call(els, function (el) { try { v54FillBadge(el); } catch (e) {} });
+  }
+  function v54ScheduleBadges() {
+    clearTimeout(V54_BADGE_TIMER);
+    V54_BADGE_TIMER = setTimeout(function () { try { v54RefreshBadges(); } catch (e) {} }, 120);
+  }
+
+  /* ── 입력에 바로 반응 (수거번호 · 출고 날짜 · 품번) ── */
+  (function v54Bind() {
+    function onIn() { try { v54ScheduleForm(90); } catch (e) {} }
+    ['k2Kno', 'k2Date', 'k2No'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.addEventListener('input', onIn);
+      el.addEventListener('change', onIn);
+    });
+    ['k2DatePick'].forEach(function (id) {
+      var el = $(id); if (el) el.addEventListener('change', onIn);
+    });
+    /* 한·태·영 — 언어를 바꾸면 경고 배너·배지도 새 언어로 다시 그린다 */
+    Array.prototype.forEach.call(document.querySelectorAll('.langbar button[data-lang]'), function (b) {
+      b.addEventListener('click', function () {
+        setTimeout(function () { try { v54CheckForm(); } catch (e) {} try { v54RefreshBadges(); } catch (e) {} }, 180);
+      });
+    });
+  })();
+  /* 검사용 읽기 전용 들여다보기 (동작에는 쓰지 않는다) */
+  try {
+    window.__v54 = { dist: v54Dist, dhash: v54Dhash, norm: v54NormKno, sim: V54_SIM, same: V54_SAME,
+                     fill: k2Fill, flags: v54DupFlags, form: v54FindFormDups };
+  } catch (e) {}
+  (function v54Dict() {
+    try {
+      var th = {
+        '같은 날 같은 수거번호가 있어요': 'มีรหัสรับของเดียวกันในวันเดียวกัน',
+        '같은 날 같은 사진이 있어요': 'มีรูปเดียวกันในวันเดียวกัน',
+        '{d} · {k} 가 이미 출고 목록에 있어요': '{d} · มี {k} อยู่ในรายการจัดส่งแล้ว',
+        '{d} · 사진 {n} 이 {k} 과 같은 사진이에요': '{d} · รูปที่ {n} เป็นรูปเดียวกับ {k}',
+        '{d} · 사진 {n} 이 {k} 과 거의 같아요 · {p}% 비슷': '{d} · รูปที่ {n} เกือบเหมือนกับ {k} · คล้ายกัน {p}%',
+        '+ 같은 날 같은 수거번호 {n}건 더': '+ รหัสรับของเดียวกันอีก {n} รายการในวันนี้',
+        '+ 같은 날 비슷한 사진 {n}건 더': '+ รูปคล้ายกันอีก {n} รายการในวันนี้',
+        '기존 건 보기': 'ดูรายการเดิม',
+        '기존 건으로 이동했어요': 'ไปที่รายการเดิมแล้ว',
+        '기존 건을 찾지 못했어요': 'ไม่พบรายการเดิม',
+        '그래도 등록': 'บันทึกอยู่ดี',
+        '사진 바꾸기': 'เปลี่ยนรูป',
+        '방금 올린 사진 {n}': 'รูปที่เพิ่งอัป {n}',
+        '바꿀 사진 {n} 을 골라 주세요': 'เลือกรูปใหม่สำหรับรูปที่ {n}',
+        '기존': 'เดิม',
+        '기존 건': 'รายการเดิม',
+        'NEW': 'ใหม่',
+        '중복 수거번호': 'รหัสรับซ้ำ',
+        '중복 사진': 'รูปซ้ำ',
+        '⚠️ 같은 날 중복이 있어요 · 확인하고 그래도 등록을 눌러 주세요': '⚠️ มีรายการซ้ำในวันเดียวกัน · ตรวจแล้วกด บันทึกอยู่ดี'
+      };
+      var en = {
+        '같은 날 같은 수거번호가 있어요': 'Same pickup no. on the same day',
+        '같은 날 같은 사진이 있어요': 'Same photo on the same day',
+        '{d} · {k} 가 이미 출고 목록에 있어요': '{d} · {k} is already in the list',
+        '{d} · 사진 {n} 이 {k} 과 같은 사진이에요': '{d} · Photo {n} is the same photo as {k}',
+        '{d} · 사진 {n} 이 {k} 과 거의 같아요 · {p}% 비슷': '{d} · Photo {n} is almost the same as {k} · {p}% similar',
+        '+ 같은 날 같은 수거번호 {n}건 더': '+ {n} more with the same pickup no. today',
+        '+ 같은 날 비슷한 사진 {n}건 더': '+ {n} more with a similar photo today',
+        '기존 건 보기': 'View existing',
+        '기존 건으로 이동했어요': 'Moved to the existing one',
+        '기존 건을 찾지 못했어요': 'Could not find the existing one',
+        '그래도 등록': 'Register anyway',
+        '사진 바꾸기': 'Change photo',
+        '방금 올린 사진 {n}': 'New photo {n}',
+        '바꿀 사진 {n} 을 골라 주세요': 'Pick a new photo for photo {n}',
+        '기존': 'Existing',
+        '기존 건': 'Existing',
+        'NEW': 'NEW',
+        '중복 수거번호': 'Duplicate pickup no.',
+        '중복 사진': 'Duplicate photo',
+        '⚠️ 같은 날 중복이 있어요 · 확인하고 그래도 등록을 눌러 주세요': '⚠️ Duplicate on the same day · check and tap Register anyway'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+
+  /* ══════════════════ v54 QA — 점진 렌더 · 로딩 · 2단계 삭제 · 알약 ══════════════════ */
+  /* ② 2번 탭 점진 렌더 — 처음 SHARE_BATCH 장만 그린다. 검색·전체선택·필터는 데이터 전체 기준 그대로 */
+  var SHARE_BATCH = 12;
+  var shareMoreIO = null;
+  function shareBindMore(btn) {
+    try {
+      if (shareMoreIO) { shareMoreIO.disconnect(); shareMoreIO = null; }
+      if (!window.IntersectionObserver || !btn) return;
+      shareMoreIO = new IntersectionObserver(function (ents) {
+        for (var i = 0; i < ents.length; i++) {
+          if (ents[i].isIntersecting) {
+            try { shareMoreIO.disconnect(); } catch (e) {}
+            shareMoreIO = null;
+            shareShowMore();
+            break;
+          }
+        }
+      }, { rootMargin: '320px 0px 320px 0px' });
+      shareMoreIO.observe(btn);
+    } catch (e) {}
+  }
+  function shareShowMore() {
+    var rows = shareRowsVisible();
+    if (!(share.shown < rows.length)) return;
+    share.shown = Math.min(rows.length, (share.shown || SHARE_BATCH) + SHARE_BATCH);
+    renderShare(true);
+  }
+  /* 보던 스크롤(y)만큼 내려갈 수 있게 카드를 필요한 만큼 펼친다 (새로고침 뒤 스크롤 복원) */
+  function shareGrowTo(y) {
+    if (share._grow || !(y > 8)) return;
+    share._grow = true;
+    try {
+      var guard = 0;
+      while (guard++ < 10) {
+        var rows = shareRowsVisible();
+        if (!rows.length || (share.shown || SHARE_BATCH) >= rows.length) break;
+        var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        if (docH - window.innerHeight >= y + 40) break;
+        share.shown = Math.min(rows.length, (share.shown || SHARE_BATCH) + SHARE_BATCH);
+        renderShare(true);
+      }
+    } catch (e) {}
+    share._grow = false;
+  }
+  /* ③ 첫 Firestore 스냅샷 전 로딩 판정 */
+  function bjLoading() {
+    try {
+      if (sync.mode === 'connecting' || sync.mode === 'off') return true;
+      if (sync.mode === 'live' && !sync.itemsReady) return true;
+      return false;
+    } catch (e) { return false; }
+  }
+  function k2Loading() {
+    try {
+      if (bjLoading()) return true;
+      if (sync.mode === 'live' && !isSeller() && KS_S.mode === 'wait') return true;
+      return false;
+    } catch (e) { return false; }
+  }
+
+  (function v54QaDict() {
+    try {
+      var th = {
+        '⏳ 불러오는 중…': '⏳ กำลังโหลด…',
+        '공유함을 받고 있어요': 'กำลังรับคลังแชร์',
+        '상품 목록을 받고 있어요': 'กำลังรับรายการสินค้า',
+        '출고지시서를 받고 있어요': 'กำลังรับใบจัดส่ง',
+        '더 보기 · 남은 {n}건': 'ดูเพิ่ม · เหลือ {n} รายการ',
+        '아래로 내리면 이어서 불러와요': 'เลื่อนลงเพื่อโหลดต่อ',
+        '한 번 더': 'อีกครั้ง',
+        '한 번 더 누르면 삭제': 'กดอีกครั้งเพื่อลบ'
+      };
+      var en = {
+        '⏳ 불러오는 중…': '⏳ Loading…',
+        '공유함을 받고 있어요': 'Loading the share box',
+        '상품 목록을 받고 있어요': 'Loading items',
+        '출고지시서를 받고 있어요': 'Loading dispatch notes',
+        '더 보기 · 남은 {n}건': 'Show more · {n} left',
+        '아래로 내리면 이어서 불러와요': 'Scroll down to load more',
+        '한 번 더': 'Again',
+        '한 번 더 누르면 삭제': 'Tap again to delete'
       };
       Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
       Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
