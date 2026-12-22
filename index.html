@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="55">
+<html lang="ko" data-app-version="56">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v56 (2026-12-23) — 🥕 당근 출고: 🤝 당근셀러 (B) 전환 버튼·B 화면(요약 당근셀러 행 · 🛍️ 당근셀러 서브탭 · 판매자 PIN 바꾸기) 제거
+       → 단일 매장 [🏪 드림 매장] + [🔒 잠금] · 기기에 WS='seller' 가 남아 있어도 자동으로 드림 매장(shop)으로 진입
+       · 외부셀러 표시: shops/dream/items 문서에 extSeller:true + extSellerName + kst:1 · 사진 3장(thumb/thumb2/thumb3)
+         → 인디고 ● 외부셀러 배지 + 셀러명 · 사진 1 왼쪽 아래 '외부 · ○○○' 워터마크 · '외부셀러 매출' 칩 · 목록 상단 요약 줄 (0건이면 숨김) · sw 캐시 dream-karrot-v56
      v53 (2026-12-21) — 🔒 전앱 화면·입력·사진 유지: 4번 탭 🥕 당근 출고(사진 2~3장 → AI 5칸 → 지시서)의
        올리던 사진(IndexedDB kv 'k2' · Blob)과 품번·출고 날짜·수거번호·상품명·판매금액 칸, 보던 화면(만들기/목록·검색어·날짜 칩)을
        입력 즉시(localStorage dkpw_k2_draft_v1) 저장 → 카메라·앨범·다른 앱 전환·새로고침 뒤 그대로 복원 · 출고지시서 완료 때만 초안 삭제
@@ -3267,6 +3271,67 @@
   .k2tools button.k2tc{color:#B3261E;border-color:#F3C6BE;background:#FFF6F4}
   .k2tools button:active{background:#F1ECE4}
 </style>
+<style id="v56-style">
+  /* ══════ v56 ① 🤝 당근셀러 (B) 전환 버튼 제거 → 단일 매장 바 [🏪 드림 매장] + [🔒 잠금] ══════ */
+  .v56shop{
+    flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border-radius:14px;
+    border:1.5px solid var(--o-line);background:var(--o-tint);color:var(--o-d);
+    font-size:14px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .v56shop .sb-e{font-size:17px;line-height:1;flex:none}
+  .v56shop[hidden]{display:none}
+  @media (max-width:340px){ .v56shop{height:42px;font-size:12.5px;padding:0 8px} }
+
+  /* ══════ v56 ② 외부셀러 카드 — 상단 태그 · 사진 워터마크 · 매출 표기 (인디고 계열) ══════ */
+  .v56ext-tag{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;
+    border-radius:8px;border:1.5px solid #C3CBF3;background:#EEF1FF;color:#3730A3;
+    font-size:11px;font-weight:900;letter-spacing:-.25px;line-height:1;white-space:nowrap;
+  }
+  .v56ext-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#4F46E5;flex:none}
+  .v56ext-who{
+    min-width:0;flex:0 1 auto;font-size:12.5px;font-weight:900;color:#3730A3;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .k2card.v56ext{border-color:#C3CBF3;background:linear-gradient(180deg,#FAFBFF 0%,#fff 34%);box-shadow:0 18px 34px -26px rgba(55,48,163,.7)}
+  .k2card.v56ext.on{border-color:#4F46E5;box-shadow:0 0 0 2px rgba(79,70,229,.16),0 18px 34px -26px rgba(55,48,163,.75)}
+  /* 상품사진(1번) 위 워터마크 배지 — 왼쪽 아래 · 사진 캡션은 왼쪽 위로 옮겨 겹침 0 */
+  .k2c-shot.v56wmwrap{box-shadow:inset 0 0 0 2px #B7C1F1}
+  .k2c-shots .k2c-shot.v56wmwrap .k2cap,
+  .k2c-shots.three .k2c-shot.v56wmwrap .k2cap{top:5px;bottom:auto;left:5px}
+  .v56wm{
+    position:absolute;left:5px;bottom:5px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+    height:22px;padding:0 7px;border-radius:7px;line-height:1;white-space:nowrap;
+    background:rgba(23,25,48,.84);color:#fff;border:1px solid rgba(255,255,255,.30);
+    font-size:10.5px;font-weight:900;letter-spacing:-.25px;box-shadow:0 4px 10px rgba(17,24,39,.32);
+    max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 판매금액 줄 왼쪽 ‘외부셀러 매출’ 표기 */
+  .k2c-extsale{display:flex;align-items:center;gap:6px;min-width:0}
+  .k2c-extsale .k2c-price{margin-left:auto}
+  .v56ext-sale{
+    display:inline-flex;align-items:center;gap:3px;
+    height:22px;padding:0 7px;border-radius:999px;border:1px solid #C3CBF3;background:#EEF1FF;
+    color:#3730A3;font-size:10.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  }
+  /* 목록 상단 외부셀러 요약 줄 — 외부셀러가 있을 때만 · 없으면 #v56ExtSum hidden */
+  .v56extsum-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .v56extsum-wrap[hidden]{display:none}
+  .v56extsum{
+    display:flex;align-items:center;gap:6px;min-width:0;padding:6px 8px 6px 7px;
+    border-radius:11px;border:1.5px solid #C3CBF3;background:#F6F8FF;
+  }
+  .v56extsum .v56ext-tag{height:20px;padding:0 6px;font-size:10px;border-radius:7px}
+  .v56extsum .tx{min-width:0;font-size:11.5px;font-weight:900;color:#3730A3;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v56extsum .val{margin-left:auto;font-size:12.5px;font-weight:900;color:#3730A3;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  @media (max-width:359px){
+    .v56ext-who{font-size:11.5px}
+    .v56wm{font-size:9.5px;height:20px;padding:0 5px;left:4px;bottom:4px}
+  }
+</style>
 <script id="v54-pin-early">/* v54 — 부팅 스크립트 최상단: 캐시된 PIN 이 있으면 첫 페인트부터 PIN 게이트를 숨긴다 */ (function(){try{if(localStorage.getItem('dkpw_pin_v1'))document.documentElement.setAttribute('data-pin-cached','1');}catch(e){}})();</script>
 </head>
 <body>
@@ -3297,13 +3362,9 @@
   <button type="button" class="netbar" id="netBar" hidden aria-live="polite"><span id="netBarTx">⚠️ 끊김 → 🔄 누르면 바로 복구</span></button>
 </header>
 
-<!-- ══════════════ v44 — 작업 공간 전환 바 (사장님) · 전용 배지 (셀러/직원) · 🔒 잠금 ══════════════ -->
+<!-- ══════════════ v56 — 🤝 당근셀러 (B) 전환 버튼 제거 → 단일 매장 바 [🏪 드림 매장] + [🔒 잠금] ══════════════ -->
 <div class="storebar" id="storeBar" hidden>
-  <div class="store-switch" id="storeSwitch" role="tablist" aria-label="작업 공간 전환" hidden>
-    <button type="button" class="storebtn on" id="wsBtnShop" role="tab" aria-selected="true"><span class="sb-e" aria-hidden="true">🏪</span>드림 매장 (A)</button>
-    <button type="button" class="storebtn" id="wsBtnSeller" role="tab" aria-selected="false"><span class="sb-e" aria-hidden="true">🤝</span>당근셀러 (B)</button>
-  </div>
-  <div class="sellerbadge" id="sellerBadge" hidden><span class="sb-e" aria-hidden="true">🤝</span><span id="sellerBadgeTx">당근셀러 전용 · B</span></div>
+  <div class="v56shop" id="storeShop"><span class="sb-e" aria-hidden="true">🏪</span><span>드림 매장</span></div>
   <div class="staffbadge" id="staffBadge" hidden><span class="sb-e" aria-hidden="true">🏪</span><span id="staffBadgeTx">드림 매장 · 직원</span></div>
   <button type="button" class="lockbtn" id="btnLock" aria-label="잠그기">🔒 잠금</button>
 </div>
@@ -3427,40 +3488,23 @@
 <main id="viewKship" class="wrap" hidden>
   <div class="k2wrap">
 
-    <!-- ══ v34 — 오늘 출고·매출 (당근·번장 / 당근셀러 / 전체 합계 · 서리당근은 외부업체라 넣지 않는다) ══ -->
+    <!-- ══ v56 — 오늘 출고·매출 (드림 매장 자체 출고만 · 🤝 당근셀러 (B) 행 제거 · 서리당근은 외부업체라 넣지 않는다) ══ -->
     <section class="k2sum" id="k2Sum" aria-label="오늘 출고 매출">
       <div class="k2sum-head">
         <b>오늘 출고 · 매출</b>
         <span id="k2SumDate">—</span>
         <button type="button" class="k2sum-view" id="k2RevOpen" aria-label="매출확인">📊 매출확인</button>
       </div>
-      <div class="k2sum-row">
-        <span class="k2sum-nm"><i aria-hidden="true">🥕</i>당근·번장</span>
-        <b class="k2sum-n" id="k2SumN1">0</b>
-        <b class="k2sum-p" id="k2SumP1">0</b>
-      </div>
-      <div class="k2sum-row">
-        <span class="k2sum-nm"><i aria-hidden="true">🛍️</i>당근셀러</span>
-        <b class="k2sum-n" id="k2SumN2">0</b>
-        <b class="k2sum-p" id="k2SumP2">0</b>
-      </div>
       <div class="k2sum-row tot">
-        <span class="k2sum-nm">전체 합계</span>
+        <span class="k2sum-nm"><i aria-hidden="true">🥕</i>오늘 출고 합계</span>
         <b class="k2sum-n" id="k2SumNT">0</b>
         <b class="k2sum-p" id="k2SumPT">0</b>
       </div>
       <div class="k2sum-sub" id="k2SumSub"></div>
     </section>
 
-    <!-- 서브탭 — 🥕 당근·번장(직접 등록·출고) / 🛍️ 당근셀러(셀러 앱과 실시간 연결) -->
-    <div class="k2src" id="k2Src" role="tablist" aria-label="출고 저장소">
-      <button type="button" class="k2srcb on" id="k2SrcMain" role="tab" aria-selected="true">
-        <span aria-hidden="true">🥕</span><span>당근·번장</span><b id="k2SrcN1">0</b>
-      </button>
-      <button type="button" class="k2srcb" id="k2SrcSeller" role="tab" aria-selected="false">
-        <span aria-hidden="true">🛍️</span><span>당근셀러</span><b id="k2SrcN2">0</b>
-      </button>
-    </div>
+    <!-- v56 — 외부셀러 요약 줄: ● 외부셀러 {셀러명} N건 · 금액원 (외부셀러 출고지시서가 있을 때만 · 0건이면 숨김) -->
+    <div class="v56extsum-wrap" id="v56ExtSum" hidden></div>
 
     <!-- ↩️ 복구 — 출고완료·삭제한 배치를 되돌린다 (두 서브탭 어디서나 같은 버튼) -->
     <button type="button" class="k2undo-big" id="k2Undo" hidden>↩️ 복구</button>
@@ -3630,14 +3674,6 @@
       <div id="k2Wait"></div>
     </section>
 
-    <!-- 🛍️ 당근셀러 — 같은 Firebase 프로젝트의 shops/dream-karrot-only/{dispatches,done} 를 실시간으로 읽는다 -->
-    <section class="k2sheet" id="k2Seller" hidden>
-      <div class="k2sellnote">
-        <span aria-hidden="true">🔒</span>
-        <span>당근셀러 앱과 실시간으로 이어져 있어요 · 여기서는 보기만 해요</span>
-      </div>
-      <div id="k2SellerCards"></div>
-    </section>
   </div>
 </main>
 
@@ -3879,10 +3915,6 @@
     <button type="button" class="mbtn" id="btnPin">
       <span class="mi">🔒</span>
       <span class="mt">매장 직원 비밀번호 바꾸기<small>직원 폰에 알려 줄 4자리</small></span>
-    </button>
-    <button type="button" class="mbtn" id="btnPinSeller" hidden>
-      <span class="mi">🤝</span>
-      <span class="mt">당근셀러 비밀번호 바꾸기<small>셀러 폰에 알려 줄 4자리</small></span>
     </button>
     <div class="mnote" id="syncNote">공용 저장소 연결 확인 중…</div>
 
@@ -6524,7 +6556,7 @@
   var SYNC_FIELDS_SHOP = ['no', 'collect', 'name', 'price', 'chest', 'len', 'size', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb', 'thumb2', 'thumb3',
     'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate', 'kman', 'krestore', 'kst', 'kbox',
-    'tags', 'cat', 'aiAt'];   /* v37 — 해시태그·카테고리(숨김) · AI 저장 시각 */
+    'tags', 'cat', 'aiAt', 'extSeller', 'extSellerName'];   /* v37 — 해시태그·카테고리(숨김) · AI 저장 시각 · v56 외부셀러 표시 */
   /* v44 — 당근셀러 저장소(shops/dream-karrot-only/items)는 dream-karrot-only v12 와 같은 필드만 주고받는다 */
   var SYNC_FIELDS_ONLY = ['no', 'collect', 'name', 'price', 'chest', 'len', 'size', 'note', 'desc', 'cuts', 'createdAt', 'updatedAt', 'thumb'];
   var SYNC_FIELDS = SYNC_FIELDS_SHOP;
@@ -6623,6 +6655,9 @@
       dmemo: r.dmemo || '', invNo: r.invNo || '', bjq: +r.bjq || 0, bship: +r.bship || 0, kdate: r.kdate || '',
       kman: +r.kman || 0, krestore: +r.krestore || 0, kst: +r.kst || 0, kbox: r.kbox || '',
       tags: Array.isArray(r.tags) ? r.tags : [], cat: r.cat || '', aiAt: +r.aiAt || 0,
+      /* v56 — 외부셀러 표시 (extSeller:true · extSellerName) — 원격 문서에서 그대로 받는다 */
+      extSeller: !!v56IsExt(r),
+      extSellerName: String(r.extSellerName || r.extName || r.sellerName || (typeof r.extSeller === 'string' && r.extSeller.trim() !== 'true' && r.extSeller.trim() !== '1' ? r.extSeller : '') || '').trim(),
       photoKey: '', packKey: '', photoKey2: '', photoKey3: '', thumb: r.thumb || '', packThumb: r.packThumb || '', thumb2: r.thumb2 || '', thumb3: r.thumb3 || ''
     };
   }
@@ -6707,7 +6742,7 @@
       setTimeout(backfillThumbs, 1200);
     } else {
       listenAll(); listenShare();
-      listenSeller();       /* v34 — 당근셀러(shops/dream-karrot-only) 읽기 전용 실시간 */
+      /* v56 — 🤝 당근셀러 (B) 제거: shops/dream-karrot-only 읽기(listenSeller)는 더 붙이지 않는다 */
       listenHistory();      /* v34 — 출고완료 매출 이력(shops/dream/ksales) */
       setTimeout(backfillThumbs, 1200);
     }
@@ -7123,15 +7158,14 @@
   /* 로그인한 역할로 앱에 들어간다 — 저장소·탭·번호 접두가 역할에 맞게 바뀐다 */
   function enterWithRole(role) {
     AUTH = role;
+    /* v56 — 🤝 당근셀러 (B) 작업공간 제거: 어느 PIN 으로 들어와도 드림 매장(shop) 하나로 연다.
+       기기에 예전 WS='seller' 값이 남아 있어도 오류 없이 자동으로 드림 매장(A)으로 진입한다 */
     var ws = 'shop';
-    if (role === 'seller') ws = 'seller';
-    else if (role === 'owner') {
-      try { var sv = localStorage.getItem(LS_WS); ws = (sv === 'seller') ? 'seller' : 'shop'; } catch (e) {}
-    }
+    try { localStorage.setItem(LS_WS, 'shop'); } catch (e) {}
     gateHide();
     applyWorkspace(ws, true);
-    if (role === 'owner') toast('사장님 모드로 들어왔어요 · 위 바에서 매장 ↔ 당근셀러를 오갈 수 있어요');
-    else if (role === 'seller') toast('당근셀러 모드로 들어왔어요');
+    if (role === 'owner') toast('사장님 모드로 들어왔어요');
+    else if (role === 'seller') toast('드림 매장으로 들어왔어요');
     startSync().then(function (st) {
       if (st === 'live') { if (role !== 'seller') toast('공용 저장소에 연결됐어요'); }
       else if (st !== 'live') toast('인터넷이 없어 이 폰에만 저장해요');
@@ -7286,15 +7320,11 @@
   function applyWorkspaceUI() {
     var owner = AUTH === 'owner', seller = AUTH === 'seller';
     var bar = $('storeBar'); if (bar) bar.hidden = !AUTH;
-    var sw = $('storeSwitch'); if (sw) sw.hidden = !owner;
-    var sb = $('sellerBadge'); if (sb) sb.hidden = !seller;
+    /* v56 — 🤝 당근셀러 (B) 전환 버튼·셀러 배지 제거: 사장님·셀러 → [🏪 드림 매장] 하나 · 직원 → [🏪 드림 매장 · 직원] */
+    var ss = $('storeShop'); if (ss) ss.hidden = (AUTH === 'staff');
+    var sw = $('storeSwitch'); if (sw) sw.hidden = true;
+    var sb = $('sellerBadge'); if (sb) sb.hidden = true;
     var stb = $('staffBadge'); if (stb) stb.hidden = !(AUTH === 'staff');
-    if ($('wsBtnShop')) {
-      $('wsBtnShop').classList.toggle('on', !isSeller());
-      $('wsBtnShop').setAttribute('aria-selected', !isSeller() ? 'true' : 'false');
-      $('wsBtnSeller').classList.toggle('on', isSeller());
-      $('wsBtnSeller').setAttribute('aria-selected', isSeller() ? 'true' : 'false');
-    }
     var tb = $('tabBunjang'); if (tb) tb.hidden = isSeller();
     Array.prototype.forEach.call(document.querySelectorAll('[data-shop-only]'), function (el) { el.hidden = isSeller(); });
     var p1 = $('btnPin'), p2 = $('btnPinSeller');
@@ -14879,18 +14909,16 @@
     });
   }
   function k2PaintSum() {
+    /* v56 — 🤝 당근셀러 (B) 제거: 드림 매장 자체 출고(당근·번장) 하나만 합산한다 */
     var today = k2TodayIso();
-    var all = ksSaleRows().filter(function (r) { return ksRevIso(r) === today; });
-    var mine = all.filter(function (r) { return r.src === 'dream'; });
-    var sell = all.filter(function (r) { return r.src === 'seller'; });
+    var all = ksSaleRows().filter(function (r) { return r.src !== 'seller' && ksRevIso(r) === today; });
     var d = $('k2SumDate');
     if (d) d.textContent = k2DayLabel(k2TodayMd());
-    k2SetN('k2SumN1', mine.length); k2SetN('k2SumN2', sell.length); k2SetN('k2SumNT', mine.length + sell.length);
-    k2SetP('k2SumP1', k2Sum(mine)); k2SetP('k2SumP2', k2Sum(sell)); k2SetP('k2SumPT', k2Sum(mine) + k2Sum(sell));
+    k2SetN('k2SumNT', all.length);
+    k2SetP('k2SumPT', k2Sum(all));
     /* 합계에는 오늘 완료한 건도 들어간다 — 완료/남은 건수를 작게 알려 준다 */
-    var doneMine = mine.filter(function (x) { return x._saleState === 'done'; }).length;
-    var doneSell = sell.filter(function (r) { return r._saleState === 'done'; }).length;
-    var doneN = doneMine + doneSell, leftN = (mine.length + sell.length) - doneN;
+    var doneN = all.filter(function (x) { return x._saleState === 'done'; }).length;
+    var leftN = all.length - doneN;
     var sub = $('k2SumSub');
     if (sub) sub.textContent = k2Loading() ? T('⏳ 불러오는 중…') : T('✅ {a} 완료 · 📋 {b} 남음', { a: k2Cnt(doneN), b: k2Cnt(leftN) });
   }
@@ -15287,7 +15315,7 @@
     var box = h('div', 'ksale-tot');
     var a = ksRevSum(list, 'dream'), b = ksRevSum(list, 'seller');
     box.appendChild(ksRevRow('🥕', T('당근·번장'), a.n, a.p));
-    box.appendChild(ksRevRow('🛍️', T('당근셀러'), b.n, b.p));
+    /* v56 — 🤝 당근셀러 (B) 행 제거: 드림 매장 자체 출고만 */
     box.appendChild(ksRevRow('', T('판매 토탈'), a.n + b.n, a.p + b.p, 'tot'));
     return box;
   }
@@ -15534,11 +15562,58 @@
 
   /* 지시서 카드 — 사진 1~3장 · 수거번호(크게) · 출고 날짜 · 품번 · 상품명 · 판매금액 + ✏️ 수정 · 🗑 삭제
      ro=1 이면 당근셀러 카드 — 체크박스 없이 보기만(수정·삭제는 그대로) */
+  /* ══════════════════ v56 — 외부셀러 표시 (shops/dream/items: extSeller:true · extSellerName · 사진 3장 · kst:1) ══════════════════
+     · 피클이 외부셀러 출고지시서를 문서로 등록할 때 쓰는 표시 — extSeller:true(+ extSellerName:'○○○') 또는 ext:true · sellerType:'external'
+     · 카드: 인디고 ● 외부셀러 배지 + 셀러명 · 사진 1 왼쪽 아래 '외부 · ○○○' 워터마크 · '외부셀러 매출' 칩
+     · 목록 상단: ● 외부셀러 {셀러명} N건 · 금액원 요약 줄 — 외부셀러가 0건이면 통째로 숨긴다 */
+  function v56IsExt(it) {
+    if (!it) return false;
+    if (it.extSeller === true || it.ext === true || it.sellerType === 'external') return true;
+    if (typeof it.extSeller === 'string') {
+      var v = it.extSeller.trim();
+      if (v && v !== 'false' && v !== '0') return true;   /* 문자열이면 셀러명으로도 본다 */
+    }
+    return false;
+  }
+  function v56ExtName(it) {
+    if (!it) return '';
+    var n = it.extSellerName || it.extName || it.sellerName || '';
+    if (!n && typeof it.extSeller === 'string' && v56IsExt(it) && it.extSeller.trim() !== 'true' && it.extSeller.trim() !== '1') n = it.extSeller;
+    n = String(n || '').trim();
+    return n || T('외부셀러');
+  }
+  function v56ExtSumPaint() {
+    var box = $('v56ExtSum');
+    if (!box) return;
+    var list = (K2.list === 'done') ? v51DoneList() : v51WaitList();
+    var map = {}, order = [];
+    (list || []).forEach(function (it) {
+      if (!v56IsExt(it)) return;
+      var nm = v56ExtName(it);
+      if (!map[nm]) { map[nm] = { name: nm, n: 0, p: 0 }; order.push(map[nm]); }
+      map[nm].n++; map[nm].p += (+it.price || 0);
+    });
+    box.textContent = '';
+    if (!order.length) { box.hidden = true; return; }
+    order.sort(function (a, b) { return b.p - a.p || b.n - a.n; });
+    order.forEach(function (g) {
+      var row = h('div', 'v56extsum');
+      row.appendChild(h('span', 'v56ext-tag', T('외부셀러')));
+      row.appendChild(h('span', 'tx', g.name + ' ' + k2Cnt(g.n)));
+      row.appendChild(h('b', 'val', k2Won(g.p)));
+      box.appendChild(row);
+    });
+    box.hidden = false;
+  }
+
   function k2Card(it, ro) {
     var el = h('article', 'k2card' + (ro ? ' k2card-ro' : ''));
     el.dataset.id = it.id;
     v54BadgeSlot(el, { src: ro ? 'seller' : 'dream', id: it.id });   /* v54 — 카드 맨 위 같은 날 중복 배지 */
     if (!ro && K2.sel[it.id]) el.classList.add('on');
+    /* v56 — 외부셀러 카드 (extSeller:true · extSellerName) — 인디고 배지 + 셀러명 */
+    var v56ext = !ro && v56IsExt(it);
+    if (v56ext) el.classList.add('v56ext');
 
     var head = h('div', 'k2c-head');
     if (!ro) {
@@ -15558,7 +15633,12 @@
       ck.appendChild(h('span', 'k2ckb', '✓'));
       head.appendChild(ck);
     }
-    head.appendChild(h('span', 'k2badge-no', noLabel(it.no) || T('품번 없음')));
+    if (v56ext) {
+      head.appendChild(h('span', 'v56ext-tag', T('외부셀러')));
+      head.appendChild(h('span', 'v56ext-who', v56ExtName(it)));
+    }
+    /* v56 — 외부셀러 카드는 품번이 비어 있으면 '품번 없음' 배지를 달지 않는다 (시안 2와 같이 깔끔히 · 좁은 화면에서도 안 잘리게) */
+    if (!(v56ext && !noLabel(it.no))) head.appendChild(h('span', 'k2badge-no', noLabel(it.no) || T('품번 없음')));
     var acts = h('div', 'k2acts');
     var ed = h('button', 'k2act ed', '✏️');
     ed.type = 'button';
@@ -15623,6 +15703,11 @@
       } else {
         b.appendChild(h('i', 'k2ph-ico', '📷'));
       }
+      if (v56ext && gi === 0) {
+        /* v56 — 상품사진(1번) 왼쪽 아래 '외부 · ○○○' 워터마크 (캡션은 왼쪽 위로) */
+        b.classList.add('v56wmwrap');
+        b.appendChild(h('span', 'v56wm', T('외부 · {n}', { n: v56ExtName(it) })));
+      }
       b.appendChild(h('span', 'k2cap', r[3]));
       shots.appendChild(b);
     });
@@ -15642,19 +15727,29 @@
     var pEdit = !!K2.priceEdit[it.id] || price <= 0;
     var info = h('div', 'k2c-info');
     info.appendChild(h('p', 'k2c-nm', it.name || T('상품명 없음')));
+    var priceNode;
     if (price > 0) {
-      var pr = h('button', 'k2c-price k2c-price-btn' + (pEdit ? ' editing' : ''));
-      pr.type = 'button';
-      pr.appendChild(document.createTextNode(price.toLocaleString('en-US')));
-      pr.appendChild(h('em', null, '원'));
-      pr.appendChild(h('i', 'k2c-pen', '✏️'));
-      pr.setAttribute('aria-label', T('{no} 금액 {p} 수정', { no: noLabel(it.no) || it.collect || '', p: k2Won(price) }));
-      if (!pEdit) pr.addEventListener('click', function () { v52PriceEdit(it.id, ro); });
-      info.appendChild(pr);
+      priceNode = h('button', 'k2c-price k2c-price-btn' + (pEdit ? ' editing' : ''));
+      priceNode.type = 'button';
+      priceNode.appendChild(document.createTextNode(price.toLocaleString('en-US')));
+      priceNode.appendChild(h('em', null, '원'));
+      priceNode.appendChild(h('i', 'k2c-pen', '✏️'));
+      priceNode.setAttribute('aria-label', T('{no} 금액 {p} 수정', { no: noLabel(it.no) || it.collect || '', p: k2Won(price) }));
+      if (!pEdit) priceNode.addEventListener('click', function () { v52PriceEdit(it.id, ro); });
     } else {
-      info.appendChild(h('span', 'k2c-price k2c-none', T('금액 없음')));
+      priceNode = h('span', 'k2c-price k2c-none', T('금액 없음'));
     }
-    el.appendChild(info);
+    if (v56ext) {
+      /* v56 — 외부셀러 매출 칩 + 금액 (시안 2와 같은 한 줄) */
+      el.appendChild(info);
+      var exRow = h('div', 'k2c-extsale');
+      exRow.appendChild(h('span', 'v56ext-sale', T('외부셀러 매출')));
+      exRow.appendChild(priceNode);
+      el.appendChild(exRow);
+    } else {
+      info.appendChild(priceNode);
+      el.appendChild(info);
+    }
     if (pEdit) el.appendChild(v52PriceRow(it, ro, price));
     if (!ro) {
       var dn = h('button', 'k2c-done');
@@ -15931,7 +16026,9 @@
     if (!form || !sheet) return;
     var sellerBox = $('k2Seller'), sw = $('k2Switch');
     var wait = k2Rows(0), pend = k2Rows(1), done = k2Rows(2);
-    var onSeller = (K2.src === 'seller');
+    /* v56 — 🤝 당근셀러 (B) 서브탭 제거: 예전 초안(localStorage)에 src:'seller' 가 남아 있어도 항상 드림 매장 목록으로 */
+    K2.src = 'main';
+    var onSeller = false;
     /* v35 — 4번 탭에 들어가면 기본은 📋 출고지시서 전체 목록.
        사진을 올려 지시서를 만드는 중이거나 사장님이 직접 고른 화면은 그대로 둔다 */
     if (!K2.manual) K2.view = 'sheet';
@@ -15939,6 +16036,7 @@
     v51FixDate();                    /* v51 — 고른 날짜에 남은 지시서가 없으면 전체로 되돌림 */
     /* 맨 위 오늘 출고·매출 카드와 서브탭은 두 화면 모두 늘 보인다 */
     k2PaintSum();
+    v56ExtSumPaint();                /* v56 — 외부셀러 요약 줄 (외부셀러 0건이면 숨김) */
     v52PaintToday();                 /* v52 — 스크롤해도 보이는 오늘 매출 고정 바 */
     ksRevRefreshIfOpen();
     k2PaintSrc();
@@ -18423,12 +18521,6 @@
     val.appendChild(h('b', 'k2tb-p', (+st.p).toLocaleString('en-US')));
     val.appendChild(h('em', null, T('원')));
     bar.appendChild(val);
-    var src = h('span', 'k2tb-src');
-    src.appendChild(h('i', null, '🥕'));
-    src.appendChild(document.createTextNode(String(st.mineN)));
-    src.appendChild(h('i', null, '🛍️'));
-    src.appendChild(document.createTextNode(String(st.sellN)));
-    bar.appendChild(src);
     bar.appendChild(h('span', 'k2tb-go', '›'));
     bar.setAttribute('aria-label', T('오늘 {d} 매출', { d: k2DayLabel(md) }) + ' · ' + k2Cnt(st.n) + ' · ' + k2Won(st.p) + ' · ' + T('매출확인 열기'));
     if (V52_SEEN_P !== null && st.p > V52_SEEN_P) {
@@ -19373,19 +19465,7 @@
         try { sksApplySalesSnap(snap); } catch (e) {}
       }));
     } else {
-      /* 당근셀러(읽기 전용) — dispatches · done · k2trash */
-      ['dispatches', 'done'].forEach(function (col) {
-        jobs.push(GD.call(f, sellerCol(col)).then(function (qs) {
-          if (wsAt !== WS) return;
-          var out = []; qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
-          KS_S[col] = out; KS_S.mode = 'live'; KS_S.err = '';
-        }));
-      });
-      jobs.push(GD.call(f, k2TrashCol()).then(function (qs) {
-        if (wsAt !== WS) return;
-        var out = []; qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; out.push(o); });
-        KS_S.trash = out;
-      }));
+      /* v56 — 🤝 당근셀러 (B) 제거: shops/dream-karrot-only(dispatches · done · k2trash)는 더 읽지 않는다 */
       /* 출고완료 매출 이력 (ksales) */
       jobs.push(GD.call(f, ksalesCol()).then(function (qs) {
         if (wsAt !== WS) return;
@@ -19608,7 +19688,7 @@
       }
       if (typeof d.box === 'string') K2.box = d.box;
       if (d.view === 'form' || d.view === 'sheet') { K2.view = d.view; if (d.manual) K2.manual = true; }
-      if (d.src === 'seller' || d.src === 'main') K2.src = d.src;
+      if (d.src === 'main') K2.src = 'main';   /* v56 — src:'seller' 잔재는 무시 */
       if (d.list === 'done' || d.list === 'wait') K2.list = d.list;
       if (typeof d.q === 'string') K2.q = d.q;
       if (typeof d.dateFilter === 'string') K2.date = d.dateFilter;
@@ -19881,6 +19961,24 @@
     });
     try { v55PaintLabels(); } catch (e) {}
     try { v55PaintX(); } catch (e) {}
+  })();
+  (function v56Dict() {
+    try {
+      var th = {
+        '외부셀러': 'ผู้ขายภายนอก',
+        '외부셀러 매출': 'ยอดขายผู้ขายภายนอก',
+        '외부 · {n}': 'ภายนอก · {n}',
+        '오늘 출고 합계': 'รวมออกวันนี้'
+      };
+      var en = {
+        '외부셀러': 'External seller',
+        '외부셀러 매출': 'External sale',
+        '외부 · {n}': 'EXT · {n}',
+        '오늘 출고 합계': "Today's total"
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+    } catch (e) {}
   })();
   /* 검사용 읽기 전용 들여다보기 (동작에는 쓰지 않는다) */
   try {
