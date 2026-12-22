@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="54">
+<html lang="ko" data-app-version="55">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -3240,6 +3240,33 @@
   #btnNet .netpill-tx { padding-top: 1px; padding-right: 1px; }
   #btnNet::after { inset: -7px 0; }   /* v54 — ::after 가 좌우로 -2px 삐져나와 scrollWidth(73) > clientWidth(71) 로 보이던 잘림 제거 (누르는 칸은 위아래로만 넓힘) */
 </style>
+<style id="v55-style">
+  /* ══════ v55 — 사진 칸 × 삭제 · 🗑 사진 빼기 · ↺ 전체 비우기 (4번 탭 출고지시서 만들기) ══════ */
+  /* 사진 칸 = 투명 파일 입력이 칸 전체를 덮는다(1번 탭 앨범과 같은 방식) → 안드로이드 크롬·삼성인터넷 모두 누르면 바로 파일 선택 */
+  .k2shot{position:relative;-webkit-tap-highlight-color:transparent}
+  .k2shot .k2file{
+    position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;
+    z-index:1;cursor:pointer;font-size:60px;-webkit-appearance:none;appearance:none;
+  }
+  .k2shot .k2x{
+    position:absolute;top:4px;right:4px;z-index:2;width:28px;height:28px;padding:0;margin:0;
+    display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff;
+    background:rgba(28,25,23,.74);color:#fff;font-family:inherit;font-size:17px;font-weight:900;
+    line-height:1;letter-spacing:0;box-shadow:0 4px 10px rgba(17,24,39,.3);
+  }
+  .k2shot .k2x[hidden]{display:none}
+  .k2shot .k2x::after{content:"";position:absolute;inset:-8px}   /* 터치 영역 44×44 */
+  .k2shot .k2x:active{background:rgba(28,25,23,.92);transform:scale(.94)}
+  .k2tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+  .k2tools[hidden]{display:none}
+  .k2tools button{
+    flex:0 0 auto;height:32px;padding:0 10px;border-radius:10px;border:1.5px solid #E4DCD1;
+    background:#FCFAF7;color:#5B4A3A;font-family:inherit;font-size:11.5px;font-weight:900;
+    letter-spacing:-.2px;line-height:1;white-space:nowrap;
+  }
+  .k2tools button.k2tc{color:#B3261E;border-color:#F3C6BE;background:#FFF6F4}
+  .k2tools button:active{background:#F1ECE4}
+</style>
 <script id="v54-pin-early">/* v54 — 부팅 스크립트 최상단: 캐시된 PIN 이 있으면 첫 페인트부터 PIN 게이트를 숨긴다 */ (function(){try{if(localStorage.getItem('dkpw_pin_v1'))document.documentElement.setAttribute('data-pin-cached','1');}catch(e){}})();</script>
 </head>
 <body>
@@ -3477,33 +3504,42 @@
 
       <section class="k2shotcard">
         <div class="k2shotrow">
-          <label class="k2shot k2s-a" for="k2FileA">
+          <div class="k2shot k2s-a" id="k2ShotA">
             <span class="k2ph k2s-empty" id="k2PhA">
               <img id="k2ImgA" alt="" hidden />
               <i class="k2ph-ico" aria-hidden="true">📷</i>
               <i class="k2no">1</i>
             </span>
             <span class="k2lbl">사진 1</span>
-            <input type="file" id="k2FileA" accept="image/*" multiple hidden />
-          </label>
-          <label class="k2shot k2s-b" for="k2FileB">
+            <button type="button" class="k2x" id="k2XA" aria-label="사진 1 지우기" hidden>×</button>
+            <input type="file" id="k2FileA" class="k2file" accept="image/*" multiple aria-label="사진 1 고르기" />
+          </div>
+          <div class="k2shot k2s-b" id="k2ShotB">
             <span class="k2ph k2s-empty" id="k2PhB">
               <img id="k2ImgB" alt="" hidden />
               <i class="k2ph-ico" aria-hidden="true">📷</i>
               <i class="k2no">2</i>
             </span>
             <span class="k2lbl">사진 2</span>
-            <input type="file" id="k2FileB" accept="image/*" multiple hidden />
-          </label>
-          <label class="k2shot k2s-c" for="k2FileC">
+            <button type="button" class="k2x" id="k2XB" aria-label="사진 2 지우기" hidden>×</button>
+            <input type="file" id="k2FileB" class="k2file" accept="image/*" multiple aria-label="사진 2 고르기" />
+          </div>
+          <div class="k2shot k2s-c" id="k2ShotC">
             <span class="k2ph k2s-empty" id="k2PhC">
               <img id="k2ImgC" alt="" hidden />
               <i class="k2ph-ico" aria-hidden="true">📷</i>
               <i class="k2no">3</i>
             </span>
             <span class="k2lbl">사진 3</span>
-            <input type="file" id="k2FileC" accept="image/*" multiple hidden />
-          </label>
+            <button type="button" class="k2x" id="k2XC" aria-label="사진 3 지우기" hidden>×</button>
+            <input type="file" id="k2FileC" class="k2file" accept="image/*" multiple aria-label="사진 3 고르기" />
+          </div>
+        </div>
+
+        <!-- v55 — 한 줄 도구: 🗑 사진 빼기(사진만) · ↺ 전체 비우기(사진+5칸+초안) — 사진이나 입력값이 있을 때만 -->
+        <div class="k2tools" id="k2Tools" hidden>
+          <button type="button" class="k2tc" id="k2ShotsClear">🗑 사진 빼기</button>
+          <button type="button" id="k2AllClear">↺ 전체 비우기</button>
         </div>
 
         <!-- v54 — 같은 날 같은/비슷한 사진 경고 (사진 줄 바로 아래 · 방금 올린 사진 vs 기존 사진 비교) -->
@@ -15367,7 +15403,7 @@
   /* ── 화면 ── */
   /* v35 — 지시서 만들기 화면에 올린 사진이나 적은 칸이 있는지 (출고 날짜는 늘 채워져 있어 뺀다) */
   function k2FormBusy() {
-    if (K2.a || K2.b) return true;
+    if (K2.a || K2.b || K2.c) return true;   /* v55 — 사진 3칸(c)도 포함 */
     var ids = ['k2No', 'k2Kno', 'k2Name', 'k2Price'];
     for (var i = 0; i < ids.length; i++) {
       var el = $(ids[i]);
@@ -15974,6 +16010,7 @@
         if (ico) ico.hidden = false;
       }
     });
+    try { v55PaintX(); } catch (e) {}        /* v55 — × 버튼 표시·도구줄 표시 갱신 */
     try { v54ShotsChanged(); } catch (e) {}   /* v54 — 사진이 바뀌면 같은 날 사진 중복 검사 */
   }
   function k2PaintAi(mode, txt) {
@@ -16046,6 +16083,12 @@
     var key = readAIKey();
     if (!key) { k2PaintAi('nokey'); return; }
     K2.busy = true;
+    var seq = (K2.aiSeq = (K2.aiSeq || 0) + 1);   /* v55 — 그사이 사진을 지웠/비웠으면 늦은 응답을 버린다 */
+    var watch = setTimeout(function () {            /* v55 — 이미지 로드가 멈춰도 busy 가 영구히 잠기지 않게 */
+      if (seq !== K2.aiSeq) return;
+      K2.busy = false; K2.aiSeq++;
+      try { k2PaintAi('warn', T('AI 응답이 늦어요 · 잠시 뒤 다시')); } catch (e) {}
+    }, 70000);
     k2PaintAi('busy');
     Promise.all(shots.map(function (s) { return k2AiUrl(s.blob); })).then(function (urls) {
       var imgs = urls.filter(Boolean);
@@ -16079,10 +16122,14 @@
       var out = null;
       try { out = raw ? JSON.parse(raw) : null; } catch (e) { out = null; }
       if (!out) throw new Error('empty');
+      clearTimeout(watch);
+      if (seq !== K2.aiSeq) return;                 /* v55 — 지운/비운 뒤 도착한 늦은 응답은 버린다 */
       K2.busy = false;
       k2Fill(out);
       k2PaintAi('ok', k2FilledText(out));
     }).catch(function (err) {
+      clearTimeout(watch);
+      if (seq !== K2.aiSeq) return;                 /* v55 — 무시된 호출 */
       K2.busy = false;
       var st = err && err.status;
       var msg = '';
@@ -16108,6 +16155,7 @@
     if (pr) $('k2Price').value = pr.toLocaleString('en-US');
     if (o.box) K2.box = String(o.box).replace(/\s+/g, ' ').trim().slice(0, 30);
     try { if (K2.view !== 'form') { K2.view = 'form'; K2.manual = true; } k2DraftSaveText(); } catch (e) {}   /* v53 */
+    try { v55PaintTools(); } catch (e) {}   /* v55 — AI가 채운 칸도 도구줄 표시에 반영 */
     try { v54CheckForm(); } catch (e) {}   /* v54 — AI가 채운 수거번호 · 출고 날짜도 같은 날 중복 검사 */
   }
   function k2FilledText(o) {
@@ -19608,6 +19656,240 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) { try { k2DraftSaveText(); } catch (e) {} } });
   }
   v53Bind();
+
+  /* ══════════════════ v55 — 4번 탭 사진 삭제(×) · 🗑 사진 빼기 · ↺ 전체 비우기 · ↩️ 복구 ══════════════════
+     · 사진 칸 = 투명 <input type="file"> 이 칸 전체를 덮는다 (1번 탭 앨범과 같은 방식)
+       → 칸을 누르면 파일 선택창이 바로 열리고(빈 칸: 채우기 · 찬 칸: 그 칸만 교체), input.value 는 click·change 때마다 비운다
+     · 찬 칸 우측 상단 × : 그 칸 사진만 빼기 (파일 선택창 안 열림) · 토스트 ↩️ 복구로 1장 되돌리기
+     · 🗑 사진 빼기 : 3칸 사진만 비우기 · ↺ 전체 비우기 : 사진 3칸 + 5칸 + AI 배너 + v54 경고 + 초안(IndexedDB)까지 전부
+     · 삭제·비우기 때마다 IndexedDB 초안(k2)도 즉시 갱신 → 새로고침해도 뺀 사진이 되살아나지 않는다 */
+  var V55 = { undo: null };
+  function v55SlotNo(slot) { return slot === 'a' ? 1 : (slot === 'b' ? 2 : 3); }
+  function v55HasText() {
+    var ids = ['k2No', 'k2Kno', 'k2Name', 'k2Price'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el && String(el.value || '').trim()) return true;
+    }
+    return false;
+  }
+  function v55PaintTools() {
+    var box = $('k2Tools'); if (!box) return;
+    var hasShot = !!(K2.a || K2.b || K2.c);
+    box.hidden = !(hasShot || v55HasText());
+    var bs = $('k2ShotsClear'); if (bs) bs.hidden = !hasShot;
+  }
+  function v55PaintX() {
+    ['a', 'b', 'c'].forEach(function (s) {
+      var st = K2[s], b = $('k2X' + s.toUpperCase());
+      if (b) b.hidden = !(st && st.blob);
+    });
+    v55PaintTools();
+  }
+  function v55PaintLabels() {
+    ['a', 'b', 'c'].forEach(function (s) {
+      var n = v55SlotNo(s), up = s.toUpperCase();
+      var x = $('k2X' + up), f = $('k2File' + up);
+      if (x) x.setAttribute('aria-label', T('사진 {n} 지우기', { n: String(n) }));
+      if (f) f.setAttribute('aria-label', T('사진 {n} 고르기', { n: String(n) }));
+    });
+  }
+  function v55SnapBanner() {
+    var b = $('k2AiFill'), t = $('k2AiTitle'), s = $('k2AiSub');
+    if (!b || !t || !s) return null;
+    return { hidden: b.hidden, cls: b.className, t: t.textContent, s: s.textContent };
+  }
+  function v55RestoreBanner(bn) {
+    var b = $('k2AiFill'), t = $('k2AiTitle'), s = $('k2AiSub');
+    if (!bn || !b || !t || !s) return;
+    b.hidden = bn.hidden; b.className = bn.cls; t.textContent = bn.t; s.textContent = bn.s;
+  }
+  function v55CancelAi() {
+    var was = !!K2.busy;
+    K2.aiSeq = (K2.aiSeq || 0) + 1;   /* 진행 중이던 AI 응답은 버린다 */
+    K2.busy = false;
+    if (was) { try { k2PaintAi('idle'); } catch (e) {} }
+  }
+  function v55ToastUndo(msg, vars, fn) {
+    try { toast(msg, vars); } catch (e) {}
+    var t = $('toast');
+    if (!t) return;
+    t.classList.add('k2ok');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast-undo';
+    b.id = 'v55UndoBtn';
+    b.textContent = '↩️ ' + T('복구');
+    b.setAttribute('aria-label', T('방금 뺀 사진 되돌리기'));
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      t.classList.remove('on'); t.classList.remove('k2ok'); t.textContent = '';
+      try { fn(); } catch (err) {}
+    });
+    t.appendChild(b);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      t.classList.remove('on'); t.classList.remove('k2ok');
+      setTimeout(function () { if (!t.classList.contains('on')) t.textContent = ''; }, 220);
+    }, 5200);
+  }
+  function v55PutSlot(slot, blob) {
+    if (K2[slot] && K2[slot].url) { try { URL.revokeObjectURL(K2[slot].url); } catch (e) {} }
+    K2[slot] = blob ? { blob: blob, url: URL.createObjectURL(blob) } : null;
+  }
+  /* × — 그 칸 사진만 빼기 (1장) */
+  function v55RemoveSlot(slot) {
+    var st = K2[slot];
+    if (!st || !st.blob) return;
+    var snap = { type: 'photo', slot: slot, blob: st.blob, banner: v55SnapBanner() };
+    v55CancelAi();
+    v55PutSlot(slot, null);
+    k2PaintShots();                                   /* 미리보기 · × · 도구줄 · v54 경고 즉시 갱신 */
+    try { k2DraftSavePhotos(); k2DraftSaveText(); } catch (e) {}
+    var left = (K2.a ? 1 : 0) + (K2.b ? 1 : 0) + (K2.c ? 1 : 0);
+    if (left < 2) { try { k2PaintAi('idle'); } catch (e) {} }   /* 2장 미만이면 AI 안내 숨김 (올릴 때와 같은 규칙) */
+    V55.undo = snap;
+    v55ToastUndo('사진 {n} 을 뺐어요', { n: String(v55SlotNo(slot)) }, function () { v55RestoreUndo(snap); });
+  }
+  /* 🗑 사진 빼기 — 3칸 사진만 비우기 (5칸은 유지) */
+  function v55ClearShots() {
+    if (!K2.a && !K2.b && !K2.c) return;
+    var shots = { a: (K2.a && K2.a.blob) || null, b: (K2.b && K2.b.blob) || null, c: (K2.c && K2.c.blob) || null };
+    var snap = { type: 'shots', shots: shots, banner: v55SnapBanner() };
+    v55CancelAi();
+    ['a', 'b', 'c'].forEach(function (s) { v55PutSlot(s, null); });
+    k2PaintShots();
+    try { k2PaintAi('idle'); } catch (e) {}
+    try { k2DraftSavePhotos(); k2DraftSaveText(); } catch (e) {}
+    V55.undo = snap;
+    v55ToastUndo('사진 3장을 다 뺐어요', null, function () { v55RestoreUndo(snap); });
+  }
+  /* ↺ 전체 비우기 — 사진 3칸 + 5칸 + AI 배너 + v54 경고 + 초안 전부 */
+  function v55ClearAll() {
+    var snap = {
+      type: 'all',
+      shots: { a: (K2.a && K2.a.blob) || null, b: (K2.b && K2.b.blob) || null, c: (K2.c && K2.c.blob) || null },
+      f: { k2No: ($('k2No') || {}).value || '', k2Kno: ($('k2Kno') || {}).value || '',
+           k2Name: ($('k2Name') || {}).value || '', k2Price: ($('k2Price') || {}).value || '' },
+      date: ($('k2Date') || {}).value || '',
+      dateIso: ($('k2Date') && $('k2Date').dataset.shipIso) || '',
+      box: K2.box || '', banner: v55SnapBanner()
+    };
+    if (!snap.shots.a && !snap.shots.b && !snap.shots.c && !v55HasText() && !snap.box) return;
+    v55CancelAi();
+    ['a', 'b', 'c'].forEach(function (s) { v55PutSlot(s, null); });
+    ['k2No', 'k2Kno', 'k2Name', 'k2Price'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+    var d = tomorrowISO();
+    if ($('k2Date')) { $('k2Date').value = mdLabel(d); $('k2Date').dataset.shipIso = d; }
+    if ($('k2DatePick')) $('k2DatePick').value = d;
+    K2.box = ''; K2.dateEdit = {};
+    try { $('k2FileA').value = ''; $('k2FileB').value = ''; $('k2FileC').value = ''; } catch (e) {}
+    k2PaintShots();
+    try { k2PaintAi('idle'); } catch (e) {}
+    try { k2DraftClear(); } catch (e) {}
+    try { v54Reset(); } catch (e) {}
+    V55.undo = snap;
+    v55ToastUndo('전체를 비웠어요 · 새로 쓰세요', null, function () { v55RestoreUndo(snap); });
+  }
+  function v55RestoreUndo(snap) {
+    if (!snap) return;
+    if (snap.type === 'photo') {
+      v55PutSlot(snap.slot, snap.blob);
+      k2PaintShots();
+      v55RestoreBanner(snap.banner);
+      try { k2DraftSaveText(); k2DraftSavePhotos(); } catch (e) {}
+      toast('↩️ 사진 {n} 을 되돌렸어요', { n: String(v55SlotNo(snap.slot)) });
+      return;
+    }
+    if (snap.type === 'shots') {
+      ['a', 'b', 'c'].forEach(function (s) { v55PutSlot(s, snap.shots[s]); });
+      k2PaintShots();
+      v55RestoreBanner(snap.banner);
+      try { k2DraftSaveText(); k2DraftSavePhotos(); } catch (e) {}
+      toast('↩️ 사진을 되돌렸어요');
+      return;
+    }
+    if (snap.type === 'all') {
+      ['a', 'b', 'c'].forEach(function (s) { v55PutSlot(s, snap.shots[s]); });
+      ['k2No', 'k2Kno', 'k2Name', 'k2Price'].forEach(function (id) { var el = $(id); if (el) el.value = snap.f[id] || ''; });
+      if ($('k2Date')) { $('k2Date').value = snap.date; if (snap.dateIso) $('k2Date').dataset.shipIso = snap.dateIso; }
+      if ($('k2DatePick') && snap.dateIso) $('k2DatePick').value = snap.dateIso;
+      K2.box = snap.box || '';
+      k2PaintShots();
+      v55RestoreBanner(snap.banner);
+      try { k2DraftSaveText(); k2DraftSavePhotos(); } catch (e) {}
+      try { v54CheckForm(); } catch (e) {}
+      toast('↩️ 비우기 전으로 되돌렸어요');
+    }
+  }
+  /* v55 한·태·영 — 새 버튼·토스트 문구 */
+  (function v55Dict() {
+    try {
+      var th = {
+        '🗑 사진 빼기': '🗑 เอารูปออก',
+        '↺ 전체 비우기': '↺ ล้างทั้งหมด',
+        '사진 {n} 고르기': 'เลือกรูปที่ {n}',
+        '사진 {n} 을 뺐어요': 'เอารูปที่ {n} ออกแล้ว',
+        '사진 3장을 다 뺐어요': 'เอารูปทั้ง 3 ออกแล้ว',
+        '전체를 비웠어요 · 새로 쓰세요': 'ล้างทั้งหมดแล้ว · เริ่มใหม่ได้เลย',
+        '↩️ 사진 {n} 을 되돌렸어요': '↩️ คืนรูปที่ {n} แล้ว',
+        '↩️ 사진을 되돌렸어요': '↩️ คืนรูปแล้ว',
+        '↩️ 비우기 전으로 되돌렸어요': '↩️ คืนกลับเป็นก่อนล้างแล้ว',
+        '방금 뺀 사진 되돌리기': 'คืนรูปที่เพิ่งเอาออก'
+      };
+      var en = {
+        '🗑 사진 빼기': '🗑 Remove photos',
+        '↺ 전체 비우기': '↺ Clear all',
+        '사진 {n} 고르기': 'Choose photo {n}',
+        '사진 {n} 을 뺐어요': 'Removed photo {n}',
+        '사진 3장을 다 뺐어요': 'Removed all 3 photos',
+        '전체를 비웠어요 · 새로 쓰세요': 'Cleared all · start fresh',
+        '↩️ 사진 {n} 을 되돌렸어요': '↩️ Restored photo {n}',
+        '↩️ 사진을 되돌렸어요': '↩️ Restored photos',
+        '↩️ 비우기 전으로 되돌렸어요': '↩️ Restored before clearing',
+        '방금 뺀 사진 되돌리기': 'Undo removing the photo'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+  (function v55Bind() {
+    ['a', 'b', 'c'].forEach(function (s) {
+      var up = s.toUpperCase();
+      var inp = $('k2File' + up), x = $('k2X' + up);
+      if (inp) inp.addEventListener('click', function () { try { this.value = ''; } catch (e) {} });   /* 같은 사진을 다시 골라도 change 가 오게 */
+      if (x) x.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        v55RemoveSlot(s);
+      });
+    });
+    if ($('k2ShotsClear')) $('k2ShotsClear').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); v55ClearShots(); });
+    if ($('k2AllClear')) $('k2AllClear').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); v55ClearAll(); });
+    ['k2No', 'k2Kno', 'k2Name', 'k2Price'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.addEventListener('input', v55PaintTools);
+      el.addEventListener('change', v55PaintTools);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.langbar button[data-lang]'), function (b) {
+      b.addEventListener('click', function () { setTimeout(function () { try { v55PaintLabels(); } catch (e) {} }, 200); });
+    });
+    try { v55PaintLabels(); } catch (e) {}
+    try { v55PaintX(); } catch (e) {}
+  })();
+  /* 검사용 읽기 전용 들여다보기 (동작에는 쓰지 않는다) */
+  try {
+    window.__v55 = {
+      slots: function () { return { a: !!(K2.a && K2.a.blob), b: !!(K2.b && K2.b.blob), c: !!(K2.c && K2.c.blob) }; },
+      undo: function () { return V55.undo ? V55.undo.type : null; },
+      busy: function () { return !!K2.busy; }
+    };
+  } catch (e) {}
 
   /* ══════════════════ 시작 ══════════════════ */
   initI18nHtml();
