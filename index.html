@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="56">
+<html lang="ko" data-app-version="57">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v57 (2026-12-23) — 🥕 당근 출고: 시안 A2 그대로 — 390×844 한 화면 2×2 4카드 컴팩트 그리드 · 사진 하단 워터마크 4종(옷품번·수거품번·셀러명·가격)
+       · 대리판매자(외부셀러) 입금 표시: 사진 왼쪽 위 ⏳ 입금대기 ↔ ✅ 입금완료 원터치 토글(shops/dream/items extPaid 필드) · 상단 요약 줄 입금 칩(미입금 N건 · 금액)
+       · 2단계 출고: 카드별 📦 제품 확보 완료(→ ✅ 확보 완료) → 하단 고정 바 ✅ 제품 출고 완료 (N/M건) → 매출 저장 · 145동 헤더 잘림 수정(컴팩트 카드)
+       · 상단 📅 날짜 바 [📅 12/23 (수) ▾] [어제] [오늘] + 달력 팝업(날짜 아래 건수 배지 · 오늘/어제/전체/다른 날짜) · 날짜별 보관(kdate) · 지난 날짜 배너 [오늘로 ↩️]
+       · sw 캐시 dream-karrot-v57
      v56 (2026-12-23) — 🥕 당근 출고: 🤝 당근셀러 (B) 전환 버튼·B 화면(요약 당근셀러 행 · 🛍️ 당근셀러 서브탭 · 판매자 PIN 바꾸기) 제거
        → 단일 매장 [🏪 드림 매장] + [🔒 잠금] · 기기에 WS='seller' 가 남아 있어도 자동으로 드림 매장(shop)으로 진입
        · 외부셀러 표시: shops/dream/items 문서에 extSeller:true + extSellerName + kst:1 · 사진 3장(thumb/thumb2/thumb3)
@@ -3332,6 +3337,198 @@
     .v56wm{font-size:9.5px;height:20px;padding:0 5px;left:4px;bottom:4px}
   }
 </style>
+<style id="v57-style">
+  /* ═══════════════════════════════════════════════════════════════════
+     v57 — 시안 A2: 한 화면 2×2 4카드 · 사진 하단 워터마크 4종 · 확보→출고 2단계 ·
+           외부셀러 입금 토글(extPaid) · 상단 📅 날짜 바 · 달력 팝업 · 날짜별 보관
+     ═══════════════════════════════════════════════════════════════════ */
+
+  /* ① 당근 출고 탭 컴팩트 머리 (시안 A2) */
+  body.k2page header.top{padding:4px 12px}
+  body.k2page #brandSub{display:none}
+  body.k2page .storebar{padding:3px 12px 4px}
+  body.k2page .v56shop{height:34px;font-size:13px;padding:0 10px;border-radius:12px}
+  body.k2page .staffbadge{height:34px;font-size:12.5px;padding:0 10px;border-radius:12px}
+  body.k2page .staffbadge .sb-e{font-size:14px}
+  body.k2page .lockbtn{height:34px;padding:0 9px;font-size:11px;border-radius:12px}
+  body.k2page .iconbtn{width:32px;height:32px;border-radius:10px;font-size:16px}
+  body.k2page .brand h1{font-size:16.5px}
+
+  /* ② 상단 📅 날짜 바 — [📅 12/23 (수) ▾] [어제] [오늘] (드림 정산 v39 · 드림택배 v33 스타일) */
+  .v57datebar{display:flex;align-items:center;gap:5px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 16px -18px rgba(28,25,23,.55);min-width:0}
+  .v57datebar[hidden]{display:none}
+  .v57datecur{flex:1 1 auto;min-width:0;height:32px;padding:0 10px;display:flex;align-items:center;gap:4px;text-align:left;border-radius:9px;border:1px solid rgba(255,111,15,.35);background:#FFF1E6;color:#C2410C;font-size:13px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
+  .v57datecur .car{margin-left:auto;font-size:10.5px;opacity:.8}
+  .v57datecur:active{transform:translateY(1px)}
+  .v57dateq{flex:0 0 auto;height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--sub);font-size:12px;font-weight:900;white-space:nowrap}
+  .v57dateq.on{background:#FF6F0F;border-color:#FF6F0F;color:#fff}
+  .v57dateq:active{transform:translateY(1px)}
+  .v57past{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 9px;min-width:0;background:#FCEFD5;border:1px solid #E8C98A;border-radius:10px;font-size:10.5px;font-weight:800;color:#7C4F06;line-height:1.3}
+  .v57past[hidden]{display:none}
+  .v57past .pt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v57past button{flex:0 0 auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid #E8C98A;background:#fff;color:#7C4F06;font-size:10.5px;font-weight:900;white-space:nowrap}
+
+  /* ③ 📅 달력 팝업 — ◀ 2026년 12월 ▶ ✕ · 요일 7 · 날짜 아래 건수 배지 · 오늘/어제/전체 · 다른 날짜 [date] [이동] */
+  .v57calbox{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(31,26,18,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .v57calbox[hidden]{display:none!important}
+  .v57cal-card{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 50px -24px rgba(31,26,18,.6);padding:14px;display:flex;flex-direction:column;gap:8px}
+  .v57cal-hd{display:flex;align-items:center;gap:6px}
+  .v57cal-ttl{flex:1 1 auto;text-align:center;font-size:14.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
+  .v57cal-nav,.v57cal-x{flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);background:#fff;color:#1C1917;font-size:13px;font-weight:900;padding:0}
+  .v57cal-x{color:var(--sub)}
+  .v57cal-nav:active,.v57cal-x:active{transform:translateY(1px)}
+  .v57cal-wd,.v57cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .v57cal-wd span{text-align:center;font-size:10px;font-weight:800;color:var(--sub);padding:2px 0}
+  .v57cal-cell{min-height:42px;padding:2px 0;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font-size:13px;font-weight:800;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+  .v57cal-cell.blank{visibility:hidden;pointer-events:none}
+  .v57cal-cell .cn{font-variant-numeric:tabular-nums}
+  .v57cal-cell .cc{font-size:8.5px;font-weight:900;color:#FF6F0F;line-height:1;font-variant-numeric:tabular-nums}
+  .v57cal-cell.has{background:#F6F1EA}
+  .v57cal-cell.today{border-color:#FF6F0F}
+  .v57cal-cell.sel{background:#FF6F0F;border-color:#FF6F0F;color:#fff}
+  .v57cal-cell.sel .cc{color:#fff;opacity:.92}
+  .v57cal-cell:active{transform:translateY(1px)}
+  .v57cal-hint{text-align:center;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.35;margin-top:-2px}
+  .v57cal-foot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+  .v57cal-q,.v57cal-go{min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:#1C1917;font-size:12.5px;font-weight:900;white-space:nowrap}
+  .v57cal-q.today{background:#FFF1E6;border-color:rgba(255,111,15,.35);color:#C2410C}
+  .v57cal-q.on{background:#FF6F0F;border-color:#FF6F0F;color:#fff}
+  .v57cal-go{background:#FF6F0F;border-color:#FF6F0F;color:#fff}
+  .v57cal-pick{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0}
+  .v57cal-pick .olb{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .v57cal-pick input{flex:1 1 auto;min-width:0;height:40px;font-size:12px;font-weight:800;color:#1C1917;background:#F6F1EA;border:1px solid var(--line);border-radius:11px;padding:0 8px}
+
+  /* ④ 당근 출고 목록 화면(v57sheet) — 시안 A2 컴팩트 한 화면 */
+  #viewKship.v57sheet{padding:4px 12px calc(122px + env(safe-area-inset-bottom,0px))}
+  #viewKship.v57sheet .k2wrap{gap:4px}
+  #viewKship.v57sheet #k2Sum,
+  #viewKship.v57sheet #k2Switch,
+  #viewKship.v57sheet #k2Dates,
+  #viewKship.v57sheet #k2Bar,
+  #viewKship.v57sheet #k2Strip,
+  #viewKship.v57sheet #k2Today,
+  #viewKship.v57sheet #k2Sheet .k2head{display:none}
+  #viewKship.v57sheet #k2Sheet{gap:4px;padding-bottom:0}
+  #viewKship.v57sheet #k2Undo{height:32px;font-size:12px;border-radius:10px}
+
+  /* ④-1 출고 대기 / 출고완료 + 📝 새 지시서 — 한 줄 컴팩트 */
+  #viewKship.v57sheet #k2Seg{display:flex;align-items:center;gap:4px;background:#EDE8E0;border-radius:12px;padding:3px;min-width:0}
+  #viewKship.v57sheet #k2Seg .k2segb{flex:1 1 0;height:28px;padding:0 4px;gap:3px;font-size:11.5px;border-radius:9px;letter-spacing:-.3px}
+  #viewKship.v57sheet #k2Seg .k2segb>span:first-child{font-size:12px}
+  #viewKship.v57sheet #k2Seg .k2segb b{font-size:10.5px}
+  .v57new{flex:0 0 auto;height:28px;padding:0 9px;border-radius:9px;border:1.5px solid #FFD2B0;background:#FFF9F4;color:#C2410C;font-size:11px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+  .v57new:active{background:#FFEFE0}
+
+  /* ④-2 검색 + 오늘 매출 바 컴팩트 */
+  #viewKship.v57sheet .k2sbarwrap{padding:0;margin:0}
+  #viewKship.v57sheet .k2sbar{height:32px}
+  #viewKship.v57sheet .k2tb{height:32px;margin-top:3px;padding:0 8px 0 10px;border-radius:11px}
+  #viewKship.v57sheet .k2tb-p{font-size:16px}
+  #viewKship.v57sheet .k2tb-lb{font-size:11.5px}
+
+  /* ④-3 외부셀러 요약 줄 — 한 줄 컴팩트 + 입금 현황 칩(미입금 N건 · 금액 / ✅ 입금완료) */
+  #viewKship.v57sheet .v56extsum-wrap{gap:3px}
+  .v56extsum.v57c{padding:2px 6px 2px 5px;gap:5px;border-radius:10px}
+  .v56extsum.v57c .v56ext-tag{height:19px;padding:0 6px;font-size:10px;border-radius:6px}
+  .v56extsum.v57c .tx{font-size:11px}
+  .v56extsum.v57c .val{font-size:11.5px}
+  .v57paychip{flex:none;display:inline-flex;align-items:center;gap:2px;height:19px;padding:0 6px;border-radius:999px;border:1px solid #F1C38E;background:#FFF4E8;color:#C2410C;font-size:10px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap}
+  .v57paychip .i{font-style:normal;font-size:10px;line-height:1;flex:none}
+  .v57paychip.paid{border-color:#8FD0A6;background:#E7F6EC;color:#1B7A40}
+
+  /* ④-4 카드 그리드 — 2열 2×2 */
+  #k2Cards.v57grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+  #k2Cards.v57grid > .k2empty,
+  #k2Cards.v57grid > .k2load,
+  #k2Cards.v57grid > .v57dayhead{grid-column:1/-1}
+  #viewKship.v57sheet .k2empty{padding:12px 10px}
+  .v57dayhead{padding:2px 2px 0}
+  .v57dayhead .k2dsum{margin-left:auto}
+
+  /* ④-5 컴팩트 카드 (사진 + 얇은 워터마크 + 확보 버튼만) */
+  #viewKship.v57sheet .k2card.v57mini{position:relative;padding:4px;gap:4px;border-radius:16px;min-width:0}
+  #viewKship.v57sheet .k2card.v57mini .v57shot1{width:100%;aspect-ratio:1/1;border-radius:12px;cursor:pointer;user-select:none;-webkit-user-select:none}
+  #viewKship.v57sheet .k2card.v57mini .v57shot1 img{object-position:center 30%}
+  #viewKship.v57sheet .k2card.v57mini .v57shot1:focus-visible{outline:2px solid #FF6F0F;outline-offset:2px}
+  /* v54 같은 날 중복 배지 — 카드 높이를 바꾸지 않게 사진 위에 겹쳐 표시 */
+  #viewKship.v57sheet .k2card.v57mini .v54badges{position:absolute;left:6px;top:6px;z-index:5;pointer-events:none;max-width:calc(100% - 44px)}
+  #viewKship.v57sheet .k2card.v57mini.v56ext .v54badges{top:25px}
+  #viewKship.v57sheet .k2card.v57mini .v54b{font-size:9px;padding:2px 5px;border-radius:999px}
+  .kedit-btns .kedit-del{flex:0 0 auto;padding:0 12px;border:1.5px solid #F3C6BE;background:#FFF6F4;color:#B3261E;font-size:13px}
+  .kedit-btns .kedit-del.arm{background:#B3261E;border-color:#B3261E;color:#fff}
+
+  /* 사진 왼쪽 위 — 외부셀러 입금 상태 알약 (누르면 ⏳ 입금대기 ↔ ✅ 입금완료) */
+  .v57paytag{position:absolute;left:4px;top:4px;z-index:4;display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 5px;border-radius:999px;border:1px solid #F1C38E;background:rgba(255,244,232,.95);color:#C2410C;font-size:8.5px;font-weight:900;letter-spacing:-.2px;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .v57paytag .pt-i{font-style:normal;font-size:8.5px;line-height:1;flex:none}
+  .v57paytag.paid{border-color:#8FD0A6;background:rgba(231,246,236,.96);color:#1B7A40}
+  .v57paytag:active{transform:translateY(1px)}
+
+  /* 사진 오른쪽 위 — ⋯ 지시서 관리(수정·삭제는 수정 시트에서) */
+  .v57more{position:absolute;right:4px;top:4px;z-index:4;width:24px;height:24px;padding:0;border-radius:999px;background:rgba(28,25,23,.55);color:#fff;font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.22)}
+  .v57more::after{content:"";position:absolute;inset:-6px}
+  .v57more:active{background:rgba(28,25,23,.8)}
+
+  /* 사진 하단 워터마크 배지 (시안 A2) — 2줄: ① 옷품번 · 수거품번 ② 셀러이름 · 가격 */
+  .v57wm2{position:absolute;left:4px;right:4px;bottom:4px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 4px;border-radius:11px;background:linear-gradient(180deg,rgba(16,20,36,.80),rgba(10,14,26,.86));border:1.5px solid rgba(255,255,255,.62);box-shadow:0 0 0 2px rgba(8,12,22,.45),0 5px 12px rgba(0,0,0,.36);color:#fff;line-height:1;text-align:center;pointer-events:none;max-width:calc(100% - 8px)}
+  .v57wm2-r1{display:flex;align-items:baseline;justify-content:center;gap:4px;max-width:100%;min-width:0;white-space:nowrap}
+  .v57wm2-no{flex:none;font-size:20px;font-weight:900;letter-spacing:-.8px;line-height:1;color:#fff;text-shadow:0 1.5px 2px rgba(0,0,0,.78);font-variant-numeric:tabular-nums}
+  .v57wm2-no.sm{font-size:15px;letter-spacing:-.5px}
+  .v57wm2-col{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:900;letter-spacing:-.7px;line-height:1;color:#FFCB80;text-shadow:0 1.5px 2px rgba(0,0,0,.78);font-variant-numeric:tabular-nums}
+  .v57wm2-col.long{font-size:12.5px;letter-spacing:-.3px}
+  .v57wm2-none{flex:none;font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:1;color:#D5DCF7;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .v57wm2-sep{font-style:normal;font-size:12px;font-weight:900;line-height:1;color:rgba(255,255,255,.58);flex:none}
+  .v57wm2-r2{display:flex;align-items:baseline;justify-content:center;gap:3px;max-width:100%;min-width:0;white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:-.35px;line-height:1.05;color:#D9E0FF;text-shadow:0 1px 2px rgba(0,0,0,.72)}
+  .v57wm2-r2 .v57wm2-sep{font-size:10px}
+  .v57wm2-sel{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .v57wm2-pr{flex:none;color:#fff;font-variant-numeric:tabular-nums}
+
+  /* 카드 1단계 버튼 — 📦 제품 확보 완료 ↔ ✅ 확보 완료 */
+  .v57sec{width:100%;height:30px;border-radius:10px;border:1.5px solid #FFD2B0;background:#FFF9F4;color:#C2410C;font-size:11.5px;font-weight:900;letter-spacing:-.35px;line-height:1;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+  .v57sec .v57sec-ic{font-style:normal;font-size:11.5px;line-height:1;flex:none}
+  .v57sec:active{background:#FFEFE0}
+  .v57sec.on{border-color:#8FD0A6;background:#E7F6EC;color:#1B7A40}
+  .v57sec.on:active{background:#DDF1E4}
+
+  /* ④-6 하단 고정 바 — 2단계: ✅ 제품 출고 완료 (N/M건) */
+  .v57dock{position:fixed;left:0;right:0;bottom:calc(59px + env(safe-area-inset-bottom,0px));z-index:45;background:#FBF8F4;border-top:1px solid var(--line);padding:5px 12px 6px;box-shadow:0 -4px 14px rgba(0,0,0,.07)}
+  .v57dock[hidden]{display:none!important}
+  .v57ship{width:100%;max-width:616px;margin:0 auto;height:42px;border-radius:13px;border:1.5px solid #D5DED8;background:#E9EFEB;color:#7C9084;font-size:14px;font-weight:900;letter-spacing:-.35px;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s,border-color .15s,color .15s}
+  .v57ship .v57ship-ic{font-style:normal;font-size:14px;line-height:1;flex:none}
+  .v57ship.ready{border-color:#16803C;background:linear-gradient(155deg,#1FA152,#16803C);color:#fff;box-shadow:0 10px 20px -14px rgba(22,128,60,.95)}
+  .v57ship.ready:active{opacity:.92}
+
+  /* ⑤ 320px 좁은 화면 */
+  @media (max-width:359px){
+    .v57datecur{font-size:12px;padding:0 8px}
+    .v57dateq{padding:0 9px;font-size:11.5px}
+    .v57cal-card{padding:12px;gap:6px}
+    .v57cal-cell{min-height:38px;font-size:12px}
+    .v57cal-nav,.v57cal-x{width:34px;height:34px}
+    #viewKship.v57sheet .k2card.v57mini{padding:3px;border-radius:13px}
+    #k2Cards.v57grid{gap:5px}
+    .v57wm2{left:3px;right:3px;bottom:3px;padding:3px 3px 4px;border-radius:9px;gap:1.5px}
+    .v57wm2-r1{gap:3px}
+    .v57wm2-no{font-size:16px;letter-spacing:-.6px}
+    .v57wm2-no.sm{font-size:13px}
+    .v57wm2-col{font-size:15px;letter-spacing:-.5px}
+    .v57wm2-col.long{font-size:10.5px}
+    .v57wm2-none{font-size:8px}
+    .v57wm2-sep{font-size:10px}
+    .v57wm2-r2{font-size:8.5px;gap:2px;letter-spacing:-.3px}
+    .v57wm2-r2 .v57wm2-sep{font-size:8.5px}
+    .v57paytag{height:16px;padding:0 4px;font-size:7.5px;left:3px;top:3px}
+    .v57paytag .pt-i{font-size:7.5px}
+    .v57more{width:22px;height:22px;font-size:12px;right:3px;top:3px}
+    .v57sec{height:28px;font-size:10.5px;border-radius:9px}
+    .v57sec .v57sec-ic{font-size:10.5px}
+    .v57ship{height:40px;font-size:13px}
+    .v56extsum.v57c .tx{font-size:10px}
+    .v56extsum.v57c .val{font-size:10.5px}
+    .v57paychip{height:18px;font-size:9px;padding:0 5px}
+    .v57paychip .v57pc-amt{display:none}
+    .v57new{padding:0 7px;font-size:10px}
+  }
+</style>
 <script id="v54-pin-early">/* v54 — 부팅 스크립트 최상단: 캐시된 PIN 이 있으면 첫 페인트부터 PIN 게이트를 숨긴다 */ (function(){try{if(localStorage.getItem('dkpw_pin_v1'))document.documentElement.setAttribute('data-pin-cached','1');}catch(e){}})();</script>
 </head>
 <body>
@@ -3488,6 +3685,20 @@
 <main id="viewKship" class="wrap" hidden>
   <div class="k2wrap">
 
+    <!-- ══ v57 — 상단 📅 날짜 바 (드림 정산 v39 · 드림택배 v33 스타일): [📅 12/23 (수) ▾] [어제] [오늘] ══ -->
+    <div class="v57datebar" id="v57DateBar" role="group" aria-label="날짜 바꾸기" hidden>
+      <button type="button" class="v57datecur" id="v57DateBtn" aria-haspopup="dialog" aria-expanded="false">
+        <span aria-hidden="true">📅</span> <span id="v57DateLbl">12/23 (수)</span> <span class="car" aria-hidden="true">▾</span>
+      </button>
+      <button type="button" class="v57dateq" id="v57YdayBtn">어제</button>
+      <button type="button" class="v57dateq" id="v57TodayBtn">오늘</button>
+    </div>
+    <!-- v57 — 지난 날짜(또는 전체 날짜) 보관본 배너 · [오늘로 ↩️]로 즉시 복귀 -->
+    <div class="v57past" id="v57PastBar" hidden>
+      <span class="pt" id="v57PastTx"></span>
+      <button type="button" id="v57ToToday">오늘로 ↩️</button>
+    </div>
+
     <!-- ══ v56 — 오늘 출고·매출 (드림 매장 자체 출고만 · 🤝 당근셀러 (B) 행 제거 · 서리당근은 외부업체라 넣지 않는다) ══ -->
     <section class="k2sum" id="k2Sum" aria-label="오늘 출고 매출">
       <div class="k2sum-head">
@@ -3502,9 +3713,6 @@
       </div>
       <div class="k2sum-sub" id="k2SumSub"></div>
     </section>
-
-    <!-- v56 — 외부셀러 요약 줄: ● 외부셀러 {셀러명} N건 · 금액원 (외부셀러 출고지시서가 있을 때만 · 0건이면 숨김) -->
-    <div class="v56extsum-wrap" id="v56ExtSum" hidden></div>
 
     <!-- ↩️ 복구 — 출고완료·삭제한 배치를 되돌린다 (두 서브탭 어디서나 같은 버튼) -->
     <button type="button" class="k2undo-big" id="k2Undo" hidden>↩️ 복구</button>
@@ -3528,6 +3736,8 @@
       <button type="button" class="k2segb kdone" id="k2SegDone" role="tab" aria-selected="false">
         <span aria-hidden="true">✅</span><span>출고완료</span><b id="k2SegDoneN">(0건)</b>
       </button>
+      <!-- v57 — 목록 화면의 컴팩트 📝 새 지시서 (k2Switch 는 목록 화면에서 숨기고 여기에 하나로) -->
+      <button type="button" class="v57new" id="v57New" aria-label="새 출고지시서 만들기"><span aria-hidden="true">📝</span><span>새 지시서</span></button>
     </div>
 
     <!-- v49 검색 툴바 — 품번 · 수거번호 · 품명 실시간 검색 (스크롤해도 화면 상단에 붙어 따라옴 · 출고 대기/출고완료 둘 다) -->
@@ -3541,6 +3751,10 @@
       <!-- v52 — 스크롤해도 검색바와 함께 붙어 따라오는 '오늘 매출' 고정 바 (renderKs → v52PaintToday) -->
       <button type="button" class="k2tb" id="k2TodayBar" aria-label="오늘 매출"></button>
     </div>
+
+    <!-- v56 — 외부셀러 요약 줄: ● 외부셀러 {셀러명} N건 · 금액원 (외부셀러 출고지시서가 있을 때만 · 0건이면 숨김)
+         v57 — 시안 A2 위치(검색·오늘 매출 아래) · 한 줄 컴팩트 + 입금 현황 칩(⏳ 미입금 N건 · 금액 / ✅ 입금완료) -->
+    <div class="v56extsum-wrap" id="v56ExtSum" hidden></div>
 
     <!-- ① 사진 2장 → ② 고칠 칸 → 📋 출고지시서 만들기 -->
     <section id="k2Form" hidden>
@@ -3677,6 +3891,14 @@
   </div>
 </main>
 
+<!-- ══ v57 — 하단 고정 바 2단계: ✅ 제품 출고 완료 (N/M건) — 탭 바로 위 ══ -->
+<div class="v57dock" id="v57Dock" role="region" aria-label="제품 출고 완료" hidden>
+  <button type="button" class="v57ship" id="v57Ship" aria-disabled="true">
+    <i class="v57ship-ic" aria-hidden="true">✅</i><span class="v57ship-tx" id="v57ShipTx">제품 출고 완료 (0/0건)</span>
+  </button>
+</div>
+<!-- ══ v57 — 📅 달력 팝업 (열면 JS가 내용을 채운다) ══ -->
+<div class="v57calbox" id="v57CalBox" hidden></div>
 
 <!-- ══════════════ v44 · 당근셀러 전용 3번 탭 (🥕 당근 출고) — shops/dream-karrot-only/{dispatches,done} ══════════════ -->
 <main id="viewKshipSeller" class="wrap" hidden></main>
@@ -4082,6 +4304,7 @@
       <label class="kedit-f"><span>상품명</span><input type="text" id="keName" autocomplete="off" aria-label="상품명" /></label>
       <label class="kedit-f"><span>판매금액</span><input type="text" id="kePrice" autocomplete="off" inputmode="numeric" aria-label="판매금액" /></label>
       <div class="kedit-btns">
+        <button type="button" class="kedit-del" id="keDel">🗑 삭제</button>
         <button type="button" class="kedit-cancel" data-close="keditSheet">취소</button>
         <button type="button" class="kedit-save" id="keSave">💾 저장</button>
       </div>
@@ -6556,7 +6779,7 @@
   var SYNC_FIELDS_SHOP = ['no', 'collect', 'name', 'price', 'chest', 'len', 'size', 'note', 'desc', 'k', 'b', 'soldOn', 'pend',
     'done', 'packed', 'packDate', 'cuts', 'createdAt', 'updatedAt', 'thumb', 'packThumb', 'thumb2', 'thumb3',
     'buyer', 'phone', 'zip', 'addr', 'dmemo', 'invNo', 'bjq', 'bship', 'kdate', 'kman', 'krestore', 'kst', 'kbox',
-    'tags', 'cat', 'aiAt', 'extSeller', 'extSellerName'];   /* v37 — 해시태그·카테고리(숨김) · AI 저장 시각 · v56 외부셀러 표시 */
+    'tags', 'cat', 'aiAt', 'extSeller', 'extSellerName', 'extPaid'];   /* v37 — 해시태그·카테고리(숨김) · AI 저장 시각 · v56 외부셀러 표시 · v57 외부셀러 입금완료(extPaid) */
   /* v44 — 당근셀러 저장소(shops/dream-karrot-only/items)는 dream-karrot-only v12 와 같은 필드만 주고받는다 */
   var SYNC_FIELDS_ONLY = ['no', 'collect', 'name', 'price', 'chest', 'len', 'size', 'note', 'desc', 'cuts', 'createdAt', 'updatedAt', 'thumb'];
   var SYNC_FIELDS = SYNC_FIELDS_SHOP;
@@ -6658,6 +6881,8 @@
       /* v56 — 외부셀러 표시 (extSeller:true · extSellerName) — 원격 문서에서 그대로 받는다 */
       extSeller: !!v56IsExt(r),
       extSellerName: String(r.extSellerName || r.extName || r.sellerName || (typeof r.extSeller === 'string' && r.extSeller.trim() !== 'true' && r.extSeller.trim() !== '1' ? r.extSeller : '') || '').trim(),
+      /* v57 — 외부셀러 입금완료 표시 (extPaid) */
+      extPaid: !!r.extPaid,
       photoKey: '', packKey: '', photoKey2: '', photoKey3: '', thumb: r.thumb || '', packThumb: r.packThumb || '', thumb2: r.thumb2 || '', thumb3: r.thumb3 || ''
     };
   }
@@ -14758,7 +14983,12 @@
      · 고칠 곳만 고치고 📋 출고지시서 만들기 → 지시서 카드(사진 · 품번 · 상품명 · 금액 · 수거번호 · 출고 날짜)
      · ✅ 출고 완료 → 오늘 매출에 합산 · 수거일별 묶음 · 📤 카톡으로 보내기(지시서 글 복사)
      · 저장은 기존 상품 저장소(items) 그대로 — 공용 저장소(shops/dream/items)로 실시간 공유된다 */
-  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '', date: '', priceEdit: {}, priceDraft: {} };
+  var K2 = { a: null, b: null, c: null, busy: false, view: 'sheet', box: '', manual: false, sel: {}, undo: [], undoBusy: false, src: 'main', dateEdit: {}, list: 'wait', just: null, q: '', date: '', priceEdit: {}, priceDraft: {}, sec: {}, vd: '', calOpen: false, calM: '' };
+  /* v57 — 📦 제품 확보 완료(카드 토글)를 기기에 기억한다 (출고 완료 때 비움) */
+  try {
+    var k2sec = JSON.parse(localStorage.getItem('dkpw_k2sec_v1') || '{}');
+    K2.sec = (k2sec && typeof k2sec === 'object' && !Array.isArray(k2sec)) ? k2sec : {};
+  } catch (e) { K2.sec = {}; }
   /* ↩️ 복구 — 방금 ✅ 출고완료한 배치(24시간 안)를 기억한다 */
   try {
     var k2u = JSON.parse(localStorage.getItem('dkpw_k2undo_v1') || '[]');
@@ -15590,21 +15820,490 @@
     (list || []).forEach(function (it) {
       if (!v56IsExt(it)) return;
       var nm = v56ExtName(it);
-      if (!map[nm]) { map[nm] = { name: nm, n: 0, p: 0 }; order.push(map[nm]); }
-      map[nm].n++; map[nm].p += (+it.price || 0);
+      if (!map[nm]) { map[nm] = { name: nm, n: 0, p: 0, unpaid: 0, unpaidP: 0, paid: 0 }; order.push(map[nm]); }
+      var g = map[nm]; g.n++; g.p += (+it.price || 0);
+      if (it.extPaid) g.paid++;
+      else { g.unpaid++; g.unpaidP += (+it.price || 0); }
     });
     box.textContent = '';
     if (!order.length) { box.hidden = true; return; }
     order.sort(function (a, b) { return b.p - a.p || b.n - a.n; });
     order.forEach(function (g) {
-      var row = h('div', 'v56extsum');
-      row.appendChild(h('span', 'v56ext-tag', T('외부셀러')));
+      var row = h('div', 'v56extsum v57c');
+      row.dataset.seller = g.name;
+      row.appendChild(h('span', 'v56ext-tag', '외부셀러'));
       row.appendChild(h('span', 'tx', g.name + ' ' + k2Cnt(g.n)));
       row.appendChild(h('b', 'val', k2Won(g.p)));
+      /* v57 — 입금 현황 칩: ⏳ 미입금 N건 · 금액원 (모두 입금완료면 ✅ 입금완료) */
+      var chip;
+      if (g.unpaid > 0) {
+        chip = h('span', 'v57paychip');
+        chip.appendChild(h('i', 'i', '⏳'));
+        var ctxt = h('span');
+        ctxt.textContent = T('미입금 {n}건', { n: g.unpaid });
+        chip.appendChild(ctxt);
+        var amt = h('span', 'v57pc-amt');
+        amt.textContent = ' · ' + g.unpaidP.toLocaleString('en-US') + '원';
+        chip.appendChild(amt);
+        chip.setAttribute('aria-label', T('미입금 {n}건', { n: g.unpaid }) + ' · ' + k2Won(g.unpaidP));
+      } else {
+        chip = h('span', 'v57paychip paid');
+        chip.appendChild(h('i', 'i', '✅'));
+        var ctxt2 = h('span');
+        ctxt2.textContent = T('입금완료');
+        chip.appendChild(ctxt2);
+      }
+      row.appendChild(chip);
       box.appendChild(row);
     });
     box.hidden = false;
   }
+
+  /* ══════════════════ v57 — 시안 A2 + 상단 📅 달력 · 날짜별 보관 ══════════════════
+     · 카드: 2×2 컴팩트 그리드 (사진 + 사진 하단 워터마크 4종 + 📦 제품 확보 완료 버튼)
+     · 외부셀러: 사진 왼쪽 위 ⏳ 입금대기 ↔ ✅ 입금완료 (item.extPaid) · 요약 줄 입금 칩
+     · 2단계 출고: 카드별 확보(K2.sec) → 하단 고정 바 ✅ 제품 출고 완료 (N/M건) → 매출 저장
+     · 날짜별 보관: K2.vd ('' = 오늘 · 'YYYY-MM-DD' · '__all' = 전체) — 출고 날짜(kdate) 기준 */
+  function v57P2(n) { return ('0' + n).slice(-2); }
+  function v57Esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function v57Shift(iso, delta) {
+    var p = String(iso || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return '';
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + delta));
+    return d.getUTCFullYear() + '-' + v57P2(d.getUTCMonth() + 1) + '-' + v57P2(d.getUTCDate());
+  }
+  function v57Sel() { return K2.vd || k2TodayIso(); }
+  function v57DateTitle() {
+    if (K2.vd === '__all') return T('전체 날짜');
+    return k2DayLabel(v57Sel());
+  }
+  function v57FullLabel(iso) {
+    var d = new Date(String(iso) + 'T00:00:00Z');
+    var wd = (K2_WD[curLang] || K2_WD.ko)[d.getUTCDay()] || '';
+    return String(iso).replace(/-/g, '/') + (wd ? ' (' + wd + ')' : '');
+  }
+  function v57DateMatch(x) {
+    if (K2.vd === '__all') return true;
+    return k2DayKey(x && x.kdate, x) === v57Sel();
+  }
+  function v57Count(stage) {
+    return k2Rows(stage).filter(v57DateMatch).length;
+  }
+  function v57SecSave() {
+    try { localStorage.setItem('dkpw_k2sec_v1', JSON.stringify(K2.sec || {})); } catch (e) {}
+  }
+  function v57SecBtnPaint(sb, on) {
+    if (!sb) return;
+    sb.classList.toggle('on', on);
+    sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var ic = sb.querySelector('.v57sec-ic'); if (ic) ic.textContent = on ? '✅' : '📦';
+    var tx = sb.querySelector('.v57sec-tx'); if (tx) tx.textContent = T(on ? '확보 완료' : '제품 확보 완료');
+  }
+  function v57ToggleSec(id) {
+    if (K2.sec[id]) delete K2.sec[id]; else K2.sec[id] = Date.now();
+    v57SecSave();
+    /* 카드는 다시 그리지 않고 그 버튼과 하단 바만 바꾼다 (사진 깜박임 0) */
+    var sb = document.querySelector('#k2Cards .k2card[data-id="' + id + '"] .v57sec');
+    if (sb) v57SecBtnPaint(sb, !!K2.sec[id]);
+    v57PaintDock();
+  }
+  function v57Col(it) {
+    return String((it && it.collect) || '').replace(/^\s*당근\s*/, '').trim() || String((it && it.collect) || '').trim();
+  }
+  function v57Seller(it) {
+    return v56IsExt(it) ? T('외부 · {n}', { n: v56ExtName(it) }) : T('드림 매장');
+  }
+  /* 외부셀러 입금(extPaid) 원터치 토글 — shops/dream/items 문서의 extPaid 필드 (SYNC_FIELDS_SHOP) */
+  function v57TogglePaid(id) {
+    var it = k2Find(id);
+    if (!it) return;
+    it.extPaid = !it.extPaid;
+    it.updatedAt = Date.now();
+    saveItems();
+    renderKs(true);
+    try { render(); } catch (e) {}
+    var tt = $('toast');
+    if (tt) tt.classList.add('k2ok');
+    var nm = noLabel(it.no) || v57Col(it) || '';
+    toast(it.extPaid ? '✅ {no} 입금완료로 표시했어요' : '⏳ {no} 입금대기로 바꿨어요', { no: nm });
+    setTimeout(function () { var t = $('toast'); if (t) t.classList.remove('k2ok'); }, 1800);
+  }
+  function v57Wm(it) {
+    var no = String(it.no || '').trim();
+    var col = v57Col(it) || '—';
+    var pr = k2Won(+it.price || 0);
+    var sel = v57Seller(it);
+    var wm = h('span', 'v57wm2');
+    wm.setAttribute('role', 'img');
+    wm.setAttribute('aria-label', T('옷품번 {no} · 수거품번 {col} · {sel} · {pr}', { no: no || T('품번 없음'), col: col, sel: sel, pr: pr }));
+    var r1 = h('span', 'v57wm2-r1');
+    if (no) r1.appendChild(h('b', 'v57wm2-no' + (no.length > 6 ? ' sm' : ''), no));
+    else { var nn = h('span', 'v57wm2-none'); nn.textContent = T('품번 없음'); r1.appendChild(nn); }
+    r1.appendChild(h('i', 'v57wm2-sep', '·'));
+    r1.appendChild(h('b', 'v57wm2-col' + (col.length > 6 ? ' long' : ''), col));
+    wm.appendChild(r1);
+    var r2 = h('span', 'v57wm2-r2');
+    var selS = h('span', 'v57wm2-sel'); selS.textContent = sel; r2.appendChild(selS);
+    r2.appendChild(h('i', 'v57wm2-sep', '·'));
+    var prS = h('span', 'v57wm2-pr'); prS.textContent = pr; r2.appendChild(prS);
+    wm.appendChild(r2);
+    return wm;
+  }
+  function v57Card(it) {
+    var ext = v56IsExt(it);
+    var el = h('article', 'k2card v57mini' + (ext ? ' v56ext' : ''));
+    el.dataset.id = it.id;
+    el.dataset.who = ext ? v56ExtName(it) : T('드림 매장');
+    el.dataset.price = String(+it.price || 0);
+    v54BadgeSlot(el, { src: 'dream', id: it.id });   /* v54 — 같은 날 중복 배지 (v57: 사진 위에 겹쳐 표시) */
+
+    var shot = h('div', 'k2c-shot v57shot1');
+    shot.setAttribute('role', 'button');
+    shot.setAttribute('tabindex', '0');
+    shot.setAttribute('aria-label', (noLabel(it.no) || v57Col(it) || '') + ' ' + T('사진 크게 보기'));
+    if (it.photoKey || it.thumb) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
+      setPhoto(im, it.photoKey, it.thumb);
+      shot.appendChild(im);
+    } else {
+      shot.appendChild(h('i', 'k2ph-ico', '📷'));
+    }
+    shot.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.v57paytag,.v57more')) return;
+      zoomPhoto(it.photoKey, { thumb: it.thumb });
+    });
+    shot.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomPhoto(it.photoKey, { thumb: it.thumb }); }
+    });
+
+    /* 외부셀러 — 사진 왼쪽 위 입금 상태 알약 (누르면 ⏳ 입금대기 ↔ ✅ 입금완료) */
+    if (ext) {
+      var paid = !!it.extPaid;
+      var pt = h('button', 'v57paytag' + (paid ? ' paid' : ''));
+      pt.type = 'button';
+      pt.setAttribute('aria-pressed', paid ? 'true' : 'false');
+      pt.setAttribute('aria-label', (noLabel(it.no) || v57Col(it) || '') + ' ' + T(paid ? '입금완료' : '입금대기') + ' · ' + T('입금 상태 바꾸기'));
+      pt.appendChild(h('i', 'pt-i', paid ? '✅' : '⏳'));
+      var ptx = h('span'); ptx.textContent = T(paid ? '입금완료' : '입금대기'); pt.appendChild(ptx);
+      pt.addEventListener('click', function (e) { e.stopPropagation(); v57TogglePaid(it.id); });
+      shot.appendChild(pt);
+    }
+
+    /* ⋯ 지시서 관리 — 수정 시트(✏️ 필드 수정 · 🗑 삭제) */
+    var more = h('button', 'v57more', '⋯');
+    more.type = 'button';
+    more.setAttribute('aria-label', T('지시서 관리') + ' ' + (noLabel(it.no) || v57Col(it) || ''));
+    more.addEventListener('click', function (e) { e.stopPropagation(); k2OpenEdit('dream', it.id); });
+    shot.appendChild(more);
+
+    shot.appendChild(v57Wm(it));
+    el.appendChild(shot);
+
+    /* 1단계 — 📦 제품 확보 완료 ↔ ✅ 확보 완료 */
+    var sec = !!K2.sec[it.id];
+    var sb = h('button', 'v57sec' + (sec ? ' on' : ''));
+    sb.type = 'button';
+    sb.setAttribute('aria-pressed', sec ? 'true' : 'false');
+    sb.setAttribute('aria-label', (noLabel(it.no) || v57Col(it) || '') + ' ' + T(sec ? '확보 완료' : '제품 확보 완료'));
+    sb.appendChild(h('i', 'v57sec-ic', sec ? '✅' : '📦'));
+    var stx = h('span', 'v57sec-tx'); stx.textContent = T(sec ? '확보 완료' : '제품 확보 완료'); sb.appendChild(stx);
+    sb.addEventListener('click', function () { v57ToggleSec(it.id); });
+    el.appendChild(sb);
+    return el;
+  }
+
+  /* 2단계 — 하단 고정 바 ✅ 제품 출고 완료 (N/M건) · 다 확보(N=M)하면 초록 활성 → 누르면 매출 저장 */
+  function v57PaintDock() {
+    var dock = $('v57Dock');
+    if (!dock) return;
+    var show = (K2.view === 'sheet') && (K2.list === 'wait');
+    var list = show ? v51WaitList() : [];
+    if (!show || !list.length) { dock.hidden = true; return; }
+    /* 출고 대기에서 사라진 지시서의 확보 표시는 정리 */
+    var waitIds = {}, changed = false;
+    k2Rows(1).forEach(function (x) { waitIds[x.id] = 1; });
+    Object.keys(K2.sec || {}).forEach(function (id) { if (!waitIds[id]) { delete K2.sec[id]; changed = true; } });
+    if (changed) v57SecSave();
+    var n = 0;
+    list.forEach(function (x) { if (K2.sec[x.id]) n++; });
+    var m = list.length;
+    var ready = n === m;
+    var btn = $('v57Ship'), tx = $('v57ShipTx');
+    if (!btn || !tx) return;
+    btn.classList.toggle('ready', ready);
+    btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    var lab = T('제품 출고 완료 ({n}/{m}건)', { n: n, m: m });
+    tx.textContent = lab;
+    btn.setAttribute('aria-label', lab + ' · ' + T('매출에 저장'));
+    dock.hidden = false;
+    dock.setAttribute('data-n', String(n));
+    dock.setAttribute('data-m', String(m));
+  }
+  function v57ShipAll() {
+    if (K2.view !== 'sheet' || K2.list !== 'wait') return;
+    var list = v51WaitList();
+    if (!list.length) return;
+    var n = 0;
+    list.forEach(function (x) { if (K2.sec[x.id]) n++; });
+    if (n !== list.length) return;              /* 다 확보해야 출고 (aria-disabled) */
+    var at = Date.now(), ids = [], jobs = [];
+    list.forEach(function (it) {
+      ids.push(it.id);
+      ksSetStage(it, 2);
+      jobs.push(ksHistAdd(it, at));
+      delete K2.sel[it.id];
+      delete K2.sec[it.id];
+    });
+    K2.undo = [{ kind: 'done', ids: ids, at: at }].concat(K2.undo || []).slice(0, 5);
+    v57SecSave();
+    k2UndoSave();
+    saveItems();
+    renderKs(true);
+    try { render(); } catch (e) {}
+    var tt = $('toast');
+    if (tt) tt.classList.add('k2ok');
+    toast('✅ {n}건 제품 출고 완료 · 매출에 저장했어요', { n: ids.length });
+    setTimeout(function () { var t = $('toast'); if (t) t.classList.remove('k2ok'); }, 2100);
+    Promise.all(jobs).then(function (res) {
+      var bad = res.filter(function (ok) { return !ok; }).length;
+      if (bad && sync.mode === 'live') toast(T('매출 이력을 저장하지 못했어요 · 이 폰에는 남겨 뒀어요'));
+    });
+  }
+
+  /* 📅 달력 — 날짜 아래 숫자 = 그날 출고지시서 · 완료 건수 */
+  function v57CalCounts() {
+    var m = {};
+    ksAll().forEach(function (x) {
+      if (ksStage(x) < 1) return;
+      var k = k2DayKey(x.kdate, x);
+      if (!k) return;
+      m[k] = (m[k] || 0) + 1;
+    });
+    return m;
+  }
+  function v57CalWd() {
+    if (curLang === 'th') return ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    if (curLang === 'en') return ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    return ['일', '월', '화', '수', '목', '금', '토'];
+  }
+  function v57CalMove(delta) {
+    var base = /^\d{4}-\d{2}$/.test(K2.calM || '') ? K2.calM : v57Sel().slice(0, 7);
+    var p = base.split('-').map(Number);
+    var t = new Date(p[0], p[1] - 1 + delta, 1);
+    K2.calM = t.getFullYear() + '-' + v57P2(t.getMonth() + 1);
+  }
+  function v57CalPaint() {
+    var box = $('v57CalBox');
+    if (!box) return;
+    box.hidden = false;
+    var today = k2TodayIso();
+    var cur = v57Sel();
+    var ym = /^\d{4}-\d{2}$/.test(K2.calM || '') ? K2.calM : (cur === '__all' ? today : cur).slice(0, 7);
+    var p = ym.split('-').map(Number), y = p[0], m = p[1];
+    var counts = v57CalCounts();
+    var first = new Date(y, m - 1, 1).getDay();
+    var days = new Date(y, m, 0).getDate();
+    var hh = '';
+    for (var i = 0; i < first; i++) hh += '<span class="v57cal-cell blank" aria-hidden="true"></span>';
+    for (var dn = 1; dn <= days; dn++) {
+      var ds = y + '-' + v57P2(m) + '-' + v57P2(dn);
+      var n = counts[ds] || 0;
+      var cls = 'v57cal-cell' + (n ? ' has' : '') + (ds === today ? ' today' : '') + (ds === cur ? ' sel' : '');
+      var lab = k2DayLabel(ds) + (n ? ' · ' + k2Cnt(n) : '');
+      hh += '<button type="button" class="' + cls + '" data-v57act="pick" data-date="' + ds + '" aria-label="' + v57Esc(lab) + '">' +
+        '<span class="cn">' + dn + '</span>' + (n ? '<span class="cc">' + n + '</span>' : '') + '</button>';
+    }
+    box.innerHTML =
+      '<section class="v57cal-card" role="dialog" aria-modal="true" aria-label="' + v57Esc(T('날짜 선택')) + '">' +
+        '<div class="v57cal-hd">' +
+          '<button type="button" class="v57cal-nav" data-v57act="prev" aria-label="' + v57Esc(T('이전 달')) + '">◀</button>' +
+          '<span class="v57cal-ttl">' + v57Esc(T('{y}년 {m}월', { y: y, m: m })) + '</span>' +
+          '<button type="button" class="v57cal-nav" data-v57act="next" aria-label="' + v57Esc(T('다음 달')) + '">▶</button>' +
+          '<button type="button" class="v57cal-x" data-v57act="close" aria-label="' + v57Esc(T('닫기')) + '">✕</button>' +
+        '</div>' +
+        '<div class="v57cal-wd">' + v57CalWd().map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+        '<div class="v57cal-grid">' + hh + '</div>' +
+        '<div class="v57cal-hint">' + v57Esc(T('날짜 아래 숫자 = 그날 출고지시서 · 완료 건수 · 누르면 그날로 전환')) + '</div>' +
+        '<div class="v57cal-foot">' +
+          '<button type="button" class="v57cal-q today" data-v57act="today">' + v57Esc(T('오늘')) + '</button>' +
+          '<button type="button" class="v57cal-q" data-v57act="yday">' + v57Esc(T('어제')) + '</button>' +
+          '<button type="button" class="v57cal-q' + (cur === '__all' ? ' on' : '') + '" data-v57act="all">' + v57Esc(T('전체')) + '</button>' +
+          '<span class="v57cal-pick"><span class="olb">' + v57Esc(T('다른 날짜')) + '</span>' +
+            '<input type="date" id="v57CalDate" value="' + (cur === '__all' ? today : cur) + '" aria-label="' + v57Esc(T('다른 날짜')) + '" />' +
+            '<button type="button" class="v57cal-go" data-v57act="go">' + v57Esc(T('이동')) + '</button></span>' +
+        '</div>' +
+      '</section>';
+  }
+  function v57SetDate(d, silent) {
+    d = String(d || '');
+    if (d === '__all') K2.vd = '__all';
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(d)) K2.vd = (d === k2TodayIso()) ? '' : d;
+    else return;
+    K2.calOpen = false;
+    K2.sel = {};
+    K2.q = '';
+    var sq = $('k2Search'); if (sq) sq.value = '';
+    renderKs(true);
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (!silent) {
+      var tt = $('toast'); if (tt) tt.classList.remove('k2ok');
+      toast('📅 {d} 기준으로 바꿨어요', { d: v57DateTitle() });
+    }
+  }
+  /* v57 화면 상태 — 날짜 바 · 지난 날짜 배너 · 하단 고정 바 · 달력 팝업 */
+  function v57Paint() {
+    var vk = $('viewKship');
+    if (!vk) return;
+    var onSheet = (K2.view === 'sheet');
+    vk.classList.toggle('v57sheet', onSheet);
+    var db = $('v57DateBar');
+    if (db) db.hidden = !onSheet;
+    var pb = $('v57PastBar');
+    if (pb) pb.hidden = !(onSheet && !!K2.vd);
+    var cb = $('v57CalBox');
+    if (!onSheet) {
+      if (cb) cb.hidden = true;
+      var dk0 = $('v57Dock'); if (dk0) dk0.hidden = true;
+      return;
+    }
+    var lbl = $('v57DateLbl'); if (lbl) lbl.textContent = v57DateTitle();
+    var yb = $('v57YdayBtn'); if (yb) { yb.classList.toggle('on', K2.vd === v57Shift(k2TodayIso(), -1)); yb.textContent = T('어제'); }
+    var tb = $('v57TodayBtn'); if (tb) { tb.classList.toggle('on', !K2.vd); tb.textContent = T('오늘'); }
+    var dbtn = $('v57DateBtn'); if (dbtn) dbtn.setAttribute('aria-expanded', K2.calOpen ? 'true' : 'false');
+    if (db) db.setAttribute('aria-label', T('날짜 바꾸기') + ' · ' + v57DateTitle());
+    if (pb && !pb.hidden) {
+      var pt = $('v57PastTx');
+      if (pt) pt.textContent = (K2.vd === '__all')
+        ? T('📅 전체 날짜를 보고 있어요 · 모든 날짜 지시서')
+        : T('📅 {d} 기준으로 보고 있어요', { d: v57FullLabel(v57Sel()) });
+      var tt = $('v57ToToday'); if (tt) tt.textContent = T('오늘로 ↩️');
+    }
+    if (K2.calOpen) v57CalPaint();
+    else if (cb) cb.hidden = true;
+    v57PaintDock();
+  }
+  (function v57Bind() {
+    var sh = $('v57Ship');
+    if (sh) sh.addEventListener('click', function () { if (sh.classList.contains('ready')) v57ShipAll(); });
+    var dbtn = $('v57DateBtn');
+    if (dbtn) dbtn.addEventListener('click', function () {
+      K2.calOpen = !K2.calOpen;
+      if (K2.calOpen) K2.calM = ((K2.vd && K2.vd !== '__all') ? K2.vd : v57Sel()).slice(0, 7);
+      v57Paint();
+    });
+    var yb = $('v57YdayBtn');
+    if (yb) yb.addEventListener('click', function () { v57SetDate(v57Shift(k2TodayIso(), -1)); });
+    var tb = $('v57TodayBtn');
+    if (tb) tb.addEventListener('click', function () { v57SetDate(k2TodayIso()); });
+    var tt = $('v57ToToday');
+    if (tt) tt.addEventListener('click', function () { v57SetDate(k2TodayIso()); });
+    var nb = $('v57New');
+    if (nb) nb.addEventListener('click', function () { k2GoForm(); });
+    var box = $('v57CalBox');
+    if (box) {
+      box.addEventListener('click', function (e) {
+        if (e.target === box) { K2.calOpen = false; v57Paint(); return; }
+        var el = e.target && e.target.closest ? e.target.closest('[data-v57act]') : null;
+        if (!el) return;
+        var act = el.getAttribute('data-v57act');
+        if (act === 'close') { K2.calOpen = false; v57Paint(); return; }
+        if (act === 'prev' || act === 'next') { v57CalMove(act === 'prev' ? -1 : 1); v57CalPaint(); return; }
+        if (act === 'pick') { v57SetDate(el.getAttribute('data-date') || ''); return; }
+        if (act === 'today') { v57SetDate(k2TodayIso()); return; }
+        if (act === 'yday') { v57SetDate(v57Shift(k2TodayIso(), -1)); return; }
+        if (act === 'all') { v57SetDate('__all'); return; }
+        if (act === 'go') { var inp = $('v57CalDate'); if (inp && inp.value) v57SetDate(inp.value); return; }
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.id === 'v57CalDate') { e.preventDefault(); if (e.target.value) v57SetDate(e.target.value); }
+        if (e.key === 'Escape') { K2.calOpen = false; v57Paint(); }
+      });
+    }
+  })();
+  (function v57Dict() {
+    try {
+      var th = {
+        '제품 확보 완료': 'ตรวจรับสินค้าครบแล้ว',
+        '확보 완료': 'รับครบแล้ว',
+        '제품 출고 완료 ({n}/{m}건)': 'จัดส่งสินค้าแล้ว ({n}/{m})',
+        '✅ {n}건 제품 출고 완료 · 매출에 저장했어요': '✅ จัดส่งสินค้า {n} แล้ว · บันทึกยอดขายแล้ว',
+        '입금대기': 'รอโอนเงิน', '입금완료': 'โอนแล้ว',
+        '입금 상태 바꾸기': 'เปลี่ยนสถานะโอนเงิน',
+        '미입금 {n}건': 'ยังไม่โอน {n}',
+        '✅ {no} 입금완료로 표시했어요': '✅ บันทึก {no} ว่าโอนแล้ว',
+        '⏳ {no} 입금대기로 바꿨어요': '⏳ เปลี่ยน {no} เป็นรอโอนเงิน',
+        '드림 매장': 'ร้านดรีม',
+        '지시서 관리': 'จัดการใบสั่งส่ง',
+        '옷품번 {no} · 수거품번 {col} · {sel} · {pr}': 'รหัสเสื้อ {no} · รหัสเก็บ {col} · {sel} · {pr}',
+        '날짜 바꾸기': 'เปลี่ยนวันที่', '날짜 선택': 'เลือกวันที่',
+        '이전 달': 'เดือนก่อน', '다음 달': 'เดือนถัดไป', '닫기': 'ปิด',
+        '{y}년 {m}월': 'เดือน {m} ปี {y}',
+        '날짜 아래 숫자 = 그날 출고지시서 · 완료 건수 · 누르면 그날로 전환': 'ตัวเลขใต้วันที่ = ใบสั่งส่ง · รายการที่จัดส่งแล้วของวันนั้น · แตะเพื่อไปวันนั้น',
+        '다른 날짜': 'วันอื่น', '이동': 'ไป',
+        '전체': 'ทั้งหมด', '전체 날짜': 'ทุกวันที่',
+        '오늘로 ↩️': 'กลับวันนี้ ↩️',
+        '📅 {d} 기준으로 보고 있어요': '📅 กำลังดูข้อมูลวันที่ {d}',
+        '📅 전체 날짜를 보고 있어요 · 모든 날짜 지시서': '📅 กำลังดูทุกวันที่ · ใบสั่งส่งทุกวัน',
+        '📅 {d} 기준으로 바꿨어요': '📅 เปลี่ยนเป็นข้อมูลวันที่ {d} แล้ว',
+        '{d}에는 출고지시서가 없어요': 'วันที่ {d} ไม่มีใบสั่งส่ง',
+        '📅 달력에서 다른 날짜를 골라 보세요': 'แตะวันที่อื่นใน 📅 ปฏิทิน',
+        '새 지시서': 'ใบสั่งใหม่',
+        '📝 새 지시서를 눌러 사진 2~3장을 올리면 여기에 쌓여요': 'กด 📝 ใบสั่งใหม่ แล้วอัปรูป 2~3 รูป จะขึ้นที่นี่',
+        '{n}건': '{n} รายการ'
+      };
+      var en = {
+        '제품 확보 완료': 'Item ready',
+        '확보 완료': 'Ready',
+        '제품 출고 완료 ({n}/{m}건)': 'Ship out ({n}/{m})',
+        '✅ {n}건 제품 출고 완료 · 매출에 저장했어요': '✅ Shipped {n} · saved to sales',
+        '입금대기': 'Unpaid', '입금완료': 'Paid',
+        '입금 상태 바꾸기': 'Toggle payment status',
+        '미입금 {n}건': 'Unpaid {n}',
+        '✅ {no} 입금완료로 표시했어요': '✅ {no} marked as paid',
+        '⏳ {no} 입금대기로 바꿨어요': '⏳ {no} set back to unpaid',
+        '드림 매장': 'Dream shop',
+        '지시서 관리': 'Manage sheet',
+        '옷품번 {no} · 수거품번 {col} · {sel} · {pr}': 'No. {no} · Pickup {col} · {sel} · {pr}',
+        '날짜 바꾸기': 'Change date', '날짜 선택': 'Pick a date',
+        '이전 달': 'Previous month', '다음 달': 'Next month', '닫기': 'Close',
+        '{y}년 {m}월': '{y}-{m}',
+        '날짜 아래 숫자 = 그날 출고지시서 · 완료 건수 · 누르면 그날로 전환': 'Number under a date = dispatch sheets & shipped that day · tap to switch',
+        '다른 날짜': 'Other date', '이동': 'Go',
+        '전체': 'All', '전체 날짜': 'All dates',
+        '오늘로 ↩️': 'Today ↩️',
+        '📅 {d} 기준으로 보고 있어요': '📅 Viewing {d}',
+        '📅 전체 날짜를 보고 있어요 · 모든 날짜 지시서': '📅 Viewing all dates · all dispatch sheets',
+        '📅 {d} 기준으로 바꿨어요': '📅 Switched to {d}',
+        '{d}에는 출고지시서가 없어요': 'No dispatch sheets for {d}',
+        '📅 달력에서 다른 날짜를 골라 보세요': 'Pick another date from the 📅 calendar',
+        '새 지시서': 'New sheet',
+        '📝 새 지시서를 눌러 사진 2~3장을 올리면 여기에 쌓여요': 'Tap 📝 New sheet and add 2–3 photos to see them here',
+        '{n}건': '{n}'
+      };
+      Object.keys(th).forEach(function (k) { if (DICT.th[k] === undefined) DICT.th[k] = th[k]; });
+      Object.keys(en).forEach(function (k) { if (DICT.en[k] === undefined) DICT.en[k] = en[k]; });
+      Object.keys(th).forEach(function (k) {
+        ['th', 'en'].forEach(function (lg) {
+          var v = DICT[lg][k];
+          if (typeof v === 'string' && (REV[lg][v] === undefined || k.length > REV[lg][v].length)) REV[lg][v] = k;
+        });
+      });
+    } catch (e) {}
+  })();
+  try {
+    window.__v57 = {
+      sel: function () { return v57Sel(); },
+      sec: function () { return Object.keys(K2.sec || {}); },
+      counts: function () { return v57CalCounts(); }
+    };
+  } catch (e) {}
 
   function k2Card(it, ro) {
     var el = h('article', 'k2card' + (ro ? ' k2card-ro' : ''));
@@ -15782,6 +16481,8 @@
     var box = $('k2Wait');
     if (!box) return;
     box.textContent = '';
+    /* v57 — 당근 출고 목록 화면: 출고 대기(stage 0)가 없으면 상자 숨김 (새 지시서는 📝 새 지시서 버튼) */
+    if (K2.view === 'sheet' && K2.list !== 'done' && !(rows && rows.length)) { box.hidden = true; return; }
     if (v49Q()) {
       rows = v49Filter(rows);
       if (!rows.length) return;   /* 검색 중에는 '출고 대기 없음 / 새 지시서' 상자를 숨긴다 */
@@ -15830,7 +16531,7 @@
     f.setAttribute('aria-selected', onForm ? 'true' : 'false');
     l.setAttribute('aria-selected', onForm ? 'false' : 'true');
     var n = $('k2TabN');
-    if (n) n.textContent = '(' + k2Cnt(k2Rows(1).length) + ')';
+    if (n) n.textContent = '(' + k2Cnt(v57Count(1)) + ')';
   }
 
   /* 체크 상태 — 이 날짜 전체선택 · ✅ 출고완료(N건) · ↩️ 복구(N건)
@@ -15869,7 +16570,8 @@
     var cards = $('k2Cards');
     if (!cards) return;
     cards.textContent = '';
-    if (K2.list === 'done') { v49PaintDoneCards(cards); return; }
+    if (K2.list === 'done') { cards.classList.remove('v57grid'); v49PaintDoneCards(cards); return; }
+    cards.classList.add('v57grid');
     /* v51 — 날짜 칩 필터 + 검색 필터를 함께 통과한 지시서만 */
     var pend = v51WaitList();
     if (!pend.length) {
@@ -15883,16 +16585,30 @@
         return;
       }
       var em = h('div', 'k2empty');
-      em.appendChild(h('b', null, '출고지시서가 비어 있어요'));
-      em.appendChild(h('span', null, '위 📝 출고지시서 만들기에서 사진 2~3장을 올리면 여기에 쌓여요'));
+      if (K2.vd && K2.vd !== '__all') {
+        /* v57 — 날짜별 보관: 고른 날짜에 지시서가 없을 때 */
+        var ed = h('b'); ed.textContent = T('{d}에는 출고지시서가 없어요', { d: k2DayLabel(K2.vd) });
+        var es = h('span'); es.textContent = T('📅 달력에서 다른 날짜를 골라 보세요');
+        em.appendChild(ed); em.appendChild(es);
+      } else {
+        var ea = h('b'); ea.textContent = T('출고지시서가 비어 있어요');
+        var eb2 = h('span'); eb2.textContent = T('📝 새 지시서를 눌러 사진 2~3장을 올리면 여기에 쌓여요');
+        em.appendChild(ea); em.appendChild(eb2);
+      }
       cards.appendChild(em);
       return;
     }
-    /* 날짜(MM/DD)별로 묶어서 — 같은 날짜가 두 번 나오지 않는다 · 머리 오른쪽에 [✅ 이 날짜 출고] */
-    k2Groups(pend).forEach(function (g) {
-      cards.appendChild(k2DayHead(g, { ship: true }));
-      g.rows.forEach(function (x) { cards.appendChild(k2Card(x)); });
-    });
+    /* v57 — 시안 A2: 한 화면 2×2 컴팩트 카드 (날짜별 보관 — 고른 날짜의 지시서만 · 전체일 때만 날짜 머리) */
+    if (K2.vd === '__all') {
+      k2Groups(pend).forEach(function (g) {
+        var hd = k2DayHead(g, { ship: false });
+        hd.classList.add('v57dayhead');
+        cards.appendChild(hd);
+        g.rows.forEach(function (x) { cards.appendChild(v57Card(x)); });
+      });
+    } else {
+      pend.forEach(function (x) { cards.appendChild(v57Card(x)); });
+    }
   }
 
   /* 전체선택(이 날짜 전체선택) — 다 골라져 있으면 해제, 아니면 지금 보이는 것 모두 선택 (v51 · 날짜 칩 + 검색 안에서) */
@@ -16049,7 +16765,7 @@
     var bb = $('badgeKS');
     if (bb) { bb.hidden = !pend.length; bb.textContent = String(pend.length); }
     if (onSeller) { k2PaintSeller(); k2PaintSel(); return; }
-    if (K2.view !== 'sheet') { k2PaintSel(); return; }
+    if (K2.view !== 'sheet') { k2PaintSel(); try { v57Paint(); } catch (e) {} return; }
 
     /* 머리 — 가장 빠른 수거일 · 건수 */
     var right = $('k2SheetRight');
@@ -16073,6 +16789,7 @@
     k2WaitRows(wait);
     v49SyncList();
     try { v54OnRender(); } catch (e) {}   /* v54 — 만들기 화면이면 같은 날 중복 검사 */
+    try { v57Paint(); } catch (e) {}      /* v57 — 상단 📅 날짜 바 · 달력 · 하단 고정 바 · 2×2 그리드 */
   }
 
   /* 서브탭 표시 — [🥕 당근·번장 N] [🛍️ 당근셀러 M] */
@@ -16441,6 +17158,22 @@
     if ($('ksRevFrom')) { $('ksRevFrom').addEventListener('change', ksRevPaint); }
     if ($('ksRevTo')) { $('ksRevTo').addEventListener('change', ksRevPaint); }
     if ($('keSave')) $('keSave').addEventListener('click', k2SaveEdit);
+    /* v57 — 컴팩트 카드의 ⋯ → 수정 시트에서 🗑 삭제 (2단계: 한 번 더 누르면 삭제) */
+    if ($('keDel')) $('keDel').addEventListener('click', function () {
+      var b = $('keDel');
+      if (!KS_TARGET || KS_TARGET.src !== 'dream') return;
+      if (!b.classList.contains('arm')) {
+        b.classList.add('arm'); b.textContent = '⚠️ ' + T('한 번 더 누르면 삭제');
+        clearTimeout(b._armT);
+        b._armT = setTimeout(function () { b.classList.remove('arm'); b.textContent = '🗑 ' + T('삭제'); }, 4000);
+        return;
+      }
+      clearTimeout(b._armT);
+      b.classList.remove('arm'); b.textContent = '🗑 ' + T('삭제');
+      var id = KS_TARGET.id;
+      closeSheet('keditSheet');
+      k2Delete('dream', id);
+    });
     if ($('k2SelAll')) $('k2SelAll').addEventListener('click', k2SelToggleAll);
     if ($('k2SelToday')) $('k2SelToday').addEventListener('click', k2SelToggleToday);
     if ($('k2DoneSel')) $('k2DoneSel').addEventListener('click', k2DoneSelected);
@@ -18117,8 +18850,9 @@
     var onDone = (K2.list === 'done');
     if (w) { w.classList.toggle('on', !onDone); w.setAttribute('aria-selected', !onDone ? 'true' : 'false'); }
     if (d) { d.classList.toggle('on', onDone); d.setAttribute('aria-selected', onDone ? 'true' : 'false'); }
-    if (wn) wn.textContent = '(' + k2Cnt(k2Rows(1).length) + ')';
-    if (dn) dn.textContent = '(' + k2Cnt(k2Rows(2).length) + ')';
+    /* v57 — 고른 날짜 기준 건수 */
+    if (wn) wn.textContent = '(' + k2Cnt(v57Count(1)) + ')';
+    if (dn) dn.textContent = '(' + k2Cnt(v57Count(2)) + ')';
     v49PaintSearch();
   }
   function v49SyncList() {
@@ -18305,24 +19039,16 @@
   var V51_DATE_SHOWN = null;   /* 마지막으로 그린 활성 날짜 — 바뀔 때만 칩 줄 가로 스크롤을 맞춘다 */
   function v51DateKey(x) { return k2DayKey(x && x.kdate, x); }
   function v51DateMatch(x) {
-    var f = K2.date || '';
-    if (!f) return true;
-    var k = v51DateKey(x);
-    if (f === '__none') return !k;
-    return k === f;
+    /* v57 — 날짜 칩 대신 상단 📅 날짜 바·달력: K2.vd ('' = 오늘 · 'YYYY-MM-DD' · '__all' = 전체) */
+    return v57DateMatch(x);
   }
   function v51WaitList() { return v49Filter(k2Rows(1)).filter(v51DateMatch); }
   function v51DoneList() { return v49Filter(k2Rows(2)).filter(v51DateMatch); }
   function v51DateRows() { return (K2.list === 'done') ? k2Rows(2) : k2Rows(1); }
   /* 고른 날짜에 지시서가 하나도 남지 않았으면 필터를 전체로 되돌린다 */
   function v51FixDate() {
-    if (!K2.date) return;
-    var f = K2.date, rows = v51DateRows();
-    var ok = rows.some(function (x) {
-      var k = v51DateKey(x);
-      return f === '__none' ? !k : k === f;
-    });
-    if (!ok) K2.date = '';
+    /* v57 — 날짜별 보관: 날짜가 바뀌어도 선택한 날짜를 유지한다 (날짜 칩 '전체' 되돌림 없음) */
+    return;
   }
   /* 날짜 칩 — [전체 N건] + 있는 날짜들(대기: 날짜순 · 완료: 최근순) + 오늘 건이 없으면 '오늘 0건' 칩 */
   function v51Chips() {
@@ -18354,6 +19080,9 @@
   function v51PaintDates() {
     var box = $('k2Dates');
     if (!box) return;
+    /* v57 — 날짜 칩 줄은 상단 📅 날짜 바 · 달력 팝업으로 대체 (숨김) */
+    box.hidden = true;
+    return;
     var show = (K2.src !== 'seller') && (K2.view === 'sheet');
     box.hidden = !show;
     if (!show) return;
@@ -19069,6 +19798,9 @@
     if (!it) { toast(T('기존 건을 찾지 못했어요')); return; }
     K2.src = 'main'; K2.view = 'sheet'; K2.manual = true;
     K2.list = ksStage(it) === 2 ? 'done' : 'wait';
+    /* v57 — 그 지시서의 출고 날짜(kdate)로 날짜 바를 맞춘다 */
+    var v57d = k2DayKey(it.kdate, it);
+    K2.vd = (v57d && v57d !== k2TodayIso()) ? v57d : '';
     renderKs(true);
     v54ScrollToCard(c.id);
     toast(T('기존 건으로 이동했어요'));
