@@ -179,8 +179,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
-/* ══════════ ใบหยิบ · 당근 — ตารางติ๊กว่าหยิบ/แพ็กแล้ว (для 태국 직원용 체크 전용) ══════════
-   · shops/dream/items: 해당 날짜(kdate)의 📋 출고지시서(kst=1 · krestore 아님)만 읽는다 (가격·계정·매출·입금 등은 절대 표시하지 않음)
+/* ══════════ ใบหยิบ · 당근 — 태국 직원 전용 체크 페이지 (แพ็กแล้ว 체크만) ══════════
+   · shops/dream/items: 해당 날짜(kdate)의 📋 출고지시서(kst=1 · krestore 아님)만 읽는다 (금액·판매처 등 비공개 정보는 표시하지 않음)
    · shops/dream/pick_meta/{itemId}: ภาพ Gujefit(구제핏 비교 사진) · th(태국어 상품명) — 없으면 'ไม่มีในระบบ' / 한국어 상품명만
    · shops/dream/pick_check/{YYYY-MM-DD}: 체크 상태 { done: { itemId: ms } } — 날짜별 따로 보관 · 이월 0
    · 기존 앱(index.html)·기존 문서 필드는 건드리지 않는다 */
