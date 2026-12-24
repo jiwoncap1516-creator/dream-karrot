@@ -57,9 +57,11 @@ img { -webkit-user-drag:none; user-select:none; }
 .pic { position:relative; border-radius:10px; overflow:hidden; border:1.5px solid #cbd5e1; background:#f8fafc; height:132px; flex:0 0 auto; }
 .pic.k { width:132px; }
 .pic.g { width:99px; }
-.pic[data-zoom="1"] { cursor:zoom-in; }
+.pic[data-zoom] { cursor:zoom-in; }
 .pic img { width:100%; height:100%; object-fit:cover; display:block; }
-.pic.k img { object-fit:cover; }
+/* ภาพ 당근 — 당근 캡처(세로 긴 썸네일)의 맨 위 정사각(사진 영역)만 보이게 자른다.
+   아래쪽 판매자·금액 등은 화면 밖으로 잘려 절대 보이지 않는다. */
+.pic.k img { width:100%; height:auto; max-height:none; object-fit:initial; object-position:top; }
 .pic.g img { object-fit:cover; }
 .tag { position:absolute; top:5px; left:5px; background:rgba(15,23,42,.84); color:#fff; font-size:9.5px; font-weight:800; padding:2px 6px 3px; border-radius:999px; line-height:1.2; white-space:nowrap; }
 .tag.g { background:rgba(20,83,45,.92); }
@@ -136,7 +138,10 @@ img { -webkit-user-drag:none; user-select:none; }
 
 /* 사진 크게 보기 */
 .lb { position:fixed; inset:0; z-index:80; background:rgba(8,12,20,.93); display:flex; align-items:center; justify-content:center; padding:10px; }
-.lb img { max-width:100%; max-height:100%; object-fit:contain; border-radius:10px; display:block; }
+.lbbox { display:flex; align-items:center; justify-content:center; max-width:100%; max-height:100%; }
+.lbbox img { max-width:100%; max-height:100%; object-fit:contain; border-radius:10px; display:block; }
+.lbbox.sq { flex:none; overflow:hidden; border-radius:10px; background:#fff; }
+.lbbox.sq img { width:100%; height:auto; max-width:none; max-height:none; object-fit:initial; border-radius:0; }
 
 /* 토스트 */
 .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:90; background:#0f172a; color:#fff; font-size:12.5px; font-weight:800; padding:9px 15px; border-radius:999px; box-shadow:0 6px 18px rgba(15,23,42,.35); white-space:nowrap; }
@@ -170,7 +175,7 @@ img { -webkit-user-drag:none; user-select:none; }
 
 <div class="calmask" id="calMask" hidden></div>
 <div class="calpop" id="calPop" hidden role="dialog" aria-label="ปฏิทิน"></div>
-<div class="lb" id="lb" hidden role="dialog" aria-label="ดูรูปขนาดใหญ่"><img id="lbImg" alt=""></div>
+<div class="lb" id="lb" hidden role="dialog" aria-label="ดูรูปขนาดใหญ่"><div class="lbbox" id="lbBox"><img id="lbImg" alt=""></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <noscript><div class="noscript">ต้องใช้ JavaScript · เปิดใน Chrome หรือ Safari</div></noscript>
 
@@ -323,14 +328,28 @@ function toast(msg) {
 }
 
 /* ── lightbox ── */
-function openLb(src) {
+function openLb(src, square) {
   if (!src) return;
+  const box = $('lbBox');
+  box.classList.toggle('sq', !!square);
+  if (square) {
+    const side = Math.max(120, Math.min(window.innerWidth, window.innerHeight) - 20);
+    box.style.width = side + 'px';
+    box.style.height = side + 'px';
+  } else {
+    box.style.width = '';
+    box.style.height = '';
+  }
   $('lbImg').src = src;
   $('lb').hidden = false;
 }
 function closeLb() {
   $('lb').hidden = true;
   $('lbImg').removeAttribute('src');
+  const box = $('lbBox');
+  box.classList.remove('sq');
+  box.style.width = '';
+  box.style.height = '';
 }
 
 /* ── card ── */
@@ -352,7 +371,7 @@ function buildCard(it, meta, sig) {
     const im = document.createElement('img');
     im.src = it.thumb; im.alt = ''; im.draggable = false; im.decoding = 'async';
     picK.appendChild(im);
-    picK.setAttribute('data-zoom', '1');
+    picK.setAttribute('data-zoom', 'k');
     picK.setAttribute('role', 'button');
     picK.setAttribute('tabindex', '0');
     picK.setAttribute('aria-label', 'ภาพ 당근 ' + code + ' ขยาย');
@@ -369,7 +388,7 @@ function buildCard(it, meta, sig) {
     const gim = document.createElement('img');
     gim.src = gsrc; gim.alt = ''; gim.draggable = false; gim.decoding = 'async';
     picG.appendChild(gim);
-    picG.setAttribute('data-zoom', '1');
+    picG.setAttribute('data-zoom', 'g');
     picG.setAttribute('role', 'button');
     picG.setAttribute('tabindex', '0');
     picG.setAttribute('aria-label', 'ภาพ Gujefit ' + code + ' ขยาย');
@@ -697,17 +716,17 @@ $('list').addEventListener('click', (e) => {
     if (card) toggleItem(card.dataset.id);
     return;
   }
-  const pz = t.closest('.pic[data-zoom="1"]');
+  const pz = t.closest('.pic[data-zoom]');
   if (pz) {
     const img = pz.querySelector('img');
-    if (img) openLb(img.src);
+    if (img) openLb(img.src, pz.getAttribute('data-zoom') === 'k');
   }
 });
 $('list').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const t = e.target;
-  const pz = t && t.closest ? t.closest('.pic[data-zoom="1"]') : null;
-  if (pz) { e.preventDefault(); const img = pz.querySelector('img'); if (img) openLb(img.src); }
+  const pz = t && t.closest ? t.closest('.pic[data-zoom]') : null;
+  if (pz) { e.preventDefault(); const img = pz.querySelector('img'); if (img) openLb(img.src, pz.getAttribute('data-zoom') === 'k'); }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (S.calOpen) closeCal(); if (!$('lb').hidden) closeLb(); }
