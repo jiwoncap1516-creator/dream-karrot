@@ -561,10 +561,9 @@ function toggleItem(id) {
   paintAll();
 
   const ref = doc(db, 'shops', 'dream', 'pick_check', date);
-  const payload = {};
-  payload['done.' + id] = next ? now : deleteField();
-  payload.updatedAt = now;
-  setDoc(ref, payload, { merge: true }).catch(() => {
+  const donePatch = {};
+  donePatch[id] = next ? now : deleteField();
+  setDoc(ref, { done: donePatch, updatedAt: now }, { merge: true }).catch(() => {
     if (date === S.date) {
       if (next) delete S.doneMap[id]; else S.doneMap[id] = cur;
       paintAll();
