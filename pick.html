@@ -52,6 +52,13 @@ img { -webkit-user-drag:none; user-select:none; }
 
 /* 카드 */
 .card { background:#fff; border:1.5px solid #dbe3ec; border-radius:18px; margin:0 10px 9px; overflow:hidden; }
+/* 직접 주소 발송 건 — 사장님께 송장 요청 표시 (항상 맨 마지막) */
+.card.dship { border-color:#f59e0b; }
+.dbar { display:flex; align-items:center; gap:7px; margin:6px 6px 0; padding:6px 10px 7px; border-radius:11px; background:#fef3c7; border:1.5px solid #f59e0b; }
+.dbar .dico { font-size:16px; line-height:1; flex:0 0 auto; }
+.dbar .dtx { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.dbar .dth { font-size:16px; font-weight:900; color:#7c2d12; line-height:1.2; white-space:nowrap; }
+.dbar .dkr { font-size:11px; font-weight:700; color:#92400e; line-height:1.2; }
 .list > .card:first-child { margin-top:7px; }
 .pics { display:flex; justify-content:center; gap:6px; padding:6px 6px 0; }
 .pic { position:relative; border-radius:10px; overflow:hidden; border:1.5px solid #cbd5e1; background:#f8fafc; height:132px; flex:0 0 auto; }
@@ -281,10 +288,17 @@ function stageOf(it) {
   return n >= 2 ? 2 : (n === 1 ? 1 : 0);
 }
 function isListed(it) { return !it.krestore && stageOf(it) === 1; }
+/* 직접 주소 발송 건(사장님께 송장 요청) — 늘 목록 맨 마지막 */
+function isDirect(it) {
+  if (!it) return false;
+  return it.directShip === true || it.directShip === 1 || it.directShip === '1';
+}
 
 function rowsForDate(d) {
   const rows = S.items.filter((it) => isListed(it) && kdtISO(it.kdate, it) === d);
   rows.sort((a, b) => {
+    const da = isDirect(a) ? 1 : 0, db = isDirect(b) ? 1 : 0;
+    if (da !== db) return da - db;        /* 직접 주소 발송 건은 항상 맨 마지막 */
     const ca = +a.createdAt || 0, cb = +b.createdAt || 0;
     if (ca && cb && ca !== cb) return ca - cb;
     const ua = +a.updatedAt || 0, ub = +b.updatedAt || 0;
@@ -354,7 +368,7 @@ function closeLb() {
 
 /* ── card ── */
 function cardSig(it, meta) {
-  return [it.updatedAt || 0, it.createdAt || 0, it.no || '', it.name || '', it.collect || '',
+  return [it.updatedAt || 0, it.createdAt || 0, it.no || '', it.name || '', it.collect || '', it.directShip ? 1 : 0,
     (it.thumb || '').length, meta ? (meta.th || '') : '', meta && meta.g ? String(meta.g).length : 0].join('|');
 }
 
@@ -400,6 +414,19 @@ function buildCard(it, meta, sig) {
   }
   pics.appendChild(picG);
   el.appendChild(pics);
+
+  /* 직접 주소 발송 건 — 사장님께 송장 요청 (태국어) 안내 띠 */
+  if (isDirect(it)) {
+    el.classList.add('dship');
+    const db = h('div', 'dbar');
+    const dic = h('span', 'dico', '📮'); dic.setAttribute('aria-hidden', 'true');
+    db.appendChild(dic);
+    const dtx = h('span', 'dtx');
+    dtx.appendChild(h('b', 'dth', 'ขอใบปะหน้าจากบอส'));
+    dtx.appendChild(h('span', 'dkr', '사장님께 송장 요청'));
+    db.appendChild(dtx);
+    el.appendChild(db);
+  }
 
   /* 검정 정보 바 — 수거번호 · 옷품번 · 체크 버튼 */
   const bar = h('div', 'bar');
