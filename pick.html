@@ -119,6 +119,18 @@ img { -webkit-user-drag:none; user-select:none; }
 .card.donecard .th { color:#64748b; }
 .card.donecard .kr { color:#94a3b8; }
 
+/* 거래 취소 · 재진열 건 — 빨간 테두리 + 사진 위 큰 빨간 태국어 워터마크 */
+.card.cancel, .card.cancel.donecard { border:3px solid #dc2626; }
+.card.cancel .pics { position:relative; }
+.cwm { position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:rgba(220,38,38,.12); pointer-events:none; }
+.cwmi { display:flex; flex-direction:column; align-items:center; gap:1px; transform:rotate(-7deg); text-align:center; }
+.cwm1 { font-size:40px; font-weight:900; line-height:.95; letter-spacing:.5px; color:#dc2626; text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 5px #fff,0 1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff,0 -1px 0 #fff; }
+.cwm2 { font-size:17px; font-weight:900; line-height:1.12; color:#b91c1c; text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff; }
+.cwm3 { font-size:12px; font-weight:900; line-height:1.15; color:#991b1b; text-shadow:0 0 3px #fff,0 0 3px #fff; }
+.cbdg { flex:0 0 auto; align-self:center; background:#dc2626; color:#fff; font-size:13px; font-weight:900; line-height:1; padding:4px 7px 5px; border-radius:7px; white-space:nowrap; }
+.ccnt { display:inline-flex; align-items:baseline; gap:2px; background:#dc2626; color:#fff; border-radius:999px; padding:3px 9px 4px; font-size:12px; font-weight:800; line-height:1; white-space:nowrap; }
+.ccnt b { font-size:14px; font-weight:900; }
+
 /* 빈 화면 */
 .empty { margin:26px 18px; padding:26px 16px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; }
 .empty b { font-size:15.5px; font-weight:900; color:#334155; }
@@ -168,6 +180,7 @@ img { -webkit-user-drag:none; user-select:none; }
       <span class="car" aria-hidden="true">▾</span>
     </button>
     <div class="cnt" id="cnt" aria-live="polite"><b>0</b><span>/0</span></div>
+    <div class="ccnt" id="ccnt" hidden><span>취소</span><b>0</b></div>
   </header>
 
   <div class="togglewrap">
@@ -293,12 +306,23 @@ function isDirect(it) {
   if (!it) return false;
   return it.directShip === true || it.directShip === 1 || it.directShip === '1';
 }
+/* 거래 취소 · 재진열 건 — 외출고 건수에서 빼고 빨간 워터마크로 따로 표시 (맨 위) */
+function isCancel(it) {
+  if (!it) return false;
+  const v = it.kcancel, c = it.canceled;
+  return v === true || v === 1 || v === '1' || v === 'true' || c === true || c === 1 || c === '1';
+}
+function sortRank(it) {
+  if (isDirect(it)) return 2;          /* 직접 주소 발송 건은 항상 맨 마지막 */
+  if (isCancel(it)) return 0;          /* 취소·재진열 건은 맨 위 */
+  return 1;
+}
 
 function rowsForDate(d) {
   const rows = S.items.filter((it) => isListed(it) && kdtISO(it.kdate, it) === d);
   rows.sort((a, b) => {
-    const da = isDirect(a) ? 1 : 0, db = isDirect(b) ? 1 : 0;
-    if (da !== db) return da - db;        /* 직접 주소 발송 건은 항상 맨 마지막 */
+    const ra = sortRank(a), rb = sortRank(b);
+    if (ra !== rb) return ra - rb;
     const ca = +a.createdAt || 0, cb = +b.createdAt || 0;
     if (ca && cb && ca !== cb) return ca - cb;
     const ua = +a.updatedAt || 0, ub = +b.updatedAt || 0;
@@ -368,7 +392,7 @@ function closeLb() {
 
 /* ── card ── */
 function cardSig(it, meta) {
-  return [it.updatedAt || 0, it.createdAt || 0, it.no || '', it.name || '', it.collect || '', it.directShip ? 1 : 0,
+  return [it.updatedAt || 0, it.createdAt || 0, it.no || '', it.name || '', it.collect || '', it.directShip ? 1 : 0, isCancel(it) ? 1 : 0,
     (it.thumb || '').length, meta ? (meta.th || '') : '', meta && meta.g ? String(meta.g).length : 0].join('|');
 }
 
@@ -413,6 +437,19 @@ function buildCard(it, meta, sig) {
     picG.appendChild(h('span', 'nm2', '구제핏 사진 없음'));
   }
   pics.appendChild(picG);
+
+  /* 거래 취소 · 재진열 건 — 사진 위에 큰 빨간 태국어 워터마크 (ยกเลิก · แขวนกลับที่เดิม) */
+  if (isCancel(it)) {
+    el.classList.add('cancel');
+    const wm = h('div', 'cwm');
+    wm.setAttribute('aria-hidden', 'true');
+    const wmi = h('div', 'cwmi');
+    wmi.appendChild(h('div', 'cwm1', 'ยกเลิก'));
+    wmi.appendChild(h('div', 'cwm2', 'แขวนกลับที่เดิม'));
+    wmi.appendChild(h('div', 'cwm3', '취소건 · 재진열'));
+    wm.appendChild(wmi);
+    pics.appendChild(wm);
+  }
   el.appendChild(pics);
 
   /* 직접 주소 발송 건 — 사장님께 송장 요청 (태국어) 안내 띠 */
@@ -434,6 +471,7 @@ function buildCard(it, meta, sig) {
   codeW.appendChild(h('div', 'clbl', 'เลขรับ · 수거번호'));
   codeW.appendChild(h('div', 'cval', code));
   bar.appendChild(codeW);
+  if (isCancel(it)) bar.appendChild(h('span', 'cbdg', '취소'));
 
   const p = parseNo(it.no);
   const pnb = h('div', 'pnb' + (p.pn ? '' : ' none'));
@@ -476,15 +514,15 @@ function paintCard(c, doneAt) {
   btn.type = 'button';
   btn.setAttribute('data-act', 'toggle');
   if (isDone) {
-    btn.setAttribute('aria-label', 'ยกเลิกการแพ็ก ' + c.code);
+    btn.setAttribute('aria-label', (isCancel(c.item) ? 'ยกเลิกการแขวนกลับ ' : 'ยกเลิกการแพ็ก ') + c.code);
     const ok = h('span', 'ok', '✅'); ok.setAttribute('aria-hidden', 'true');
     const dtxt = h('span', 'dtxt');
-    dtxt.appendChild(h('span', 'dt', 'แพ็กแล้ว'));
+    dtxt.appendChild(h('span', 'dt', isCancel(c.item) ? 'แขวนกลับแล้ว' : 'แพ็กแล้ว'));
     dtxt.appendChild(h('span', 'tm', fmtHM(doneAt)));
     btn.appendChild(ok);
     btn.appendChild(dtxt);
   } else {
-    btn.setAttribute('aria-label', 'เช็ก ' + c.code);
+    btn.setAttribute('aria-label', (isCancel(c.item) ? 'นำออกจากถุง ' : 'เช็ก ') + c.code);
     const box = h('span', 'cbox'); box.setAttribute('aria-hidden', 'true');
     btn.appendChild(box);
     btn.appendChild(h('span', 'chkt', 'เช็ก'));
@@ -506,14 +544,30 @@ function getCard(it) {
 /* ── render ── */
 function paintAll() {
   const rows = rowsForDate(S.date);
+  /* 취소·재진열 건은 출고 건수(완료/전체)에서 빼고 빨간 '취소 N' 배지로 따로 센다 */
+  const cancels = rows.filter((it) => isCancel(it));
+  const active = rows.filter((it) => !isCancel(it));
   let done = 0;
-  rows.forEach((it) => { if (S.doneMap && S.doneMap[it.id]) done++; });
-  const total = rows.length, todo = total - done;
+  active.forEach((it) => { if (S.doneMap && S.doneMap[it.id]) done++; });
+  let cDone = 0;
+  cancels.forEach((it) => { if (S.doneMap && S.doneMap[it.id]) cDone++; });
+  const total = active.length, todo = total - done;
+  const cTodo = cancels.length - cDone;
 
   const cnt = $('cnt');
   cnt.textContent = '';
   cnt.appendChild(h('b', null, String(done)));
   cnt.appendChild(h('span', null, '/' + total));
+
+  const ccnt = $('ccnt');
+  if (cancels.length) {
+    ccnt.textContent = '';
+    ccnt.appendChild(h('span', null, '취소'));
+    ccnt.appendChild(h('b', null, String(cancels.length)));
+    ccnt.hidden = false;
+  } else {
+    ccnt.hidden = true;
+  }
 
   const tgTodo = $('tgTodo'), tgDone = $('tgDone');
   tgTodo.classList.toggle('on', S.tab === 'todo');
@@ -521,8 +575,8 @@ function paintAll() {
   tgDone.classList.toggle('done', S.tab === 'done');
   tgTodo.setAttribute('aria-selected', S.tab === 'todo' ? 'true' : 'false');
   tgDone.setAttribute('aria-selected', S.tab === 'done' ? 'true' : 'false');
-  tgTodo.querySelector('.n').textContent = String(todo);
-  tgDone.querySelector('.n').textContent = String(done);
+  tgTodo.querySelector('.n').textContent = String(todo + cTodo);
+  tgDone.querySelector('.n').textContent = String(done + cDone);
 
   const list = $('list');
   list.textContent = '';
@@ -544,7 +598,7 @@ function paintAll() {
     list.appendChild(ld);
     return;
   }
-  if (!total) {
+  if (!total && !cancels.length) {
     const e0 = h('div', 'empty');
     e0.appendChild(h('b', null, 'วันนี้ไม่มีรายการ'));
     e0.appendChild(h('span', null, 'เลือกวันที่จากปฏิทิน'));
@@ -578,7 +632,8 @@ function paintAll() {
   list.appendChild(frag);
 
   if (S.tab === 'done') {
-    list.appendChild(h('div', 'listend', 'แพ็กแล้ว ' + done + ' รายการ · ทั้งหมด ' + total + ' รายการ'));
+    list.appendChild(h('div', 'listend', 'แพ็กแล้ว ' + done + ' รายการ · ทั้งหมด ' + total + ' รายการ'
+      + (cancels.length ? ' · 취소 ' + cancels.length + ' (แขวนกลับแล้ว ' + cDone + ')' : '')));
   }
 }
 
