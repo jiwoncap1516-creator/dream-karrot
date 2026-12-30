@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v59';   /* v59: 사진 깨짐 긴급 방어 — \u0001ddphoto 토큰 = 사진 없음(렌더/병합/push 공통) · v58 3탭 숨김 유지 */
+const CACHE = 'dream-karrot-v60';   /* v60: 사진 재삭제 차단 — 첫 서버 스냅샷 전 push 금지(itemsReady) · fromCache 스냅샷 무시 · rt==lt 사진채움 sig 기록 */
 const ASSETS = [
   './',
   './index.html',

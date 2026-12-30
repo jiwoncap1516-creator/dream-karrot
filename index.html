@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="59">
+<html lang="ko" data-app-version="60">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v60 (2026-12-30) — 🛡 사진 재삭제 차단(버그픽스만) — v59 부팅 push 가 로컬 빈 thumb('')를 Firestore 로 올려
+       방금 복구한 사진을 다시 지우던 사고(13:38) 방지. UI·시안·탭 변경 없음.
+       · listenAll onSnapshot: `qs.metadata.fromCache && !sync.itemsReady` 스냅샷 무시(서버 스냅샷 대기)
+       · pushChanges(): 첫 서버 스냅샷(itemsReady) 전에는 절대 push 안 함 · netOnline 즉시 push 도 itemsReady 일 때만
+       · applyRemoteItems: rt==lt 인데 원격 사진을 채운(!it.thumb && rt1) 경우에도 sync.sig 기록 → 빈 값 재push 금지
+       · sw 캐시 dream-karrot-v60
      v59 (2026-12-30) — 🚨 사진 깨짐 긴급 방어: `\u0001ddphoto:<경로>` 토큰 = 사진 없음으로 취급
        · dream-delivery(같은 github.io 오리진)가 localStorage 사진을 IndexedDB 로 뺄 때 남기는 토큰이
          당근 앱 `dkpw_items_v1` 안 thumb/thumb2 에 섞여 들어와, 그대로 <img src>·Firestore push 로 퍼지며
@@ -7052,6 +7058,9 @@
     var f = sync.fs, wsAt = WS, shopAt = shopId();
     var un = f.onSnapshot(f.collection(sync.db, 'shops', shopAt, 'items'), function (qs) {
       if (wsAt !== WS) return;
+      /* v60 — 첫 서버 스냅샷 전의 fromCache(빈/묵은 캐시) 스냅샷은 무시한다.
+         그 스냅샷으로 push 가 돌면 로컬 빈 thumb('')가 Firestore 사진을 덮어쓴다(2026-12-30 13:38 사고) */
+      if (qs && qs.metadata && qs.metadata.fromCache && !sync.itemsReady) return;
       var remote = {};
       qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; remote[d.id] = o; });
       sync.lastAt = Date.now();
@@ -7138,7 +7147,9 @@
         next.push(it);
         return;
       }
-      if (mergeRemote(it, r)) sync.sig[it.id] = JSON.stringify(pickSync(it));
+      /* v60 — rt==lt 라서 mergeRemote 가 false 여도, 원격 사진을 채워 넣은(!it.thumb && rt1) 뒤의
+         상태를 sig 로 기록한다 → 로컬 빈 값이 서버 사진을 다시 push 로 덮어쓰지 못한다 */
+      if (mergeRemote(it, r) || +it.updatedAt === +r.updatedAt) sync.sig[it.id] = JSON.stringify(pickSync(it));
       next.push(it);
     });
     Object.keys(remote).forEach(function (id) {
@@ -7166,6 +7177,7 @@
 
   function pushChanges() {
     if (sync.mode !== 'live' || !sync.fs) return;
+    if (!sync.itemsReady) return;   /* v60 — 첫 서버 스냅샷 전에는 어떤 항목도 push 하지 않는다 */
     var wsAt = WS, shopAt = shopId();
     deletedItems = readDeletedItems();
     var f = sync.fs, cur = {}, ops = [];
@@ -20364,10 +20376,10 @@
     if (!AUTH) return;
     var st = netState();
     if (st === 'off' || st === 'busy' || netErr() || net.forceOff || sync.mode !== 'live') {
-      netAutoReconnect('online').then(function () { try { schedulePush(); } catch (e) {} });
+      netAutoReconnect('online').then(function () { try { if (sync.itemsReady) schedulePush(); } catch (e) {} });
     } else {
       netPaint();
-      try { schedulePush(); } catch (e) {}
+      try { if (sync.itemsReady) schedulePush(); } catch (e) {}   /* v60 — 첫 서버 스냅샷 전 push 금지 */
     }
   }
   (function netBind() {
