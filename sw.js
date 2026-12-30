@@ -4,7 +4,7 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v57';   /* v57: 시안 A2 — 한 화면 2×2 4카드 · 사진 하단 워터마크 4종 · 확보→출고 2단계 · 외부셀러 입금(extPaid) 토글 · 상단 📅 달력·날짜별 보관 */
+const CACHE = 'dream-karrot-v58';   /* v58: 3탭 숨김 — 찍기·분할/업로드·공유/번장 관리 숨기고 🥕 당근 출고 지시서 화면 하나만 (SHOW_LEGACY_TABS=false · 가역 복구) */
 const ASSETS = [
   './',
   './index.html',

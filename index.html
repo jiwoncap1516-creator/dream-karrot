@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="57">
+<html lang="ko" data-app-version="58">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v58 (2026-12-30) — 🧹 3탭 숨김 · 🥕 당근 출고 지시서 화면 하나만 크게 (데이터·코드 유지 · 가역 복구)
+       · 안 쓰는 3탭 `📸 찍기·분할`(capture) · `📤 업로드·공유`(share) · `⚡ 번장 관리`(bunjang) 버튼 + 하단 탭 바 숨김
+         (`SHOW_LEGACY_TABS = false` · `body.legacy-off` · CSS `display:none` · true 로 바꾸면 그대로 복구)
+       · 첫 진입·새로고침 복원 탭은 항상 `🥕 당근 출고`(kship) · `?tab=share` 등 숨긴 탭 URL도 kship으로 · 데이터 로직(?mock·pick.html·share·pick_check·ksales) 무수정
+       · 하단 제품 출고 완료 바를 화면 맨 아래로(탭 바 자리 제거) · 목록 여백 축소 · 홈 화면 추가 안내(a2hs)도 고정 바 위로
+       · sw 캐시 dream-karrot-v58
      v57 (2026-12-23) — 🥕 당근 출고: 시안 A2 그대로 — 390×844 한 화면 2×2 4카드 컴팩트 그리드 · 사진 하단 워터마크 4종(옷품번·수거품번·셀러명·가격)
        · 대리판매자(외부셀러) 입금 표시: 사진 왼쪽 위 ⏳ 입금대기 ↔ ✅ 입금완료 원터치 토글(shops/dream/items extPaid 필드) · 상단 요약 줄 입금 칩(미입금 N건 · 금액)
        · 2단계 출고: 카드별 📦 제품 확보 완료(→ ✅ 확보 완료) → 하단 고정 바 ✅ 제품 출고 완료 (N/M건) → 매출 저장 · 145동 헤더 잘림 수정(컴팩트 카드)
@@ -3528,6 +3534,19 @@
     .v57paychip .v57pc-amt{display:none}
     .v57new{padding:0 7px;font-size:10px}
   }
+</style>
+<style id="v58-style">
+  /* v58 — 🧹 3탭 숨김 (SHOW_LEGACY_TABS = false 일 때 body.legacy-off)
+     찍기·분할 / 업로드·공유 / 번장 관리 3탭 버튼 + 하단 탭 바를 감춰 🥕 당근 출고 지시서 화면 하나만 크게.
+     데이터·코드·Firestore 문서는 그대로 — JS 의 SHOW_LEGACY_TABS 를 true 로 바꾸면 원래 4탭 화면으로 복구. */
+  body.legacy-off .tabs{display:none!important}
+  body.legacy-off .tabs button[data-tab="capture"],
+  body.legacy-off .tabs button[data-tab="share"],
+  body.legacy-off .tabs button[data-tab="bunjang"]{display:none!important}
+  /* 탭 바가 없어지면 하단 고정 바(✅ 제품 출고 완료)를 화면 맨 아래로 내린다 */
+  body.legacy-off .v57dock{bottom:0;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  /* 목록 아래 여백 — 탭 바(59px) 자리만큼 줄인다 (122 → 64px) */
+  body.legacy-off #viewKship.v57sheet{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 <script id="v54-pin-early">/* v54 — 부팅 스크립트 최상단: 캐시된 PIN 이 있으면 첫 페인트부터 PIN 게이트를 숨긴다 */ (function(){try{if(localStorage.getItem('dkpw_pin_v1'))document.documentElement.setAttribute('data-pin-cached','1');}catch(e){}})();</script>
 </head>
@@ -7688,9 +7707,10 @@
     if ($('shQClear')) $('shQClear').hidden = !state.shQ;
     var saved = readSavedTab();
     var want = window.__v44WantTab || ''; window.__v44WantTab = '';
-    var tab = want || saved || uiState.tab || 'capture';
-    if (isSeller() && tab === 'bunjang') tab = 'share';
-    if (!VIEWS[tab]) tab = 'capture';
+    var tab = want || saved || uiState.tab || (SHOW_LEGACY_TABS ? 'capture' : HOME_TAB);
+    if (isLegacyHidden(tab)) tab = HOME_TAB;                 /* v58 — 숨긴 3탭이 기억돼 있어도 🥕 당근 출고로 */
+    if (isSeller() && tab === 'bunjang') tab = SHOW_LEGACY_TABS ? 'share' : HOME_TAB;
+    if (!VIEWS[tab]) tab = SHOW_LEGACY_TABS ? 'capture' : HOME_TAB;
     uiBusy = false;          /* setTab 이 '보던 스크롤'을 0으로 덮지 않게 잠시 풀어 두되, 아래에서 바로 복원 */
     uiBusy = true;
     setTab(tab);
@@ -10554,16 +10574,23 @@
   /* v26 시안 — karrot 탭은 ⚡ 번장 관리(bunjang)와 🥕 당근 출고(kship)로 나뉘었다. 옛 이름 karrot은 당근 출고로 */
   var VIEWS = { capture: 'viewCapture', share: 'viewShare', bunjang: 'viewBunjang', kship: 'viewKship', karrot: 'viewKarrot' };
   var TAB_ALIAS = { karrot: 'kship' };
+  /* v58 — 🧹 3탭 숨김 플래그. false: 찍기·분할(capture) · 업로드·공유(share) · 번장 관리(bunjang) 버튼·탭 바를 숨기고 🥕 당근 출고(kship) 하나만.
+     데이터·Firestore·코드는 그대로 두고 true 로 바꾸면 원래 4탭 그대로 복구된다. */
+  var SHOW_LEGACY_TABS = false;
+  var HOME_TAB = 'kship';
+  var LEGACY_TABS = { capture: 1, share: 1, bunjang: 1 };
+  function isLegacyHidden(t) { return !SHOW_LEGACY_TABS && !!LEGACY_TABS[t]; }
   /* v24 — 마지막으로 보고 있던 탭을 기억한다 (알트탭·새로고침으로 다시 열려도 그 탭으로) */
   var LS_TAB = 'dkpw_tab_v1';
   function readSavedTab() {
-    try { var t = localStorage.getItem(LS_TAB); return (t && VIEWS[t]) ? t : ''; } catch (e) { return ''; }
+    try { var t = localStorage.getItem(LS_TAB); return (t && VIEWS[t] && !isLegacyHidden(t)) ? t : ''; } catch (e) { return ''; }
   }
   function setTab(tab) {
     if (TAB_ALIAS[tab]) tab = TAB_ALIAS[tab];
-    if (isSeller() && tab === 'bunjang') tab = 'share';     /* v44 — 셀러 화면에는 번장 탭이 없다 */
+    if (isLegacyHidden(tab)) tab = HOME_TAB;                 /* v58 — 숨긴 3탭은 항상 🥕 당근 출고로 */
+    if (isSeller() && tab === 'bunjang') tab = SHOW_LEGACY_TABS ? 'share' : HOME_TAB;     /* v44 — 셀러 화면에는 번장 탭이 없다 */
     var prevTab = state.tab;
-    var nextTab = VIEWS[tab] ? tab : 'capture';
+    var nextTab = VIEWS[tab] ? tab : (SHOW_LEGACY_TABS ? 'capture' : HOME_TAB);
     if (!uiBusy && AUTH) {
       /* v44 — 탭을 옮기기 전에 보던 탭의 스크롤을 저장하고, 남아 있던 복원 예약은 취소 */
       if (prevTab && prevTab !== nextTab) { if (!uiRestore) uiState.scroll[prevTab] = uiCurY(); }
@@ -20742,8 +20769,10 @@
   paintAIKey();
   renderPfxChips();
   renderShare(true);
-  var savedTab = readSavedTab();  /* v24 — 마지막으로 보고 있던 탭으로 복원 (없으면 1번) */
+  if (!SHOW_LEGACY_TABS) document.body.classList.add('legacy-off');   /* v58 — 3탭 숨김 CSS */
+  var savedTab = readSavedTab();  /* v24 — 마지막으로 보고 있던 탭으로 복원 (없으면 1번 · v58 숨김 땐 항상 🥕 당근 출고) */
   if (savedTab) state.tab = savedTab;
+  if (isLegacyHidden(state.tab) || !VIEWS[state.tab]) state.tab = SHOW_LEGACY_TABS ? 'capture' : HOME_TAB;
   setTab(state.tab);
   paintTopH();                    /* v37 — sticky 툴바용 헤더 높이 */
   window.addEventListener('resize', paintTopH);
@@ -20810,7 +20839,7 @@
     display:flex;align-items:center;justify-content:center;
   }
 </style>
-<div id="a2hs" role="note" data-no-i18n data-bar=".tabs" hidden>
+<div id="a2hs" role="note" data-no-i18n data-bar=".tabs, #v57Dock" hidden>
   <span class="a2hs-i" aria-hidden="true">📲</span>
   <span class="a2hs-t"><strong class="a2hs-h" id="a2hsH"></strong><span class="a2hs-b" id="a2hsB"></span></span>
   <button type="button" class="a2hs-x" id="a2hsX">&#10005;</button>
@@ -20863,7 +20892,7 @@
     return (a === 'th' || a === 'en') ? a : 'ko';
   }
 
-  var el = null, H = null, B = null, X = null, bar = null;
+  var el = null, H = null, B = null, X = null, bars = [];
   function paint() {
     if (!el) return;
     var t = TXT[curLang()] || TXT.ko;
@@ -20873,16 +20902,20 @@
     X.setAttribute('title', t.x);
   }
 
-  /* 하단 고정 바가 보이면 그 높이만큼 띄운다(안 보이면 CSS 기본값) */
+  /* 하단 고정 바가 보이면 그 높이만큼 띄운다(안 보이면 CSS 기본값) — v58: 탭 바(.tabs) 대신 제품 출고 완료 바(#v57Dock)가 보이면 그 위로 */
   function place() {
     if (!el) return;
     var gap = 0;
-    if (bar) {
-      var shown = !bar.hidden;
-      try { shown = shown && window.getComputedStyle(bar).display !== 'none'; } catch (e) {}
-      if (shown) {
-        var r = bar.getBoundingClientRect();
-        if (r.height > 4) gap = Math.round(r.height) + 8;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i];
+      if (!b) continue;
+      var shown = !b.hidden;
+      try { shown = shown && window.getComputedStyle(b).display !== 'none'; } catch (e) {}
+      if (!shown) continue;
+      var r = b.getBoundingClientRect();
+      if (r.height > 4) {
+        var g = Math.round(window.innerHeight - r.top) + 8;
+        if (g > gap) gap = g;
       }
     }
     el.style.bottom = gap ? (gap + 'px') : '';
@@ -20895,7 +20928,7 @@
     B = document.getElementById('a2hsB');
     X = document.getElementById('a2hsX');
     var sel = el.getAttribute('data-bar');
-    bar = sel ? document.querySelector(sel) : null;
+    bars = sel ? Array.prototype.slice.call(document.querySelectorAll(sel)) : [];
     X.addEventListener('click', function () {
       el.classList.remove('on');
       el.hidden = true;
@@ -20917,12 +20950,14 @@
     } catch (e) {}
     window.addEventListener('resize', place);
     window.addEventListener('orientationchange', place);
-    if (bar) {
-      try {
-        new MutationObserver(place).observe(bar, {
-          attributes: true, attributeFilter: ['hidden', 'style', 'class']
-        });
-      } catch (e) {}
+    if (bars.length) {
+      bars.forEach(function (b) {
+        try {
+          new MutationObserver(place).observe(b, {
+            attributes: true, attributeFilter: ['hidden', 'style', 'class']
+          });
+        } catch (e) {}
+      });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
