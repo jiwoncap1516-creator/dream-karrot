@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-app-version="58">
+<html lang="ko" data-app-version="59">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>드림 당근·번장 관리</title>
 <!-- ═══════════════════════════════════════════════════════════════════════════
+     v59 (2026-12-30) — 🚨 사진 깨짐 긴급 방어: `\u0001ddphoto:<경로>` 토큰 = 사진 없음으로 취급
+       · dream-delivery(같은 github.io 오리진)가 localStorage 사진을 IndexedDB 로 뺄 때 남기는 토큰이
+         당근 앱 `dkpw_items_v1` 안 thumb/thumb2 에 섞여 들어와, 그대로 <img src>·Firestore push 로 퍼지며
+         모든 카드 사진·크게 보기가 깨진 이미지가 되던 사고(2026-12-30 13:19)의 재발 방지.
+       · isDdPhotoToken()/cleanThumb() — loadData · fromRemote · mergeRemote · pickSync · setPhoto · zoom 공통
+       · 토큰은 절대 push 하지 않음(빈 값으로) · 원격의 토큰이 로컬 정상 썸네일을 덮지 않음
+       · sw 캐시 dream-karrot-v59
      v58 (2026-12-30) — 🧹 3탭 숨김 · 🥕 당근 출고 지시서 화면 하나만 크게 (데이터·코드 유지 · 가역 복구)
        · 안 쓰는 3탭 `📸 찍기·분할`(capture) · `📤 업로드·공유`(share) · `⚡ 번장 관리`(bunjang) 버튼 + 하단 탭 바 숨김
          (`SHOW_LEGACY_TABS = false` · `body.legacy-off` · CSS `display:none` · true 로 바꾸면 그대로 복구)
@@ -6869,9 +6876,24 @@
   function confDocOnly() { return sync.fs.doc(sync.db, 'shops', 'dream-karrot-only', 'config', 'main'); }
   function metaDoc() { return sync.fs.doc(sync.db, 'shops', shopId(), 'meta', 'main'); }
 
+  /* v59 — 🚨 사진 깨짐 방어: dream-delivery 의 DDStore(같은 오리진 localStorage 정리)가 사진 자리에 남기는
+     `\u0001ddphoto:<경로>` 토큰은 '사진 없음'으로 취급한다. <img src> 로 쓰면 깨진 이미지가 되고,
+     그대로 push 하면 다른 기기 Firestore 까지 오염된다(2026-12-30 13:19 사고). */
+  function isDdPhotoToken(v) { return typeof v === 'string' && (v.charCodeAt(0) === 1 || v.indexOf('ddphoto:') === 0); }
+  function cleanThumb(v) { return isDdPhotoToken(v) ? '' : (v || ''); }
+  function cleanItemThumbs(it) {
+    if (!it) return it;
+    ['thumb', 'thumb2', 'thumb3', 'packThumb'].forEach(function (k) { if (isDdPhotoToken(it[k])) it[k] = ''; });
+    return it;
+  }
+
   function pickSync(it) {
     var o = {};
-    SYNC_FIELDS.forEach(function (k) { o[k] = it[k] === undefined ? null : it[k]; });
+    SYNC_FIELDS.forEach(function (k) {
+      var v = it[k];
+      if (isDdPhotoToken(v)) v = '';          /* v59 — 토큰은 Firestore 로 절대 올리지 않는다 */
+      o[k] = v === undefined ? null : v;
+    });
     return o;
   }
   function fromRemote(r) {
@@ -6881,7 +6903,7 @@
         id: r.id, no: r.no || '', collect: r.collect || '', name: r.name || '',
         price: r.price || 0, chest: r.chest || '', len: r.len || '', size: r.size || '', note: r.note || '', desc: r.desc || '',
         cuts: r.cuts || 0, createdAt: r.createdAt || Date.now(), updatedAt: r.updatedAt || Date.now(),
-        photoKey: '', packKey: '', thumb: r.thumb || '', packThumb: '',
+        photoKey: '', packKey: '', thumb: cleanThumb(r.thumb), packThumb: '',
         k: false, b: false, soldOn: null, pend: null, done: false, packed: false, packDate: '',
         buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: '', bjq: 0, bship: 0, kdate: '',
         kman: 0, krestore: 0, kst: 0, kbox: '', tags: [], cat: '', aiAt: 0, thumb2: '', thumb3: ''
@@ -6902,20 +6924,23 @@
       extSellerName: String(r.extSellerName || r.extName || r.sellerName || (typeof r.extSeller === 'string' && r.extSeller.trim() !== 'true' && r.extSeller.trim() !== '1' ? r.extSeller : '') || '').trim(),
       /* v57 — 외부셀러 입금완료 표시 (extPaid) */
       extPaid: !!r.extPaid,
-      photoKey: '', packKey: '', photoKey2: '', photoKey3: '', thumb: r.thumb || '', packThumb: r.packThumb || '', thumb2: r.thumb2 || '', thumb3: r.thumb3 || ''
+      photoKey: '', packKey: '', photoKey2: '', photoKey3: '', thumb: cleanThumb(r.thumb), packThumb: cleanThumb(r.packThumb), thumb2: cleanThumb(r.thumb2), thumb3: cleanThumb(r.thumb3)
     };
   }
   /* 최신 updatedAt이 이기는 방식(같은 상품을 두 폰에서 만졌을 때) */
   function mergeRemote(it, r) {
+    cleanItemThumbs(it);                     /* v59 — 로컬에 남은 ddphoto 토큰은 비어 있는 것으로 보고 원격 사진을 받는다 */
     var rt = +r.updatedAt || 0, lt = +it.updatedAt || 0;
     if (rt > lt) {
       SYNC_FIELDS.forEach(function (k) { if (k in r) it[k] = r[k]; });
+      cleanItemThumbs(it);
       it.updatedAt = rt;
     }
-    if (!it.thumb && r.thumb) it.thumb = r.thumb;
-    if (!it.packThumb && r.packThumb) it.packThumb = r.packThumb;
-    if (!it.thumb2 && r.thumb2) it.thumb2 = r.thumb2;
-    if (!it.thumb3 && r.thumb3) it.thumb3 = r.thumb3;
+    var rt1 = cleanThumb(r.thumb), rt2 = cleanThumb(r.thumb2), rt3 = cleanThumb(r.thumb3), rpk = cleanThumb(r.packThumb);
+    if (!it.thumb && rt1) it.thumb = rt1;
+    if (!it.packThumb && rpk) it.packThumb = rpk;
+    if (!it.thumb2 && rt2) it.thumb2 = rt2;
+    if (!it.thumb3 && rt3) it.thumb3 = rt3;
     return rt > lt;
   }
 
@@ -7747,6 +7772,7 @@
       var arr = raw ? JSON.parse(raw) : [];
       deletedItems = readDeletedItems();
       items = Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object' && !deletedItems[x.id]; }) : [];
+      items.forEach(cleanItemThumbs);        /* v59 — 폰 localStorage 에 남은 ddphoto 토큰 제거(원격에서 진짜 사진을 다시 받는다) */
     } catch (e) { items = []; }
     try {
       var m = JSON.parse(localStorage.getItem(LS.meta) || '{}');
@@ -7838,6 +7864,7 @@
     });
   }
   function setPhoto(img, key, fallback) {
+    fallback = cleanThumb(fallback);         /* v59 — 토큰은 깨진 이미지가 되므로 쓰지 않는다 */
     photoURL(key).then(function (u) {
       if (u) img.src = u;
       else if (fallback) img.src = fallback;
@@ -8760,12 +8787,13 @@
     var token = ++g.token;
     img.removeAttribute('src');
     img.alt = T('{no} 사진 {i} 크게 보기', { no: '', i: i + 1 });
-    if (item.thumb) img.src = item.thumb;
+    var zthumb = cleanThumb(item.thumb);
+    if (zthumb) img.src = zthumb;
     if (item.key) {
       photoURL(item.key).then(function (u) {
         if (zoomState.gal !== g || g.token !== token) return;
         if (u) img.src = u;
-        else if (item.thumb) img.src = item.thumb;
+        else if (zthumb) img.src = zthumb;
       }, function () {});
     }
     $('zoomBar').hidden = total < 2;
@@ -8835,8 +8863,9 @@
       syncLock();
       return;
     }
-    if (key) photoURL(key).then(function (u) { if (u) img.src = u; else if (opts.thumb) img.src = opts.thumb; });
-    else if (opts.thumb) img.src = opts.thumb;
+    var zt = cleanThumb(opts.thumb);
+    if (key) photoURL(key).then(function (u) { if (u) img.src = u; else if (zt) img.src = zt; });
+    else if (zt) img.src = zt;
     if (opts.packOf) {
       var it = opts.packOf;
       var rep = h('button', null, '↻ 사진 교체');
@@ -16411,7 +16440,7 @@
     if (!have.length) have = [shotList[0]];
     if (have.length === 1) shots.classList.add('one');
     if (have.length === 3) shots.classList.add('three');
-    var gallery = have.map(function (r) { return { key: r[1] || '', thumb: r[2] || '', label: r[3] }; });
+    var gallery = have.map(function (r) { return { key: r[1] || '', thumb: cleanThumb(r[2] || ''), label: r[3] }; });
     have.forEach(function (r, gi) {
       var b = h('button', 'k2c-shot' + r[0]);
       b.type = 'button';
