@@ -4,14 +4,17 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    사진·상품 데이터는 폰(IndexedDB/localStorage)에 있고, 공용 저장소(Firebase) 요청은
    바깥 오리진이라 이 워커가 건드리지 않는다(오프라인이면 브라우저가 그대로 실패시킨다). */
-const CACHE = 'dream-karrot-v60';   /* v60: 사진 재삭제 차단 — 첫 서버 스냅샷 전 push 금지(itemsReady) · fromCache 스냅샷 무시 · rt==lt 사진채움 sig 기록 */
+const CACHE = 'dream-karrot-v61';   /* v61: 밝은 아이콘 교체 — dream-karrot 레몬(당근·번개) · pick.html 민트(쇼핑백·체크) · 아이콘 URL ?v=61 */
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-180.png',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-180.png?v=61',
+  './icon-192.png?v=61',
+  './icon-512.png?v=61',
+  './pick-icon-180.png?v=61',
+  './pick-icon-192.png?v=61',
+  './pick-icon-512.png?v=61'
 ];
 
 self.addEventListener('install', (e) => {
