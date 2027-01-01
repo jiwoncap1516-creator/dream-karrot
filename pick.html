@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ใบหยิบ">
 <meta name="format-detection" content="telephone=no">
-<title>ใบหยิบ · 당근</title>
+<title>드림당근</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/dream-karrot/pick-icon-192.png?v=61">
 <link rel="apple-touch-icon" sizes="180x180" href="/dream-karrot/pick-icon-180.png?v=61">
 <link rel="apple-touch-icon" sizes="192x192" href="/dream-karrot/pick-icon-192.png?v=61">
@@ -206,12 +206,31 @@ img { -webkit-user-drag:none; user-select:none; }
 /* 토스트 */
 .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:90; background:#0f172a; color:#fff; font-size:12.5px; font-weight:800; padding:9px 15px; border-radius:999px; box-shadow:0 6px 18px rgba(15,23,42,.35); white-space:nowrap; }
 
+/* ── 심플 드림당근 : 주문 추가·수정 · 매출 ── */
+html { scroll-padding-bottom:110px; } .app { padding-bottom:104px; } [hidden] { display:none !important; }
+.dkbar { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; gap:8px; max-width:520px; margin:0 auto; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:rgba(241,245,249,.96); border-top:1px solid #dbe3ec; }
+.dkbar button { min-height:52px; border-radius:14px; font-size:16px; font-weight:900; white-space:nowrap; padding:0 12px; }
+.dkbar .add { flex:1.5; background:#0f172a; color:#fff; } .dkbar .rev { flex:1; background:#fff; border:2px solid #0f172a; color:#0f172a; } .dkbar .key { flex:1; background:#fff; border:2px solid #cbd5e1; color:#334155; } .dkbar .lk { flex:0 0 52px; padding:0; background:#fff; border:2px solid #cbd5e1; }
+.dkbar .undo { flex:1; background:#fff7d6; border:2px solid #eab308; color:#713f12; }
+.edrow { display:flex; align-items:center; gap:10px; margin:8px 10px 10px; } .edrow b { flex:1; font-size:16px; font-weight:900; } .edrow button { min-height:44px; padding:0 18px; border-radius:12px; background:#eef2f7; border:1.5px solid #cbd5e1; font-size:15px; font-weight:900; color:#0f172a; }
+.sh { position:fixed; inset:0; z-index:70; background:rgba(15,23,42,.55); display:flex; align-items:flex-end; justify-content:center; }
+.shb { width:100%; max-width:520px; max-height:94dvh; overflow:auto; background:#fff; border-radius:22px 22px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); }
+.shh { display:flex; align-items:center; margin-bottom:10px; } .shh b { flex:1; font-size:20px; font-weight:900; } .shh button { width:44px; height:44px; border-radius:50%; background:#eef2f7; font-size:18px; font-weight:900; }
+.chips { display:flex; flex-wrap:wrap; gap:7px; } .chips button { min-height:44px; padding:0 14px; border-radius:22px; background:#fff; border:2px solid #cbd5e1; font-size:15px; font-weight:800; color:#334155; } .chips button.on { background:#0f172a; border-color:#0f172a; color:#fff; }
+.fl { display:block; margin-top:13px; } .fl>span { display:block; margin:0 0 5px 2px; font-size:14px; font-weight:800; color:#334155; } .fl input { width:100%; min-height:50px; padding:0 13px; border:2px solid #cbd5e1; border-radius:12px; font-family:inherit; font-size:17px; font-weight:800; color:#0f172a; background:#fff; -webkit-appearance:none; appearance:none; } .fl input:focus { border-color:#1459b3; outline:0; }
+.toast { bottom:100px !important; } .two { display:flex; gap:10px; } .two input { padding:0 9px; } @media (max-width:350px) { .two input { font-size:15px; } } .two .fl { flex:1; min-width:0; }
+.found { display:flex; gap:10px; align-items:center; margin-top:8px; padding:8px; border-radius:12px; background:#f1f5f9; font-size:14px; font-weight:700; } .found img { width:52px; height:64px; object-fit:cover; border-radius:8px; } .warn { margin-top:8px; padding:10px 12px; border-radius:12px; background:#fff1f2; color:#9f1239; font-size:14px; font-weight:800; }
+.go { width:100%; min-height:56px; margin-top:16px; border-radius:15px; background:#15803d; color:#fff; font-size:18px; font-weight:900; } .go:disabled { background:#cbd5e1; color:#475569; } .sub { display:flex; gap:9px; margin-top:10px; } .sub button { flex:1; min-height:48px; border-radius:13px; font-size:15px; font-weight:900; background:#fff; border:2px solid #cbd5e1; color:#334155; } .sub .del { border-color:#fca5a5; color:#b91c1c; }
+.pinin { width:100%; min-height:62px; border:2px solid #0f172a; border-radius:14px; text-align:center; font-size:30px; letter-spacing:12px; font-weight:900; }
+.rvt { font-size:34px; font-weight:900; letter-spacing:-.5px; } .rvt small { font-size:17px; } .rvn { display:flex; align-items:center; justify-content:space-between; margin:2px 0 8px; } .rvn b { font-size:19px; } .rvn button { width:48px; height:44px; border-radius:12px; background:#eef2f7; font-size:16px; font-weight:900; }
+.rvg { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:10px 0; } .rvg span { text-align:center; font-size:12px; font-weight:800; color:#64748b; } .rvg button { min-height:52px; border-radius:10px; background:#f8fafc; font-size:14px; font-weight:800; line-height:1.2; padding:4px 0; } .rvg button i { display:block; font-style:normal; font-size:11px; color:#15803d; font-weight:900; } .rvg button.on { background:#0f172a; color:#fff; } .rvg button.on i { color:#86efac; }
+.rvl { display:flex; gap:8px; padding:9px 2px; border-bottom:1px solid #e2e8f0; font-size:15px; font-weight:700; } .rvl span { flex:1; min-width:0; overflow-wrap:anywhere; } .rvl b { white-space:nowrap; } .rvm { font-size:13px; color:#475569; font-weight:700; margin:4px 0; }
 .noscript { padding:20px; text-align:center; font-weight:700; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <div class="tstbar" id="tstBar" hidden>🧪 테스트판 · 실제 출고 목록을 읽기만 해요. 여기서 체크해도 직원 화면에는 안 보여요</div>
+  <div class="tstbar" id="tstBar" hidden>🧪 심플 드림당근 시안 · 진짜 목록이에요. 고치면 직원 화면도 바로 바뀌어요</div>
   <header class="hdr">
     <div class="brand">ใบหยิบ · 출고</div>
     <div class="hsp"></div>
@@ -241,12 +260,14 @@ img { -webkit-user-drag:none; user-select:none; }
 <div class="calpop" id="calPop" hidden role="dialog" aria-label="ปฏิทิน"></div>
 <div class="lb" id="lb" hidden role="dialog" aria-label="ดูรูปขนาดใหญ่"><div class="lbbox" id="lbBox"><img id="lbImg" alt=""></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="dkbar" id="dkbar"></div>
+<div id="sheet"></div>
 <noscript><div class="noscript">ต้องใช้ JavaScript · เปิดใน Chrome หรือ Safari</div></noscript>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, collection, doc, onSnapshot, setDoc, deleteField } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, collection, doc, onSnapshot, setDoc, deleteField, deleteDoc, getDoc } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 /* ══════════ ใบหยิบ · 당근 — 태국 직원 전용 체크 페이지 (แพ็กแล้ว 체크만) ══════════
    · shops/dream/items: 해당 날짜(kdate)의 📋 출고지시서(kst=1 · krestore 아님)만 읽는다 (금액·판매처 등 비공개 정보는 표시하지 않음)
@@ -464,7 +485,7 @@ function buildCard(it, meta, sig) {
   }
   pics.appendChild(picK);
 
-  const gsrc = meta && meta.g ? String(meta.g) : '';
+  const sp = S.prod[(fbCodes(it) || [])[0]], gsrc = meta && meta.g ? String(meta.g) : (sp ? SHOP + sp.img : '');
   const picG = h('div', 'pic g');
   if (gsrc) {
     const gim = document.createElement('img');
@@ -590,7 +611,7 @@ function getCard(it) {
    · 품번은 no 와 name 에 적힌 것을 모두 모은다 ('C053 + B068' → 두 줄)
    · 사진·브랜드·사이즈는 미니샵 상품표(dream-thai-shop/data/products.json)에서 품번으로 찾는다
    · 한 벌 체크는 pick_check/{날짜}.parts.{주문id}.{품번} 에 더한다 (기존 done 은 그대로 쓴다) */
-const TEST = /\/claude-test\//.test(location.pathname);
+const TEST = /\/claude-test\//.test(location.pathname), SAMPLE = TEST && new URLSearchParams(location.search).get('sample') === '1';
 const SHOP = '/dream-thai-shop/';
 const FB_RE = /^\s*(?:페북|페이스북|facebook|fb)(?=$|[\s:·\-_])[\s:·\-_]*/i;
 S.parts = {}; S.prod = {}; S.kind = '';
@@ -674,7 +695,7 @@ function saveShip(it, cur, fin) {
   const id = it.id, old = { p: S.parts[id], d: S.doneMap[id] }, date = S.date;
   S.parts[id] = cur; if (fin) S.doneMap[id] = fin; else delete S.doneMap[id];
   paintAll();
-  if (TEST) { saveLocal(); return; }
+  if (SAMPLE) { saveLocal(); return; }
   const pp = {}; fbCodes(it).forEach((c) => { pp[c] = cur[c] || deleteField(); });
   setDoc(doc(db, 'shops', 'dream', 'pick_check', date), { done: { [id]: fin || deleteField() }, parts: { [id]: pp }, updatedAt: Date.now() }, { merge: true }).catch(() => {
     if (date === S.date) { if (old.p) S.parts[id] = old.p; else delete S.parts[id]; if (old.d) S.doneMap[id] = old.d; else delete S.doneMap[id]; paintAll(); } toast('บันทึกไม่สำเร็จ · ลองอีกครั้ง');
@@ -708,7 +729,128 @@ const PJ = new URL(SHOP + 'data/products.json', location.href).href;
 (window.caches ? caches.keys().then((ks) => Promise.all(ks.filter((k) => /^dream-karrot-/.test(k)).map((k) => caches.open(k).then((c) => c.delete(PJ))))) : Promise.resolve()).catch(() => {}).then(() => fetch(PJ, { cache: 'no-cache' })).then((r) => r.json()).then((a) => { (a.products || a).forEach((p) => { S.prod[p.code] = p; }); paintAll(); }).catch(() => {});
 
 /* ── render ── */
-function paintAll() {
+/* ══════════ 심플 드림당근 — 주문 추가·수정·취소·삭제 + 매출 달력 ══════════
+   · 저장 모양은 예전 앱(index.html)의 shops/dream/items 와 같다. 고친 칸만 merge 로 저장한다 (다른 칸은 그대로)
+   · 번호 확인은 예전 앱과 같은 shops/dream/config/main (없으면 같은 처음 번호). 매출은 사장님 번호로만
+   · 매출 = 출고지시서(items) + 출고완료 기록(ksales). 같은 주문은 한 번만 세고 취소 건은 뺀다 */
+const ED = { role: '', undo: null, ut: 0, tries: 0 }, PINK = 'dkpw_pin_v1', PIN0 = { staff: 'b633b4bcee34d643cc2a9056acd3b006fb2bdadb7e3d9325db3622387977b3c7', owner: 'e15eff34a6fc676bc2d0b4e06c1a93c08cc1973c5d769151495a3628c464d049' };
+const KINDS = [['당근', '🥕 당근수거'], ['페북', '페북'], ['카톡', '카톡'], ['번장', '번장'], ['네이버', '네이버'], ['후루츠', '후루츠'], ['당근송장', '당근 (송장)']];
+const won = (n) => Math.round(+n || 0).toLocaleString('ko-KR'), num = (v) => parseInt(String(v || '').replace(/[^0-9]/g, ''), 10) || 0;
+function btn(cls, text, fn) { const b = h('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function edPaint() {
+  const bar = $('dkbar'); bar.textContent = ''; document.querySelectorAll('#list .edrow').forEach((x) => x.remove());
+  if (ED.undo) bar.appendChild(btn('undo', '↶ 지운 주문 되살리기', edUndo));
+  if (!ED.role) { bar.appendChild(btn('key', '🔑 แก้ไข · 주문 추가/수정', edKey)); return; }
+  bar.appendChild(btn('add', '＋ 주문 추가', () => edForm(null)));
+  if (ED.role === 'owner') bar.appendChild(btn('rev', '📊 매출', revOpen));
+  const lk = btn('lk', '🔒', () => { ED.role = ''; paintAll(); }); lk.setAttribute('aria-label', '잠그기'); bar.appendChild(lk);
+  document.querySelectorAll('#list .card').forEach((c) => {
+    const it = S.items.find((x) => x.id === c.dataset.id); if (!it) return;
+    const r = h('div', 'edrow'); r.appendChild(h('b', null, +it.price ? won(it.price) + '원' : '가격 없음')); r.appendChild(btn('', '✏️ 수정', () => edForm(it))); c.appendChild(r);
+  });
+}
+function sheet(title, close) { const o = h('div', 'sh'), b = h('div', 'shb'), hd = h('div', 'shh'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', title); hd.appendChild(h('b', null, title)); const x = btn('', '✕', shut); x.setAttribute('aria-label', '닫기'); hd.appendChild(x); b.appendChild(hd); o.appendChild(b); $('sheet').textContent = ''; $('sheet').appendChild(o); document.body.style.overflow = 'hidden'; return b; }
+function shut() { $('sheet').textContent = ''; document.body.style.overflow = ''; RV.open = false; }
+/* ── 번호 ── */
+async function pinConf() { if (SAMPLE) return PIN0; const s = await getDoc(doc(db, 'shops', 'dream', 'config', 'main')), c = s.exists() ? (s.data() || {}) : {}; return { staff: c.pinHash || PIN0.staff, owner: c.ownerPinHash || PIN0.owner }; }
+async function sha(p) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('dkpw:' + p)))).map((x) => ('0' + x.toString(16)).slice(-2)).join(''); }
+const roleOf = (c, v) => (v && v === c.owner ? 'owner' : v && v === c.staff ? 'staff' : '');
+async function edKey() {
+  let c, v = ''; try { c = await pinConf(); } catch (e) { toast('인터넷을 확인해 주세요'); return; }
+  try { v = localStorage.getItem(PINK) || ''; } catch (e) {}
+  if (roleOf(c, v) === 'owner') { ED.role = 'owner'; paintAll(); return; }
+  const b = sheet('번호 4자리'), i = h('input', 'pinin'), m = h('div', 'rvm', '직원 번호 = 주문 추가·수정 · 사장님 번호 = 매출까지'); i.type = 'password'; i.inputMode = 'numeric'; i.maxLength = 4; i.autocomplete = 'off'; i.setAttribute('aria-label', '번호 4자리'); b.appendChild(i); b.appendChild(m);
+  if (roleOf(c, v) === 'staff') b.appendChild(btn('go', '직원으로 열기', () => { ED.role = 'staff'; shut(); paintAll(); }));
+  i.addEventListener('input', async () => {
+    if (!/^\d{4}$/.test(i.value)) return; i.disabled = true; const x = await sha(i.value), r = roleOf(c, x); i.value = '';
+    if (r) { try { localStorage.setItem(PINK, x); } catch (e) {} ED.role = r; shut(); paintAll(); return; }
+    const w = ++ED.tries % 5 === 0; m.textContent = w ? '여러 번 틀렸어요. 30초 뒤에 다시 해 주세요' : '번호가 맞지 않아요'; setTimeout(() => { i.disabled = false; i.focus(); }, w ? 30000 : 300);
+  });
+  i.focus();
+}
+/* ── 저장 ── */
+function uid() { try { return (getAuth().currentUser || {}).uid || ''; } catch (e) { return ''; } }
+async function put(id, patch, whole) {
+  if (SAMPLE) { const x = S.items.find((y) => y.id === id); if (x) Object.assign(x, patch); else S.items.push(Object.assign({ id }, patch)); paintAll(); return; }
+  await Promise.race([setDoc(doc(db, 'shops', 'dream', 'items', id), Object.assign({}, patch, { updatedAt: Date.now(), uid: uid() }), whole ? {} : { merge: true }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]);
+}
+async function edDelete(it) {
+  const keep = Object.assign({}, it);
+  if (SAMPLE) { S.items = S.items.filter((x) => x.id !== it.id); } else await deleteDoc(doc(db, 'shops', 'dream', 'items', it.id));
+  ED.undo = { id: it.id, d: keep }; clearTimeout(ED.ut); ED.ut = setTimeout(() => { ED.undo = null; edPaint0(); }, 60000);
+}
+function edPaint0() { paintAll(); }
+async function edUndo() { const u = ED.undo; if (!u) return; try { await put(u.id, u.d, true); ED.undo = null; clearTimeout(ED.ut); toast('되살렸어요'); paintAll(); } catch (e) { toast('되살리지 못했어요 · 다시 눌러 주세요'); } }
+/* ── 주문 추가 · 수정 ── */
+const codesIn = (v) => { const o = []; String(v || '').toUpperCase().split(/[\s,+·/]+/).forEach((x) => { if (x && o.indexOf(x) < 0) o.push(x); }); return o; };
+const pText = (c) => { const p = S.prod[c]; return p ? [String(p.brandKo || p.brand).split('·')[0], p.nameKo, p.size].filter(Boolean).join(' ') : ''; };
+function edForm(it) {
+  const pf = it && pfOf(it), F = { kind: !it ? (S.kind === 'sj' ? '페북' : '당근') : !pf ? '당근' : pf[0] === '당근' ? '당근송장' : pf[0] };
+  const b = sheet(it ? '주문 수정' : '주문 추가'), chips = h('div', 'chips'); b.appendChild(chips);
+  const fld = (lab, val, o) => { const l = h('label', 'fl'), s = h('span', null, lab), i = h('input'); i.type = (o && o.type) || 'text'; if (o && o.num) i.inputMode = 'numeric'; i.autocomplete = 'off'; i.value = val || ''; if (o && o.ph) i.placeholder = o.ph; l.appendChild(s); l.appendChild(i); l.i = i; l.s = s; return l; };
+  const has = it ? fbCodes(it).filter((c) => /^[A-Z]\d{3,4}$/.test(c)) : [], code0 = it ? (has.length ? has.join(', ') : String(it.no || '')) : '';
+  const who = fld('', it ? (pf ? (fbNick(it) === '—' ? '' : fbNick(it)) : String(it.collect || '')) : ''), code = fld('품번 (여러 벌이면 쉼표로)', code0, { ph: 'B118 또는 C053, B068' }), info = h('div'), name = fld('상품명', it ? it.name : ''), two = h('div', 'two'), price = fld('가격 (원)', it && +it.price ? won(it.price) : '', { num: 1 }), day = fld('출고 날짜', it ? kdtISO(it.kdate, it) || S.date : S.date, { type: 'date' });
+  two.appendChild(price); two.appendChild(day); [who, code, info, name, two].forEach((x) => b.appendChild(x));
+  let nameT = !!(it && it.name), priceT = !!(it && +it.price);
+  const go = btn('go', it ? '저장' : '주문 넣기', save), err = h('div', 'warn'); err.hidden = true; b.appendChild(err); b.appendChild(go);
+  function kindPaint() { chips.textContent = ''; KINDS.forEach((k) => { const c = btn(F.kind === k[0] ? 'on' : '', k[1], () => { F.kind = k[0]; kindPaint(); }); c.setAttribute('aria-pressed', F.kind === k[0]); chips.appendChild(c); }); who.s.textContent = F.kind === '당근' ? '수거번호' : F.kind === '페북' ? '페북 아이디' : '구매자 이름'; who.i.placeholder = F.kind === '당근' ? '269D' : ''; }
+  function look() {
+    info.textContent = ''; const cs = codesIn(code.i.value), ps = cs.map((c) => S.prod[c]).filter(Boolean);
+    ps.forEach((p) => { const d = h('div', 'found'), m = document.createElement('img'); m.src = SHOP + p.img; m.alt = ''; d.appendChild(m); d.appendChild(h('span', null, p.code + ' · ' + pText(p.code) + ' · ' + won(p.price) + '원')); info.appendChild(d); });
+    cs.forEach((c) => { const o = S.items.find((x) => (!it || x.id !== it.id) && !isCancel(x) && !x.krestore && stageOf(x) >= 1 && fbCodes(x).indexOf(c) >= 0); if (o) info.appendChild(h('div', 'warn', '⚠️ ' + c + ' 은 ' + (kdtISO(o.kdate, o) || '').slice(5).replace('-', '/') + ' ' + (o.collect || '') + ' 주문에 이미 있어요')); });
+    if (!nameT && ps.length) name.i.value = cs.length > 1 ? cs.map((c) => (c + ' ' + pText(c)).trim()).join(' + ') : pText(cs[0]);
+    if (!priceT && ps.length) price.i.value = won(ps.reduce((a, p) => a + (+p.price || 0), 0));
+  }
+  code.i.addEventListener('input', look); name.i.addEventListener('input', () => { nameT = !!name.i.value.trim(); }); price.i.addEventListener('input', () => { priceT = !!price.i.value; const t = price.i.value.slice(price.i.selectionStart).replace(/[^0-9]/g, '').length, v = num(price.i.value); price.i.value = v ? won(v) : ''; let p = price.i.value.length, c = t; for (; p > 0 && c > 0; p--) if (/[0-9]/.test(price.i.value[p - 1])) c--; price.i.setSelectionRange(p, p); });
+  const bad = (t, el) => { err.textContent = t; err.hidden = false; if (el) el.i.focus(); };
+  async function save() {
+    const w = who.i.value.trim(), cs = codesIn(code.i.value), ship = F.kind !== '당근'; let nm = name.i.value.trim(); err.hidden = true;
+    if (!w) return bad(who.s.textContent + '를 적어 주세요', who); if (!cs.length && !nm) return bad('품번이나 상품명을 적어 주세요', code); if (!/^\d{4}-\d{2}-\d{2}$/.test(day.i.value)) return bad('출고 날짜를 골라 주세요', day);
+    if (cs.length > 1) cs.forEach((c) => { if (nm.toUpperCase().indexOf(c) < 0) nm = (nm ? nm + ' + ' : '') + (c + ' ' + pText(c)).trim(); });
+    const p0 = S.prod[cs[0]], v = { collect: !ship ? w : (F.kind === '당근송장' ? '당근' : F.kind) + ' ' + w, name: nm, price: num(price.i.value), kdate: day.i.value, directShip: ship };
+    if (!it || code.i.value.trim() !== code0) v.no = cs.length ? (p0 && p0.seq ? p0.seq + ', ' : '') + cs[0] : '';
+    go.disabled = true; go.textContent = '저장 중…';
+    try {
+      if (it) { const c = {}; if (!ship && !isDirect(it)) delete v.directShip; if (kdtISO(it.kdate, it) === v.kdate) delete v.kdate; if (ship && pf && w === fbNick(it) && (pf[0] === '당근' ? '당근송장' : pf[0]) === F.kind) delete v.collect; Object.keys(v).forEach((k) => { if (v[k] !== it[k]) c[k] = v[k]; }); if (Object.keys(c).length) await put(it.id, c); }
+      else { const t = Date.now(); await put('i' + t.toString(36) + Math.random().toString(36).slice(2, 6), Object.assign({ chest: '', len: '', size: '', note: '', desc: '', k: true, b: false, soldOn: null, pend: null, done: false, packed: false, packDate: '', cuts: 0, kman: 0, krestore: 0, kst: 1, kbox: '', bjq: 0, bship: 0, createdAt: t, updatedAt: t, buyer: '', phone: '', zip: '', addr: '', dmemo: '', invNo: '', tags: [], cat: '', aiAt: 0, extSeller: false, extSellerName: '', extPaid: false, thumb: '', packThumb: '', thumb2: '', thumb3: '' }, v), true); }
+      shut(); S.kind = ship ? 'sj' : 'kr'; S.tab = it && S.doneMap[it.id] ? S.tab : 'todo'; if (!it && day.i.value !== S.date) setDate(day.i.value); paintAll(); toast(it ? '고쳤어요' : '주문을 넣었어요');
+    } catch (e) { go.disabled = false; go.textContent = it ? '저장' : '주문 넣기'; bad('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); }
+  }
+  if (it) {
+    const sb = h('div', 'sub'), cc = isCancel(it);
+    sb.appendChild(btn('', cc ? '취소 풀기' : '거래 취소', async () => { try { await put(it.id, cc ? { kcancel: false, canceled: false } : { kcancel: true }); shut(); paintAll(); toast(cc ? '취소를 풀었어요' : '취소로 바꿨어요 · 옷은 다시 걸어 주세요'); } catch (e) { bad('저장하지 못했어요. 다시 눌러 주세요'); } }));
+    const dl = btn('del', '🗑 삭제', async () => { if (!dl.dataset.sure) { dl.dataset.sure = '1'; dl.textContent = '한 번 더 누르면 삭제'; return; } dl.disabled = true; try { await edDelete(it); shut(); paintAll(); toast('지웠어요'); } catch (e) { dl.disabled = false; bad('지우지 못했어요. 다시 눌러 주세요'); } });
+    sb.appendChild(dl); b.appendChild(sb);
+  }
+  kindPaint(); look(); if (!it) who.i.focus();
+}
+/* ── 매출 (사장님) ── */
+const RV = { open: false, ym: '', day: '', ks: null, err: '' };
+function revRows() {
+  const out = [], seen = {}, hist = {}; (RV.ks || []).forEach((r) => { hist[String(r.itemId || r.id)] = r; });
+  S.items.forEach((it) => { if (it.krestore || stageOf(it) < 1) return; seen[it.id] = 1; if (isCancel(it)) return; const r = hist[it.id] || {}, p = pfOf(it), d = kdtISO(it.kdate, it) || kdtISO(r.kdate, r) || String(r.doneIso || it.packDate || '').slice(0, 10); if (d) out.push({ d, k: p ? p[0] + (p[0] === '당근' ? ' (송장)' : '') : '당근수거', n: it.collect + ' · ' + (it.name || it.no), p: +(stageOf(it) === 2 && r.price ? r.price : it.price) || 0, x: !!it.extSeller }); });
+  Object.keys(hist).forEach((id) => { if (seen[id]) return; const r = hist[id], d = kdtISO(r.kdate, r) || String(r.doneIso || '').slice(0, 10); if (d) out.push({ d, k: '지난 기록', n: [r.no, r.name].filter(Boolean).join(' '), p: +r.price || 0, x: false }); });
+  return out;
+}
+function revOpen() {
+  RV.open = true; RV.ym = S.date.slice(0, 7); RV.day = ''; revPaint();
+  if (!RV.ks && !SAMPLE && !RV.sub) { RV.sub = 1; onSnapshot(collection(db, 'shops', 'dream', 'ksales'), (q) => { RV.ks = q.docs.map((d) => Object.assign({}, d.data(), { id: d.id })); RV.err = ''; if (RV.open) revPaint(); }, () => { RV.sub = 0; RV.err = '지난 매출 기록을 불러오지 못했어요'; if (RV.open) revPaint(); }); } else if (SAMPLE) { RV.ks = []; revPaint(); }
+}
+function revPaint() {
+  const b = sheet('📊 매출'); if (RV.err) { b.appendChild(h('div', 'warn', RV.err)); b.appendChild(btn('go', '다시 불러오기', () => { RV.err = ''; revOpen(); })); return; } if (!RV.ks || !S.itemsLoaded) { b.appendChild(h('div', 'rvm', '불러오는 중…')); return; }
+  const [y, m] = RV.ym.split('-').map(Number), all = revRows(), rows = all.filter((r) => r.d.slice(0, 7) === RV.ym), sum = (a) => a.reduce((t, r) => t + r.p, 0), mv = (d) => { const t = new Date(Date.UTC(y, m - 1 + d, 1)); RV.ym = t.toISOString().slice(0, 7); RV.day = ''; revPaint(); };
+  const nav = h('div', 'rvn'), pv = btn('', '◀', () => mv(-1)), nx = btn('', '▶', () => mv(1)); pv.setAttribute('aria-label', '지난달'); nx.setAttribute('aria-label', '다음달'); nav.appendChild(pv); nav.appendChild(h('b', null, y + '년 ' + m + '월')); nav.appendChild(nx); b.appendChild(nav);
+  const t = h('div', 'rvt', won(sum(rows))); t.appendChild(h('small', null, '원')); b.appendChild(t); b.appendChild(h('div', 'rvm', rows.length + '건 · 취소한 주문은 뺐어요'));
+  const g = h('div', 'rvg'), by = {}; rows.forEach((r) => { (by[r.d] = by[r.d] || []).push(r); }); ['월', '화', '수', '목', '금', '토', '일'].forEach((w) => g.appendChild(h('span', null, w)));
+  for (let i = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; i > 0; i--) g.appendChild(h('span'));
+  for (let d = 1; d <= new Date(Date.UTC(y, m, 0)).getUTCDate(); d++) { const ds = RV.ym + '-' + ('0' + d).slice(-2), a = by[ds], c = btn(RV.day === ds ? 'on' : '', String(d), () => { RV.day = RV.day === ds ? '' : ds; revPaint(); }); if (a) c.appendChild(h('i', null, (Math.round(sum(a) / 1000) / 10) + '만')); c.setAttribute('aria-label', m + '월 ' + d + '일 ' + (a ? won(sum(a)) + '원 ' + a.length + '건' : '없음')); g.appendChild(c); }
+  b.appendChild(g); const line = (l, a) => { const r = h('div', 'rvl'); r.appendChild(h('span', null, l)); r.appendChild(h('b', null, won(a) + '원')); b.appendChild(r); };
+  if (RV.day) { const a = by[RV.day] || []; b.appendChild(h('div', 'rvm', +RV.day.slice(5, 7) + '/' + +RV.day.slice(8) + ' · ' + a.length + '건 · ' + won(sum(a)) + '원')); a.forEach((r) => line(r.n, r.p)); return; }
+  const k = {}; rows.forEach((r) => { (k[r.k] = k[r.k] || []).push(r); }); Object.keys(k).sort((p, q) => sum(k[q]) - sum(k[p])).forEach((n) => line(n + ' ' + k[n].length + '건', sum(k[n]))); const ex = rows.filter((r) => r.x); if (ex.length) line('(그중 외부셀러 ' + ex.length + '건)', sum(ex));
+}
+
+function paintAll() { paintAll0(); edPaint(); }
+function paintAll0() {
   const rowsAll = rowsForDate(S.date);
   paintTabs(rowsAll);
   const rows = rowsAll.filter((x) => isShip(x) === (S.kind === 'sj'));
@@ -815,7 +957,7 @@ function subCheck() {
   if (unsubCheck) { try { unsubCheck(); } catch (e) {} unsubCheck = null; }
   checkFor = S.date;
   S.doneMap = {}; S.parts = {};
-  if (TEST) { loadLocal(); paintAll(); return; }
+  if (SAMPLE) { loadLocal(); paintAll(); return; }
   if (!db || !S.date) return;
   const date = S.date;
   unsubCheck = onSnapshot(doc(db, 'shops', 'dream', 'pick_check', date), (snap) => {
@@ -828,7 +970,7 @@ function subCheck() {
 }
 
 function toggleItem(id) {
-  if (!id || !S.date || (!db && !TEST)) return;
+  if (!id || !S.date || (!db && !SAMPLE)) return;
   const date = S.date;
   const cur = S.doneMap[id];
   const next = !cur;
@@ -836,7 +978,7 @@ function toggleItem(id) {
   if (next) S.doneMap[id] = now; else delete S.doneMap[id];
   paintAll();
 
-  if (TEST) { saveLocal(); return; }
+  if (SAMPLE) { saveLocal(); return; }
   const ref = doc(db, 'shops', 'dream', 'pick_check', date);
   const donePatch = {};
   donePatch[id] = next ? now : deleteField();
@@ -1011,7 +1153,7 @@ S.date = parseIso(new URLSearchParams(location.search).get('d')) || todayIso();
 updateDateBtn();
 if (TEST) $('tstBar').hidden = false;
 paintAll();
-const SAMPLE = TEST && new URLSearchParams(location.search).get('sample') === '1';
+
 if (SAMPLE) {
   const t0 = Date.now(), mkIt = (id, collect, no, name, x) => Object.assign({ id: id, collect: collect, no: no, name: name, kst: 1, kdate: S.date, createdAt: t0, updatedAt: t0 }, x || {});
   $('tstBar').textContent = '🧪 견본 · 가짜 주문이에요';
