@@ -1,12 +1,12 @@
 {
-  "name": "드림 당근·번장 관리",
-  "short_name": "드림 당근",
+  "id": "/dream-karrot/",
+  "name": "드림 당근·번장 관리 (예전)",
+  "short_name": "예전 당근",
   "description": "사진 찍어 1초 분할 → 업로드함에서 저장·문구 복사·AI 모델 → 당근·번개장터 등록",
   "lang": "ko",
   "dir": "ltr",
-  "id": "./",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "./index.html",
+  "scope": "./index.html",
   "display": "standalone",
   "display_override": [
     "standalone",
