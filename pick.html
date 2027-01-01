@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="ใบหยิบ">
 <meta name="format-detection" content="telephone=no">
 <title>ใบหยิบ · 당근</title>
-<link rel="icon" type="image/png" sizes="192x192" href="./pick-icon-192.png?v=61">
-<link rel="apple-touch-icon" sizes="180x180" href="./pick-icon-180.png?v=61">
-<link rel="apple-touch-icon" sizes="192x192" href="./pick-icon-192.png?v=61">
+<link rel="icon" type="image/png" sizes="192x192" href="/dream-karrot/pick-icon-192.png?v=61">
+<link rel="apple-touch-icon" sizes="180x180" href="/dream-karrot/pick-icon-180.png?v=61">
+<link rel="apple-touch-icon" sizes="192x192" href="/dream-karrot/pick-icon-192.png?v=61">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&display=swap" rel="stylesheet">
@@ -132,6 +132,46 @@ img { -webkit-user-drag:none; user-select:none; }
 .ccnt { display:inline-flex; align-items:baseline; gap:2px; background:#dc2626; color:#fff; border-radius:999px; padding:3px 9px 4px; font-size:12px; font-weight:800; line-height:1; white-space:nowrap; }
 .ccnt b { font-size:14px; font-weight:900; }
 
+/* ---------- 🇹🇭 페북 주문 구역 (한 사람 = 카드 1장 · 옷 한 벌 = 한 줄) ---------- */
+.maintabs { display:flex; gap:8px; padding:8px 10px 0; }
+.mt { flex:1; min-width:0; min-height:66px; padding:7px 8px 8px; border-radius:14px; background:#fff; border:2px solid #dbe3ec; color:#475569; text-align:center; line-height:1.2; }
+.mt b { display:block; font-size:20px; font-weight:900; white-space:nowrap; } .mt b i { font-style:normal; margin-left:3px; } .mt span { display:block; margin-top:2px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+.mt .ko { font-size:12px; opacity:.85; }
+.mt.kr.on { background:#c2410c; border-color:#c2410c; color:#fff; } .mt.sj.on { background:#1459b3; border-color:#1459b3; color:#fff; }
+.mt.fin b i::after { content:' ✓'; }
+.how { margin:0 12px 8px; padding:9px 12px 10px; border-radius:12px; font-size:15px; font-weight:800; line-height:1.4; text-align:center; } .how small { display:block; font-size:12.5px; font-weight:700; opacity:.85; }
+.how.kr { background:#ffedd5; color:#7c2d12; } .how.sj { background:#dbeafe; color:#0f3f82; }
+.bossbar { display:flex; align-items:center; gap:10px; margin:0 10px 10px; padding:9px 10px 9px 13px; border-radius:12px; background:#fff; border:1.5px dashed #94a3b8; font-size:13px; font-weight:700; line-height:1.35; color:#334155; } .bossbar b { display:block; font-size:14.5px; font-weight:900; color:#0f172a; } .bossbar div { flex:1; min-width:0; }
+.bossbar button { flex:0 0 auto; min-height:46px; padding:0 15px; border-radius:11px; background:#0f172a; color:#fff; font-size:14.5px; font-weight:900; }
+.lab { margin:10px; } .lab .cap { margin:0 2px 6px; font-size:14px; font-weight:800; color:#334155; } .lab .cap i { font-style:normal; font-size:12.5px; font-weight:700; color:#64748b; }
+.slip { padding:11px 13px 12px; background:#fff; border:2.5px solid #0f172a; border-radius:5px; color:#000; }
+.slip .top { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding-bottom:7px; border-bottom:2px solid #0f172a; } .slip .top b { font-size:30px; font-weight:900; line-height:1.1; overflow-wrap:anywhere; } .slip .top { flex-wrap:wrap; justify-content:flex-start; } .slip .top em { font-style:normal; font-size:21px; font-weight:900; } .slip .num { margin-top:5px; text-align:right; font-size:24px; font-weight:900; line-height:1.25; overflow-wrap:anywhere; }
+.slip .ln { display:flex; gap:10px; align-items:baseline; justify-content:space-between; margin-top:7px; } .slip .ln b { flex:0 0 auto; font-size:21px; font-weight:900; } .slip .ln span { font-size:16px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+.stick { display:block; width:100%; min-height:58px; margin-top:9px; border-radius:13px; background:#15803d; color:#fff; font-size:18px; font-weight:900; line-height:1.2; } .stick small { display:block; font-size:12.5px; font-weight:700; opacity:.9; } .stick:disabled { background:#e2e8f0; color:#64748b; } .stick.undo { background:#fff; color:#166534; border:2px solid #16a34a; }
+.p-bj { --pf:#c81e3a; } .p-nv { --pf:#047a3f; } .p-fr { --pf:#6d28d9; } .p-kt { --pf:#6b5300; } .p-kr { --pf:#c2410c; }
+.card.fbk:not(.donecard) { border-color:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh { background:var(--pf, #1877F2); } .card.fbk:not(.donecard) .fbh .pcs { color:var(--pf, #1459b3); }
+.pfs { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:0 10px 9px; } .pfs span { padding:4px 10px 5px; border-radius:20px; background:var(--pf, #1877F2); color:#fff; font-size:13px; font-weight:800; }
+.fbh .nick u { text-decoration-thickness:4px; text-underline-offset:5px; text-decoration-color:#FFD84D; }
+.card.fbk { border:2px solid #1877F2; }
+.fbh { display:flex; align-items:center; gap:10px; background:#1877F2; color:#fff; padding:9px 12px 10px; }
+.fbh .who { min-width:0; flex:1; }
+.fbh small { display:block; font-size:11.5px; font-weight:700; opacity:.9; line-height:1.25; }
+.fbh .nick { display:block; font-size:27px; font-weight:900; line-height:1.12; overflow-wrap:anywhere; }
+.fbh .pcs { flex:0 0 auto; background:#fff; color:#1459b3; border-radius:12px; padding:5px 11px 6px; text-align:center; font-size:12px; font-weight:800; line-height:1.15; }
+.fbh .pcs b { display:block; font-size:22px; font-weight:900; line-height:1; }
+.pc { display:flex; align-items:center; gap:10px; padding:9px 10px; border-top:1.5px solid #e2e8f0; }
+.pc .ph { flex:0 0 84px; width:84px; height:100px; border-radius:10px; overflow:hidden; border:1.5px solid #cbd5e1; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#64748b; text-align:center; }
+.pc .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+.pc .ph[data-zoom] { cursor:zoom-in; }
+.pc .tx { flex:1; min-width:0; }
+.pc .cd { font-size:28px; font-weight:900; line-height:1; letter-spacing:-.5px; } .pc .cd i { font-style:normal; font-size:12px; color:#64748b; margin-left:4px; letter-spacing:0; }
+.pc .bd { margin-top:4px; font-size:15px; font-weight:900; line-height:1.25; }
+.pc .nt { font-size:12.5px; font-weight:600; line-height:1.3; color:#475569; }
+.pc .chk, .pc .done { height:52px; flex:0 0 auto; }
+.pc.ok { background:#f0fdf4; } .pc.ok .ph img { opacity:.7; }
+.card.fbk.donecard .fbh { background:#64748b; } .card.fbk.donecard .fbh .pcs { color:#475569; }
+.tstbar { background:#FFB400; color:#3A2600; font-size:12.5px; font-weight:800; line-height:1.35; text-align:center; padding:7px 10px; }
+
 /* 빈 화면 */
 .empty { margin:26px 18px; padding:26px 16px; background:#fff; border:1.5px dashed #cbd5e1; border-radius:16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; }
 .empty b { font-size:15.5px; font-weight:900; color:#334155; }
@@ -171,8 +211,9 @@ img { -webkit-user-drag:none; user-select:none; }
 </head>
 <body>
 <div class="app" id="app">
+  <div class="tstbar" id="tstBar" hidden>🧪 테스트판 · 실제 출고 목록을 읽기만 해요. 여기서 체크해도 직원 화면에는 안 보여요</div>
   <header class="hdr">
-    <div class="brand">ใบหยิบ · 당근</div>
+    <div class="brand">ใบหยิบ · 출고</div>
     <div class="hsp"></div>
     <button class="datebtn" id="dateBtn" type="button" aria-label="เลือกวันที่">
       <svg class="calico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#e2e8f0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
@@ -183,6 +224,8 @@ img { -webkit-user-drag:none; user-select:none; }
     <div class="cnt" id="cnt" aria-live="polite"><b>0</b><span>/0</span></div>
     <div class="ccnt" id="ccnt" hidden><span>취소</span><b>0</b></div>
   </header>
+
+  <div class="maintabs" id="mainTabs" role="tablist" aria-label="당근 · 송장"></div>
 
   <div class="togglewrap">
     <div class="toggle" role="tablist" aria-label="สถานะการแพ็ก">
@@ -542,9 +585,133 @@ function getCard(it) {
   return c;
 }
 
+/* ══════════ 🇹🇭 페북 주문 — 수거번호 칸이 '페북 닉네임' 으로 시작하는 건 ══════════
+   · 한 사람 = 카드 1장, 옷 한 벌 = 한 줄 · 한 벌씩 따로 체크한다. 모두 체크돼야 그 주문이 완료된다
+   · 품번은 no 와 name 에 적힌 것을 모두 모은다 ('C053 + B068' → 두 줄)
+   · 사진·브랜드·사이즈는 미니샵 상품표(dream-thai-shop/data/products.json)에서 품번으로 찾는다
+   · 한 벌 체크는 pick_check/{날짜}.parts.{주문id}.{품번} 에 더한다 (기존 done 은 그대로 쓴다) */
+const TEST = /\/claude-test\//.test(location.pathname);
+const SHOP = '/dream-thai-shop/';
+const FB_RE = /^\s*(?:페북|페이스북|facebook|fb)(?=$|[\s:·\-_])[\s:·\-_]*/i;
+S.parts = {}; S.prod = {}; S.kind = '';
+/* 🥕 당근 = 봉투에 수거번호만 적으면 기사님이 가져간다 · 📮 송장 = 우리가 송장을 뽑아 붙여야 나간다
+   송장 : 직접발송(directShip) 표시가 있거나, 수거번호 칸에 다른 플랫폼 이름이 적힌 건. 나머지는 모두 당근 */
+const PF = [['페북', FB_RE], ['번장', /^\s*(?:번장|번개장터|번개)[\s:·\-_]*/], ['네이버', /^\s*(?:네이버|스마트스토어)[\s:·\-_]*/], ['카톡', /^\s*(?:카톡|카카오톡?|톡)[\s:·\-_]*/], ['후루츠', /^\s*(?:후[루르]츠|fruits?)[\s:·\-_]*/]];
+function pfOf(it) { const c = String((it && it.collect) || ''); return PF.find((x) => x[1].test(c)) || (isDirect(it) ? ['당근', /^\s*당근(?:마켓)?[\s:·\-_]*/] : null); }
+const PFX = { '페북': 'fb', '번장': 'bj', '네이버': 'nv', '후루츠': 'fr', '카톡': 'kt', '당근': 'kr' }, PFT = { '페북': 'Facebook', '번장': 'Bunjang', '네이버': 'Naver', '후루츠': 'Fruits', '카톡': 'Kakao', '당근': 'Karrot' };
+function isShip(it) { return !!pfOf(it); }
+function graphs(t) { try { return [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(t)].map((x) => x.segment); } catch (e) { return Array.from(t); } }
+/* 송장에는 구매자 앞쪽만 (4글자까지, 짧으면 절반) · 뒤는 * 로 가린다 : Ta Chutima → Ta Ch****, Ta → T* */
+function front(it) { const g = graphs(fbNick(it)), n = g.filter((c) => c.trim()).length, m = Math.min(4, Math.ceil(n / 2)); let o = '', k = 0; for (const c of g) { if (k >= m) break; o += c; if (c.trim()) k++; } return o; }
+function mask(it) { const n = graphs(fbNick(it)).filter((c) => c.trim()).length, m = graphs(front(it)).filter((c) => c.trim()).length; return front(it) + '*'.repeat(Math.max(1, Math.min(4, n - m))); }
+function enName(it, c) { const p = S.prod[c]; return p ? p.brand + ' ' + String(p.nameEn || '').split(',')[0].trim() : ''; }
+/* 송장 상품명 줄 : 품명(영어) 품번 / 품명(영어) 품번 · N개 (지원님 확정 2027-01-02) */
+function slipLine(it) { const cs = fbCodes(it); return cs.map((c) => (enName(it, c) + ' ' + c).trim()).join(' / ') + ' · ' + cs.length + '개'; }
+function isFb(it) { return FB_RE.test(String((it && it.collect) || '')); }
+function fbNick(it) { const p = pfOf(it); return (p ? String(it.collect || '').replace(p[1], '') : String(it.collect || '')).trim() || '—'; }
+function fbCodes(it) {
+  const out = [];
+  (String(it.no || '') + ' ' + String(it.name || '')).toUpperCase().replace(/(?:^|[^A-Z0-9])([A-Z]\d{3,4})(?![A-Z0-9])/g, (m, c) => { if (out.indexOf(c) < 0) out.push(c); return m; });
+  return out.length ? out : [parseNo(it.no).pn || '-'];
+}
+function brandOf(p) { return !p ? '' : (p.brandKo && p.brandKo !== p.brand ? p.brand + ' ' + String(p.brandKo).split('·')[0] : (p.brand || '')); }
+function fbBrand(p) { return p && p.brand === 'Jordan' ? 'Jordan 조던' : brandOf(p); }
+/* 상품표에 없는 품번은 상품명에 적힌 그 품번 뒤 글자를 쓴다 ('… + B068 K2 리버시블 90') */
+function fbText(it, c) { const s = String(it.name || ''), g = s.split('+').find((x) => x.toUpperCase().indexOf(c) >= 0); return (g ? g.slice(g.toUpperCase().indexOf(c) + c.length) : (fbCodes(it).length === 1 ? s : '')).replace(/^[\s·:]+/, '').trim(); }
+function partsOf(it) {
+  const m = S.parts[it.id] || {}, all = S.doneMap[it.id], r = {};
+  fbCodes(it).forEach((c) => { const t = all || m[c]; if (t) r[c] = t; });
+  return r;
+}
+function fbCard(it) {
+  const codes = fbCodes(it), ok = partsOf(it), n = codes.filter((c) => ok[c]).length, el = h('section', 'card fbk p-' + PFX[pfOf(it)[0]] + (S.doneMap[it.id] ? ' donecard' : ''));
+  el.dataset.id = it.id;
+  const hd = h('div', 'fbh'), who = h('div', 'who');
+  const pf = pfOf(it), nk = fbNick(it), fr = front(it), ns = h('span', 'nick');
+  who.appendChild(h('small', null, pf[0] + ' ' + PFT[pf[0]] + ' · ผู้ซื้อ 구매자')); ns.appendChild(h('u', null, fr)); ns.append(nk.slice(fr.length)); who.appendChild(ns); hd.appendChild(who);
+  const pcs = h('div', 'pcs'); pcs.appendChild(h('b', null, String(codes.length))); pcs.appendChild(document.createTextNode('ตัว · 벌')); hd.appendChild(pcs); el.appendChild(hd);
+  if (isCancel(it)) { el.classList.add('cancel'); const c = h('div', 'cwm1', 'ยกเลิก'); c.style.cssText = 'text-align:center;padding:8px 0 2px;font-size:30px'; el.appendChild(c); const c2 = h('div', null, 'แขวนกลับที่เดิม · 취소건 재진열'); c2.style.cssText = 'text-align:center;font-weight:900;color:#b91c1c;padding-bottom:8px'; el.appendChild(c2); }
+  codes.forEach((c) => {
+    const p = S.prod[c], row = h('div', 'pc' + (ok[c] ? ' ok' : '')), ph = h('div', 'ph');
+    const src = p ? SHOP + p.img : (codes.length === 1 && it.thumb) || '';
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = c; im.draggable = false; ph.appendChild(im); ph.setAttribute('data-zoom', 'g'); ph.setAttribute('role', 'button'); ph.setAttribute('tabindex', '0'); ph.setAttribute('aria-label', c + ' ขยาย'); } else ph.textContent = 'ไม่มีรูป';
+    row.appendChild(ph);
+    const tx = h('div', 'tx'), cd = h('div', 'cd', c); if (p) cd.appendChild(h('i', null, '#' + p.seq)); tx.appendChild(cd);
+    tx.appendChild(h('div', 'bd', p ? fbBrand(p) + ' · ' + p.size : (fbText(it, c) || '—')));
+    if (p) { tx.appendChild(h('div', 'nt', p.nameTh)); tx.appendChild(h('div', 'nt', p.nameKo)); } row.appendChild(tx);
+    const b = h('button', ok[c] ? 'done' : 'chk'); b.type = 'button'; b.setAttribute('data-act', 'part'); b.dataset.code = c; b.setAttribute('aria-label', (ok[c] ? 'ยกเลิก ' : 'เช็ก ') + c);
+    if (ok[c]) { b.appendChild(h('span', 'ok', '✅')); const d = h('span', 'dtxt'); d.appendChild(h('span', 'dt', isCancel(it) ? 'แขวนแล้ว' : 'หยิบแล้ว')); d.appendChild(h('span', 'tm', fmtHM(ok[c]))); b.appendChild(d); } else { b.appendChild(h('span', 'cbox')); b.appendChild(h('span', 'chkt', 'เช็ก')); }
+    row.appendChild(b); el.appendChild(row);
+  });
+  const fin = !!S.doneMap[it.id], all = n === codes.length, lab = h('div', 'lab');
+  if (!isCancel(it)) {
+    const cap = h('div', 'cap', 'ใบปะหน้าต้องเขียนแบบนี้ '); cap.appendChild(h('i', null, '송장에 이렇게 적혀 있어야 해요')); lab.appendChild(cap);
+    const sl = h('div', 'slip'), tp = h('div', 'top'); tp.appendChild(h('em', null, '[' + PFT[pf[0]] + ']')); tp.appendChild(h('b', null, mask(it))); sl.appendChild(tp); 
+    codes.forEach((c) => { const l = h('div', 'ln'); l.appendChild(h('span', null, enName(it, c) || '(영문 이름 없음) ' + fbText(it, c))); l.appendChild(h('b', null, c)); sl.appendChild(l); }); sl.appendChild(h('div', 'num', codes.length + '개')); lab.appendChild(sl);
+  }
+  const sb = h('button', 'stick' + (fin ? ' undo' : '')); sb.type = 'button'; sb.setAttribute('data-act', 'stick'); sb.disabled = !all && !fin;
+  const tt = isCancel(it) ? ['แขวนกลับแล้ว', '다시 걸었어요'] : fin ? ['ติดแล้ว ' + fmtHM(S.doneMap[it.id]) + ' · กดเพื่อยกเลิก', '붙였어요 · 누르면 취소'] : all ? ['ตรงกัน ติดใบปะหน้าแล้ว', '똑같아요 · 송장 붙였어요'] : ['หาเสื้อให้ครบก่อน ' + n + '/' + codes.length, '옷을 먼저 다 찾아 주세요'];
+  sb.append(tt[0]); sb.appendChild(h('small', null, tt[1])); lab.appendChild(sb); el.appendChild(lab);
+  return el;
+}
+async function copyInv() {
+  const a = rowsForDate(S.date).filter((x) => isShip(x) && !isCancel(x)), t = a.map(slipLine).join('\n'); let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;left:-999px'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e2) {} a.remove(); }
+  toast(ok ? '송장 품명 ' + a.length + '명 복사했어요' : 'คัดลอกไม่ได้ · 복사가 안 됐어요');
+}
+/* 한 벌 찾음 체크. 옷을 도로 빼면 '붙였어요' 도 함께 풀린다 */
+function togglePart(id, code) {
+  const it = S.items.find((x) => x.id === id); if (!it) return;
+  const cur = partsOf(it); if (cur[code]) delete cur[code]; else cur[code] = Date.now();
+  saveShip(it, cur, fbCodes(it).every((c) => cur[c]) ? S.doneMap[id] : 0);
+}
+function stickIt(id) {
+  const it = S.items.find((x) => x.id === id); if (!it) return;
+  const cur = partsOf(it), on = !S.doneMap[id]; if (on && !fbCodes(it).every((c) => cur[c])) return;
+  saveShip(it, cur, on ? Date.now() : 0); if (on) toast('ติดใบปะหน้าแล้ว · ' + fbNick(it) + ' ' + fbCodes(it).length + '벌 끝');
+}
+function saveShip(it, cur, fin) {
+  const id = it.id, old = { p: S.parts[id], d: S.doneMap[id] }, date = S.date;
+  S.parts[id] = cur; if (fin) S.doneMap[id] = fin; else delete S.doneMap[id];
+  paintAll();
+  if (TEST) { saveLocal(); return; }
+  const pp = {}; fbCodes(it).forEach((c) => { pp[c] = cur[c] || deleteField(); });
+  setDoc(doc(db, 'shops', 'dream', 'pick_check', date), { done: { [id]: fin || deleteField() }, parts: { [id]: pp }, updatedAt: Date.now() }, { merge: true }).catch(() => {
+    if (date === S.date) { if (old.p) S.parts[id] = old.p; else delete S.parts[id]; if (old.d) S.doneMap[id] = old.d; else delete S.doneMap[id]; paintAll(); } toast('บันทึกไม่สำเร็จ · ลองอีกครั้ง');
+  });
+}
+function saveLocal() { try { sessionStorage.setItem('pickfb_' + S.date, JSON.stringify({ d: S.doneMap, p: S.parts })); } catch (e) {} }
+function loadLocal() { let o = {}; try { o = JSON.parse(sessionStorage.getItem('pickfb_' + S.date) || '{}') || {}; } catch (e) {} S.doneMap = o.d || {}; S.parts = o.p || {}; }
+/* 맨 위 두 탭. 숫자는 아직 안 끝난 것 */
+function paintTabs(rows) {
+  const box = $('mainTabs'), act = rows.filter((x) => !isCancel(x)), sj = act.filter(isShip), kr = act.filter((x) => !isShip(x)), left = (a) => a.filter((x) => !S.doneMap[x.id]);
+  if (!S.kind) S.kind = 'kr';
+  box.textContent = '';
+  [['kr', '🥕 당근수거', left(kr).length, kr.length, 'เขียนแค่เลขรับ', '번호만 적으면 끝'], ['sj', '📮 송장', left(sj).length, sj.length, 'ต้องติดใบปะหน้า', '페북 · 카톡 · 구제핏']].forEach((x) => {
+    const b = h('button', 'mt ' + x[0] + (S.kind === x[0] ? ' on' : '') + (x[3] && !x[2] ? ' fin' : '')); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.kind === x[0] ? 'true' : 'false'); b.dataset.kind = x[0];
+    const t = h('b', null, x[1]); t.appendChild(h('i', null, ' ' + x[2])); b.appendChild(t); b.appendChild(h('span', null, x[4])); b.appendChild(h('span', 'ko', x[5]));
+    b.addEventListener('click', () => { S.kind = x[0]; S.tab = 'todo'; paintAll(); window.scrollTo(0, 0); }); box.appendChild(b);
+  });
+}
+function howTo() {
+  const k = S.kind, d = h('div', 'how ' + k, k === 'kr' ? 'เขียนเลขรับบนถุง แล้ววางไว้ พนักงานมารับเอง' : 'หาเสื้อ → เทียบกับใบปะหน้า → ติด');
+  d.appendChild(h('small', null, k === 'kr' ? '봉투에 수거번호만 적기 · 기사님이 가져가요' : '옷 찾기 → 송장과 비교 → 붙이기')); return d;
+}
+/* 플랫폼별 몇 명인지 · 순서는 페북 → 번장 → 네이버 → 후루츠 → 카톡 → 당근 */
+function pfRow(a) { const d = h('div', 'pfs'); Object.keys(PFX).forEach((k) => { const n = a.filter((x) => pfOf(x)[0] === k).length; if (n) d.appendChild(h('span', 'p-' + PFX[k], k + ' ' + n)); }); return d; }
+function bossBar(n) {
+  const d = h('div', 'bossbar'), t = h('div'); t.appendChild(h('b', null, '사장님 · 송장 뽑을 때')); t.append('송장 상품명 칸에 넣을 글이에요'); d.appendChild(t);
+  const b = h('button', null, n + '명 복사'); b.type = 'button'; b.setAttribute('data-act', 'copy'); d.appendChild(b); return d;
+}
+/* 드림당근 앱이 폰에 넣어 둔 옛 상품표를 먼저 지운다 (안 지우면 새 상품의 사진·영문 이름이 안 나온다) */
+const PJ = new URL(SHOP + 'data/products.json', location.href).href;
+(window.caches ? caches.keys().then((ks) => Promise.all(ks.filter((k) => /^dream-karrot-/.test(k)).map((k) => caches.open(k).then((c) => c.delete(PJ))))) : Promise.resolve()).catch(() => {}).then(() => fetch(PJ, { cache: 'no-cache' })).then((r) => r.json()).then((a) => { (a.products || a).forEach((p) => { S.prod[p.code] = p; }); paintAll(); }).catch(() => {});
+
 /* ── render ── */
 function paintAll() {
-  const rows = rowsForDate(S.date);
+  const rowsAll = rowsForDate(S.date);
+  paintTabs(rowsAll);
+  const rows = rowsAll.filter((x) => isShip(x) === (S.kind === 'sj'));
   /* 취소·재진열 건은 출고 건수(완료/전체)에서 빼고 빨간 '취소 N' 배지로 따로 센다 */
   const cancels = rows.filter((it) => isCancel(it));
   const active = rows.filter((it) => !isCancel(it));
@@ -556,9 +723,10 @@ function paintAll() {
   const cTodo = cancels.length - cDone;
 
   const cnt = $('cnt');
+  { const a = rowsAll.filter((x) => !isCancel(x)); cnt.dataset.all = a.filter((x) => S.doneMap[x.id]).length + '/' + a.length; }
   cnt.textContent = '';
-  cnt.appendChild(h('b', null, String(done)));
-  cnt.appendChild(h('span', null, '/' + total));
+  cnt.appendChild(h('b', null, cnt.dataset.all.split('/')[0]));
+  cnt.appendChild(h('span', null, '/' + cnt.dataset.all.split('/')[1]));
 
   const ccnt = $('ccnt');
   if (cancels.length) {
@@ -599,9 +767,12 @@ function paintAll() {
     list.appendChild(ld);
     return;
   }
+  if (rows.length) list.appendChild(howTo());
+  if (S.kind === 'sj' && active.length) { list.appendChild(pfRow(active)); list.appendChild(bossBar(active.length)); }
+  if (S.kind === 'sj') { const od = Object.keys(PFX); rows.sort((a, b) => (isCancel(b) - isCancel(a)) || od.indexOf(pfOf(a)[0]) - od.indexOf(pfOf(b)[0])); }
   if (!total && !cancels.length) {
     const e0 = h('div', 'empty');
-    e0.appendChild(h('b', null, 'วันนี้ไม่มีรายการ'));
+    e0.appendChild(h('b', null, S.kind === 'sj' ? 'วันนี้ไม่มีใบปะหน้า · 송장 건 없음' : 'วันนี้ไม่มีรายการ'));
     e0.appendChild(h('span', null, 'เลือกวันที่จากปฏิทิน'));
     list.appendChild(e0);
     return;
@@ -626,6 +797,7 @@ function paintAll() {
 
   const frag = document.createDocumentFragment();
   shown.forEach((it) => {
+    if (isShip(it)) { frag.appendChild(fbCard(it)); return; }
     const c = getCard(it);
     paintCard(c, S.doneMap[it.id] || null);
     frag.appendChild(c.el);
@@ -642,19 +814,21 @@ function paintAll() {
 function subCheck() {
   if (unsubCheck) { try { unsubCheck(); } catch (e) {} unsubCheck = null; }
   checkFor = S.date;
-  S.doneMap = {};
+  S.doneMap = {}; S.parts = {};
+  if (TEST) { loadLocal(); paintAll(); return; }
   if (!db || !S.date) return;
   const date = S.date;
   unsubCheck = onSnapshot(doc(db, 'shops', 'dream', 'pick_check', date), (snap) => {
     if (checkFor !== S.date) return;
     const d = snap.data() || {};
     S.doneMap = (d.done && typeof d.done === 'object') ? Object.assign({}, d.done) : {};
+    S.parts = (d.parts && typeof d.parts === 'object') ? JSON.parse(JSON.stringify(d.parts)) : {};
     paintAll();
   }, () => { /* 체크 채널을 못 읽어도 화면은 그대로 (읽기 전용) */ });
 }
 
 function toggleItem(id) {
-  if (!id || !S.date || !db) return;
+  if (!id || !S.date || (!db && !TEST)) return;
   const date = S.date;
   const cur = S.doneMap[id];
   const next = !cur;
@@ -662,6 +836,7 @@ function toggleItem(id) {
   if (next) S.doneMap[id] = now; else delete S.doneMap[id];
   paintAll();
 
+  if (TEST) { saveLocal(); return; }
   const ref = doc(db, 'shops', 'dream', 'pick_check', date);
   const donePatch = {};
   donePatch[id] = next ? now : deleteField();
@@ -799,7 +974,13 @@ $('list').addEventListener('click', (e) => {
     if (card) toggleItem(card.dataset.id);
     return;
   }
-  const pz = t.closest('.pic[data-zoom]');
+  const pa = t.closest('[data-act="part"]');
+  if (pa) { togglePart(pa.closest('.card').dataset.id, pa.dataset.code); return; }
+  const cv = t.closest('[data-act="copy"]');
+  if (cv) { copyInv(); return; }
+  const sk = t.closest('[data-act="stick"]');
+  if (sk) { stickIt(sk.closest('.card').dataset.id); return; }
+  const pz = t.closest('.pic[data-zoom],.ph[data-zoom]');
   if (pz) {
     const img = pz.querySelector('img');
     if (img) openLb(img.src, pz.getAttribute('data-zoom') === 'k');
@@ -808,7 +989,7 @@ $('list').addEventListener('click', (e) => {
 $('list').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const t = e.target;
-  const pz = t && t.closest ? t.closest('.pic[data-zoom]') : null;
+  const pz = t && t.closest ? t.closest('.pic[data-zoom],.ph[data-zoom]') : null;
   if (pz) { e.preventDefault(); const img = pz.querySelector('img'); if (img) openLb(img.src, pz.getAttribute('data-zoom') === 'k'); }
 });
 document.addEventListener('keydown', (e) => {
@@ -828,9 +1009,16 @@ window.addEventListener('popstate', () => {
 /* ── boot ── */
 S.date = parseIso(new URLSearchParams(location.search).get('d')) || todayIso();
 updateDateBtn();
+if (TEST) $('tstBar').hidden = false;
 paintAll();
-
-try {
+const SAMPLE = TEST && new URLSearchParams(location.search).get('sample') === '1';
+if (SAMPLE) {
+  const t0 = Date.now(), mkIt = (id, collect, no, name, x) => Object.assign({ id: id, collect: collect, no: no, name: name, kst: 1, kdate: S.date, createdAt: t0, updatedAt: t0 }, x || {});
+  $('tstBar').textContent = '🧪 견본 · 가짜 주문이에요';
+  S.items = [mkIt('s1', '당근 101D', '678, B118', '타미힐피거 퀼팅 리버시블 자켓 XL'), mkIt('s2', '202구', '690, B129', '휠라 리버시블 패딩 XL'), mkIt('s6', '번개장터 sample_user', 'B088', '견본'), mkIt('s7', '네이버 김견본', 'C017', '견본'), mkIt('s8', '후루츠 demo.shop', 'B119', '견본'), mkIt('s9', '당근 견본이', 'B002', '견본', { directShip: true }),
+    mkIt('s3', '페북 Nina Sample', '582, C053', 'Nina · C053 리바이스 XS + B068 K2 90 + Z999 나이키 후드 L', { directShip: true }), mkIt('s4', '페북 สมหญิง ตัวอย่าง', 'B088', '견본 1벌', { directShip: true }), mkIt('s5', '페북 Cancel Sample', 'B120', '견본 취소', { directShip: true, kcancel: true })];
+  S.itemsLoaded = true; loadLocal(); paintAll();
+} else try {
   const app = initializeApp(FB_CONF);
   const auth = getAuth(app);
   db = getFirestore(app);
